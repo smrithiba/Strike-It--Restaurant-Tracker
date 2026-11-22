@@ -43,12 +43,15 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 | Cloud build on each pull request only | Clean, repeatable run that can't be skipped by accident | Feedback takes minutes |
 | **Both** (chosen) | Fast local feedback plus a check that can't be skipped | Most setup |
 
-**Open: which cloud service.**
+**Decided (Smrithi, Nov 21, 2026): cloud services.**
+- **GitHub Actions** runs the full test suite on every pull request into `main`. Standard GitHub-hosted runners, including macOS, are free for public repos, so there is no monthly cap.
+- **Xcode Cloud** is used only for release builds to TestFlight and the App Store, because it handles Apple code signing and uploads. Expected use is well under the 25 compute hours/month included with the Apple Developer Program, and builds stop at that limit rather than billing.
 
-| Option | Pros | Cons |
+| Option considered | Pros | Cons |
 | --- | --- | --- |
-| Xcode Cloud | Built for iOS; set up inside Xcode; 25 compute hours/month included with the Apple Developer Program; builds stop at the limit rather than billing (paid plans must be started by the Account Holder) | Monthly cap; no reliable low-hours alert; usage checked in App Store Connect |
-| GitHub Actions | Standard GitHub-hosted runners, including macOS, are free for public repos, so no monthly cap to watch | Setup is a workflow file in the repo; macOS runners can be slower |
+| Xcode Cloud for everything | Built for iOS; handles signing and uploads | Monthly cap with no reliable low-hours alert |
+| GitHub Actions for everything | Free and uncapped on a public repo | Signing and App Store uploads need certificates and keys stored as repo secrets |
+| **Split** (chosen) | Free, uncapped test runs; easy release builds | Two services to set up |
 
 **Proposed practices (not yet confirmed):**
 - At least one automated test per spec scenario.

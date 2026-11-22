@@ -42,6 +42,19 @@ Tapping save on a search result SHALL ask one question with three answers: haven
 - **WHEN** the user taps save on a result and answers "been and would go back"
 - **THEN** the restaurant's status is set to Would go back and the bowl step follows
 
+### Requirement: Suggest a bowl only on a clear category match
+In the bowl step, the app SHALL suggest a bowl when the place's Apple Maps category clearly matches one; the user can pick any bowl instead. When no category clearly matches, or the place has none, the app SHALL make no suggestion and the user picks the bowl. (PRD Req 9; decided by Smrithi Nov 21, 2026)
+
+Proposed clear matches (to confirm): Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Distillery -> drinks. Restaurant and Food market get no suggestion, since they can't tell dinner, fast casual and dessert apart.
+
+#### Scenario: Clear match
+- **WHEN** the user saves a place whose Apple Maps category is Cafe and a café bowl exists
+- **THEN** the bowl step suggests the café bowl, and the user can pick a different bowl
+
+#### Scenario: No clear match
+- **WHEN** the user saves a place whose Apple Maps category is Restaurant, or that has no category
+- **THEN** the bowl step suggests no bowl and the user picks one
+
 ### Requirement: What is stored for each restaurant
 The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, added and last-edited times). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1)
 
@@ -129,7 +142,9 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 ## Open questions
 
-- [ ] **Does Apple's category pre-pick the bowl?** PRD Req 9 says picking a place "fills in its category". Is that Apple's category shown as info, or does it suggest or set the bowl? Blocks build (add flow).
+- [ ] **Confirm the clear-match table** in "Suggest a bowl only on a clear category match". Blocks build (add flow).
+- [ ] **Which bowl gets the suggestion after a starting bowl is renamed or deleted, or for bowls the user creates?** Doesn't block (answer with `bowls`).
+- [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Which changes count as "edited" for the last-edited time?** Note edits clearly do. What about status changes, moving bowls, or changing the place? Doesn't block (needed before `filtering-results` sort is final).
 - [ ] **Does changing a restaurant's place run the duplicate check?** Doesn't block.
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
