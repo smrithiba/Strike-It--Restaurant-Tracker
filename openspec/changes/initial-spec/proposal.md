@@ -1,0 +1,34 @@
+# Proposal
+
+## Why
+
+Foodies eat out several times a week and lose track of where they went and whether they'd go back; today's tools ask too much (reviews, photos, rankings) or capture too little (a plain saved list). Matchbook replaces ratings with one private question per place, "would I go back?", and makes logging take under a minute (see docs/PRD.md, Problem statement and Objectives).
+
+## What Changes
+
+- New iOS 18+ app (greenfield; no existing code or specs).
+- Restaurants are added only by searching Apple MapKit; the app stores each restaurant's Apple place ID plus its own fields and looks place details up again from MapKit.
+- Each restaurant has one of three statuses and sits in one category (bowl); each is shown as a matchbook whose match reflects its status.
+- Filtering across all bowls or inside a bowl by location, status and type, with results in a plain list.
+- Data lives on the phone and syncs through the user's private iCloud; no accounts, no paid hosting for user data.
+- Anonymous in-app counting to measure the PRD's success metrics.
+
+## Capabilities
+
+### New Capabilities
+- `restaurant-entries`: adding a restaurant via MapKit search, the stored data model, statuses as data, notes, editing, deleting, moving between bowls, duplicate checks and added/edited timestamps.
+- `bowls`: starting categories, adding, renaming and deleting categories (with the warning), fill levels and per-category vessels.
+- `matchbook-display`: how each status looks, the status-change crossfade/flicker, and the tap view (the app's info on top, Apple's place card below).
+- `filtering-results`: location, status and type filters on the home page and inside a bowl; the results list, its fixed sort and the empty state.
+- `storage-sync`: on-device storage with iCloud sync, behavior when iCloud is unavailable, and the one-time iCloud notice.
+- `place-lookup`: looking place details up again from MapKit after launch, keeping them for the session, and no-connection and failed-lookup behavior.
+- `analytics`: anonymous in-app counting for the success metrics, the anonymous per-phone ID, and the App Store privacy label.
+
+### Modified Capabilities
+- None (greenfield).
+
+## Impact
+
+- Platform: iOS 18+, SwiftUI, App Store distribution (Apple Developer Program).
+- External dependencies: Apple MapKit (place search, place lookup, place card); the user's private iCloud for sync; an analytics approach still to be chosen (see `analytics`).
+- No server, no in-app accounts, no paid hosting for user data.

@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Secrets and local settings (never commit)
+.env
+*.p8
+*.p12
+*.mobileprovision
+.claude/settings.local.json

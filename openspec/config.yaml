@@ -1,0 +1,44 @@
+schema: spec-driven
+
+context: |
+  Matchbook is a private iOS restaurant tracker. Each restaurant is a matchbook whose
+  match shows one of three statuses (Want to go, Would go back, Wouldn't go back).
+  Each category is a bowl (a vessel) of matchbooks. No star ratings, rankings, photos,
+  feed or social features. Product source of truth: docs/PRD.md (cite Req numbers).
+  Target user: people who eat out often with friends or a partner, want to log a place
+  in under a minute without pulling attention from the table, and later find places
+  they'd go back to.
+  Builder: solo developer. About 20 users at launch; growth must not need a major rework.
+  Decided:
+  - iOS 18+, SwiftUI, distributed through the App Store.
+  - Places: Apple MapKit only (free, no API key, no server). Store only each
+    restaurant's Apple place ID plus app fields (status, bowl, note, timestamps);
+    look place details up again from MapKit. No manual entry.
+  - Data on the phone, synced through the user's private iCloud; if iCloud is
+    unavailable, data stays on the phone. No in-app storage toggle.
+  - No in-app accounts. No paid hosting for user data. Third-party cost near zero.
+  - Offline use not required: with no connection, show a simple error and a retry.
+  - Analytics: anonymous in-app counting with an anonymous per-phone ID, declared
+    in the App Store privacy label.
+  Working rules:
+  - Do not decide anything docs/PRD.md or the user hasn't decided. Record it as an
+    open question and say whether it blocks the build.
+  - For technical choices, show options with trade-offs; mark one decided only after
+    the user chooses.
+  - Planning artifacts only until the user asks to implement.
+
+rules:
+  specs:
+    - Tie each requirement to its PRD Req number, or mark it "New (not in PRD)".
+    - End each spec with Open questions, each tagged "Blocks build" or "Doesn't block".
+  design:
+    - For each technical decision, list the options, trade-offs and status (Decided / Open).
+  tasks:
+    - Group tasks into milestones that each end in something runnable on a device.
+    - Every task includes automated tests for the spec scenarios it implements.
+
+operations:
+  apply:
+    guidance:
+      - Run the full test suite; a task is complete only when all tests pass.
+      - Do not commit code unless all tests pass.

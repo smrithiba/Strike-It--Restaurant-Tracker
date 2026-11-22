@@ -1,0 +1,136 @@
+# Spec Delta
+
+## Purpose
+
+Lets a user log a restaurant they want to try or have been to, with one status, one bowl and an optional note, and keep that entry accurate over time.
+
+## ADDED Requirements
+
+### Requirement: Required and optional fields
+A restaurant entry SHALL require a place, a status and a bowl. A note SHALL be the only optional field; the user fills in no other fields. (PRD Req 1)
+
+#### Scenario: Save with required fields only
+- **WHEN** the user picks a place, a status and a bowl and saves without a note
+- **THEN** the restaurant is saved
+
+#### Scenario: Missing a required field
+- **WHEN** the user tries to save without a place, a status or a bowl
+- **THEN** the restaurant is not saved
+
+### Requirement: Add only by place search
+A user SHALL add a restaurant only by searching by name in Apple Maps and saving one of the results; each result has a save option. Restaurants SHALL NOT be added by hand. Places Apple Maps doesn't have are out of scope. (PRD Req 9)
+
+#### Scenario: Save from search
+- **WHEN** the user types a restaurant name and taps save on a matching result
+- **THEN** the add flow starts for that place, and the entry shows its name, address and category without the user typing them
+
+#### Scenario: Place not in Apple Maps
+- **WHEN** a restaurant the user wants does not appear in search results
+- **THEN** the app offers no way to enter it by hand
+
+### Requirement: Hide results without an Apple place ID
+Search results that have no Apple place ID SHALL NOT be shown, because the app can't look them up again or check them for duplicates. (PRD open question, decided by Smrithi Nov 21, 2026; design.md D1)
+
+#### Scenario: Result has no place ID
+- **WHEN** Apple Maps returns a search result without an Apple place ID
+- **THEN** that result does not appear in the search list
+
+### Requirement: Save starts with the status question
+Tapping save on a search result SHALL ask one question with three answers: haven't been but want to go, been and would go back, or been and wouldn't go back. The answer SHALL set the status (Want to go, Would go back, Wouldn't go back), and the bowl and optional note steps follow. (PRD Req 9, Req 2)
+
+#### Scenario: Answer sets status
+- **WHEN** the user taps save on a result and answers "been and would go back"
+- **THEN** the restaurant's status is set to Would go back and the bowl step follows
+
+### Requirement: What is stored for each restaurant
+The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, added and last-edited times). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1)
+
+#### Scenario: Saved entry contents
+- **WHEN** a restaurant is saved
+- **THEN** its stored record holds the Apple place ID, status, bowl, note (if any), added time and last-edited time, and no Apple Maps place details
+
+### Requirement: Exactly one status
+Each restaurant SHALL have exactly one status: Want to go, Would go back, or Wouldn't go back. A restaurant can be added with any of the three. (PRD Req 2)
+
+#### Scenario: Add with any status
+- **WHEN** the user adds a restaurant and picks any of the three statuses
+- **THEN** the restaurant is saved with that status
+
+### Requirement: Change status freely
+A user SHALL be able to change a restaurant's status from any status to any other at any time. Only the current status is kept; repeat visits and status history are not tracked. (PRD Req 2)
+
+#### Scenario: Change status
+- **WHEN** the user changes a Want to go restaurant to Wouldn't go back
+- **THEN** the restaurant's status is Wouldn't go back and no record of the earlier status is kept
+
+### Requirement: Optional short note
+A user SHALL be able to add an optional note of up to 25 words. Typing past 25 words SHALL be blocked. (PRD Req 7)
+
+#### Scenario: Note at the limit
+- **WHEN** the user has typed 25 words in the note and tries to type another word
+- **THEN** the extra word is not accepted
+
+### Requirement: Exactly one bowl
+Each restaurant SHALL sit in exactly one bowl. A user SHALL be able to move a restaurant to a different bowl. (PRD Req 3, Req 12)
+
+#### Scenario: Move between bowls
+- **WHEN** the user moves a restaurant from the café bowl to the dessert bowl
+- **THEN** the restaurant appears only in the dessert bowl
+
+### Requirement: No ratings or rankings
+Entries SHALL have no star rating, score or ranking field. (PRD Req 4)
+
+#### Scenario: Add screen
+- **WHEN** the user adds or edits a restaurant
+- **THEN** no rating, score or ranking control appears
+
+### Requirement: Block duplicate entries
+Adding a place that is already logged SHALL be blocked with a message saying it has already been added. A duplicate is a match on the Apple place ID, including the picked place's alternate IDs. Each chain location is its own entry. (PRD Req 9; alternate IDs: New (not in PRD), from Smrithi)
+
+#### Scenario: Same place again
+- **WHEN** the user picks a place whose Apple place ID, or one of its alternate IDs, matches a logged restaurant
+- **THEN** the app shows an "already added" message and does not save a second entry
+
+#### Scenario: Another location of a chain
+- **WHEN** the user picks a different location of a chain they've already logged
+- **THEN** the new location is saved as its own entry
+
+### Requirement: Added and last-edited times
+The app SHALL record when each restaurant was added and when it was last edited, to support the "most recently added or edited first" sort. (New (not in PRD), from Smrithi; supports PRD Req 10)
+
+#### Scenario: Note edited
+- **WHEN** the user edits a restaurant's note
+- **THEN** its last-edited time updates and its added time does not change
+
+### Requirement: Edit and delete
+A user SHALL be able to edit or delete a restaurant in any status, after tapping into its matchbook. Editing covers status, bowl, note and the place itself (for example, to fix a wrong pick). (PRD Req 12)
+
+#### Scenario: Fix a wrong place
+- **WHEN** the user changes a restaurant's place to a different search result
+- **THEN** the entry points to the new place and keeps its status, bowl and note
+
+#### Scenario: Delete
+- **WHEN** the user deletes a restaurant
+- **THEN** it no longer appears in any bowl or results list
+
+### Requirement: Log in under a minute
+Logging a restaurant SHALL take less than a minute, timed from tapping add through picking the place, status and bowl, including the places search. (PRD Req 8)
+
+#### Scenario: Timed add
+- **WHEN** a user taps add, searches, picks a place, a status and a bowl, and saves
+- **THEN** the whole flow takes under a minute
+
+### Requirement: No export
+Data SHALL NOT be exportable. (PRD Req 12)
+
+#### Scenario: Looking for export
+- **WHEN** the user looks through the app's options
+- **THEN** there is no export option
+
+## Open questions
+
+- [ ] **Does Apple's category pre-pick the bowl?** PRD Req 9 says picking a place "fills in its category". Is that Apple's category shown as info, or does it suggest or set the bowl? Blocks build (add flow).
+- [ ] **Which changes count as "edited" for the last-edited time?** Note edits clearly do. What about status changes, moving bowls, or changing the place? Doesn't block (needed before `filtering-results` sort is final).
+- [ ] **Does changing a restaurant's place run the duplicate check?** Doesn't block.
+- [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
+- [ ] **Are a logged restaurant's alternate IDs stored, or only checked at add time?** Place IDs can change over time; storing them would make later duplicate checks more reliable. Doesn't block (technical; decide in design.md).
