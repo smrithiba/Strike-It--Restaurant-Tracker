@@ -162,7 +162,6 @@ Data SHALL NOT be exportable. (PRD Req 12)
 ## Open questions
 
 - [ ] **How does the app tell "gone from Apple Maps" apart from a lookup that failed, so it never removes a restaurant by mistake?** Blocks build. (Carried from PRD; options in design.md D3.)
-- [ ] **Which bowl gets the suggestion after a starting bowl is renamed or deleted, or for bowls the user creates?** Doesn't block (answer with `bowls`).
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does changing a restaurant's place run the duplicate check?** Doesn't block.
