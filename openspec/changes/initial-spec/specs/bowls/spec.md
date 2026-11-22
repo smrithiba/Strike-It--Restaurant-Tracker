@@ -36,11 +36,15 @@ Deleting a bowl SHALL delete all its matchbooks. Before deleting, the app SHALL 
 - **THEN** the bowl and all its restaurants are removed
 
 ### Requirement: Fill levels
-Each bowl SHALL show how full it is by its number of restaurants, not an exact count: empty with none, one matchbook for 1, two matchbooks for 2, then growing, half full (6 to 8) and overflowing (9 or more). (PRD Req 6)
+Each bowl SHALL show how full it is by its number of restaurants, not an exact count: empty with none, one matchbook for 1, two matchbooks for 2, then growing (3 to 5), half full (6 to 8) and overflowing (9 or more). (PRD Req 6; growing range confirmed by Smrithi, Nov 21, 2026)
 
 #### Scenario: Empty bowl
 - **WHEN** a bowl has no restaurants
 - **THEN** it shows as an empty bowl
+
+#### Scenario: Growing
+- **WHEN** a bowl has 4 restaurants
+- **THEN** it shows the growing level
 
 #### Scenario: Half full
 - **WHEN** a bowl has 7 restaurants
@@ -67,7 +71,6 @@ Each starting bowl SHALL have its own vessel representing the type of place (for
 ## Open questions
 
 - [ ] **Default vessel for each starting bowl.** Smrithi to provide (only drinks, a martini glass, is set so far). Blocks build (bowl visuals).
-- [ ] **Does "growing" cover 3 to 5 restaurants?** PRD Req 6 says "growing (5 or fewer)", which overlaps the one- and two-matchbook levels. Blocks build (fill levels).
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.
 - [ ] **Which bowl gets the Apple-category suggestion after a starting bowl is renamed or deleted?** For example, if "drinks" is renamed "bars", do Nightlife places still suggest it? Doesn't block.

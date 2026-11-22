@@ -130,6 +130,13 @@ A user SHALL be able to edit or delete a restaurant in any status, after tapping
 - **WHEN** the user changes a restaurant's place to a different search result
 - **THEN** the entry points to the new place and keeps its status, bowl and note
 
+### Requirement: No duplicate check when changing a place (MVP)
+In the MVP, changing a restaurant's place SHALL NOT run the duplicate check, so an edit can point two entries at the same place. Blocking duplicates on edit is post-MVP. (Decided by Smrithi, Nov 21, 2026)
+
+#### Scenario: Edit to an already-logged place
+- **WHEN** the user changes a restaurant's place to a place another entry already uses
+- **THEN** the change is saved and no "already added" message appears
+
 #### Scenario: Delete
 - **WHEN** the user deletes a restaurant
 - **THEN** it no longer appears in any bowl or results list
@@ -164,7 +171,6 @@ Data SHALL NOT be exportable. (PRD Req 12)
 - [ ] **How does the app tell "gone from Apple Maps" apart from a lookup that failed, so it never removes a restaurant by mistake?** Blocks build. (Carried from PRD; options in design.md D3.)
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
-- [ ] **Does changing a restaurant's place run the duplicate check?** Doesn't block.
 - [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors will repeat once there are more matchbooks than colors. Doesn't block (answer with `matchbook-display`).
 - [ ] **Duplicates created through iCloud sync:** the same place saved on two devices can become two entries after sync, because iCloud-synced storage can't enforce a unique place ID. How are they merged? Doesn't block (answer with `storage-sync`).
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
