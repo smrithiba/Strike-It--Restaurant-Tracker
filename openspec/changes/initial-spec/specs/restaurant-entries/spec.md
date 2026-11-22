@@ -45,7 +45,7 @@ Tapping save on a search result SHALL ask one question with three answers: haven
 ### Requirement: Suggest a bowl only on a clear category match
 In the bowl step, the app SHALL suggest a bowl when the place's Apple Maps category clearly matches one; the user can pick any bowl instead. When no category clearly matches, or the place has none, the app SHALL make no suggestion and the user picks the bowl. (PRD Req 9; decided by Smrithi Nov 21, 2026)
 
-Proposed clear matches (to confirm): Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Distillery -> drinks. Restaurant and Food market get no suggestion, since they can't tell dinner, fast casual and dessert apart.
+Clear matches: Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Distillery -> drinks. Restaurant and Food market get no suggestion, since they can't tell dinner, fast casual and dessert apart. Winery and Brewery may later move to no suggestion once real Apple Maps categories have been reviewed.
 
 #### Scenario: Clear match
 - **WHEN** the user saves a place whose Apple Maps category is Cafe and a café bowl exists
@@ -109,11 +109,19 @@ Adding a place that is already logged SHALL be blocked with a message saying it 
 - **THEN** the new location is saved as its own entry
 
 ### Requirement: Added and last-edited times
-The app SHALL record when each restaurant was added and when it was last edited, to support the "most recently added or edited first" sort. (New (not in PRD), from Smrithi; supports PRD Req 10)
+The app SHALL record when each restaurant was added and when it was last edited, to support the "most recently added or edited first" sort. Only a status change or adding a note SHALL update the last-edited time; moving bowls and changing the place SHALL NOT. (New (not in PRD), from Smrithi; supports PRD Req 10)
 
-#### Scenario: Note edited
-- **WHEN** the user edits a restaurant's note
+#### Scenario: Status changed
+- **WHEN** the user changes a restaurant's status
 - **THEN** its last-edited time updates and its added time does not change
+
+#### Scenario: Note added
+- **WHEN** the user adds a note to a restaurant that had none
+- **THEN** its last-edited time updates
+
+#### Scenario: Moved to another bowl
+- **WHEN** the user moves a restaurant to a different bowl, or changes its place
+- **THEN** its last-edited time does not change
 
 ### Requirement: Edit and delete
 A user SHALL be able to edit or delete a restaurant in any status, after tapping into its matchbook. Editing covers status, bowl, note and the place itself (for example, to fix a wrong pick). (PRD Req 12)
@@ -142,10 +150,9 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 ## Open questions
 
-- [ ] **Confirm the clear-match table** in "Suggest a bowl only on a clear category match". Blocks build (add flow).
 - [ ] **Which bowl gets the suggestion after a starting bowl is renamed or deleted, or for bowls the user creates?** Doesn't block (answer with `bowls`).
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
-- [ ] **Which changes count as "edited" for the last-edited time?** Note edits clearly do. What about status changes, moving bowls, or changing the place? Doesn't block (needed before `filtering-results` sort is final).
+- [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does changing a restaurant's place run the duplicate check?** Doesn't block.
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
 - [ ] **Are a logged restaurant's alternate IDs stored, or only checked at add time?** Place IDs can change over time; storing them would make later duplicate checks more reliable. Doesn't block (technical; decide in design.md).

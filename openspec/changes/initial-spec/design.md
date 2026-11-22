@@ -27,7 +27,7 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 - `place-lookup` must cover looking up every saved place, not only on-screen ones, before location filtering can be complete (when lookups run is an open decision there).
 - `matchbook-display` and `filtering-results` need a defined state for a place whose details haven't loaded yet.
 - A place returned without an Apple place ID can't be looked up again later, so a name-plus-coordinates fallback is no longer available without storing Map Data (see the `restaurant-entries` open questions).
-- docs/PRD.md Req 9 (updated Nov 21, 2026) says the saved restaurant "keeps its location". The specs read this as: the entry keeps its Apple place ID, and the location is looked up from it (to confirm with Smrithi).
+- docs/PRD.md Req 9 (updated Nov 21, 2026): the saved restaurant is linked to its Apple Maps place, so the app always knows its location. Under D1 that link is the stored place ID, and the location comes from looking it up.
 
 ### D2. Testing before code is committed — Partly decided
 
