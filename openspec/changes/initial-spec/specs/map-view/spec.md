@@ -7,14 +7,28 @@ Shows the user's logged restaurants on a map, so they can see at a glance where 
 ## ADDED Requirements
 
 ### Requirement: Map of logged restaurants
-The app SHALL include a map, reached from a bottom navigation option, that shows each of the user's logged restaurants as a pin at its Apple Maps location. (PRD Req 9; moved into the MVP from Post-MVP by Smrithi, Nov 21, 2026)
+The app SHALL include a map, on an Apple map, that shows each of the user's logged restaurants as a standard Apple Maps pin at its location. (PRD Req 13)
 
 #### Scenario: Open the map
 - **WHEN** the user taps the map option in the bottom navigation
-- **THEN** the map opens and each logged restaurant whose location is known appears as a pin at that location
+- **THEN** the map opens and each logged restaurant whose place has been looked up appears as a pin at its location
+
+### Requirement: Bottom navigation
+The bottom navigation SHALL have two options: the bowl view (the home page) and the map. (PRD Req 13)
+
+#### Scenario: Switch views
+- **WHEN** the user taps the bowl view option or the map option
+- **THEN** the home page with the bowls, or the map, opens
+
+### Requirement: Pins appear after lookup
+A restaurant's pin SHALL appear only after its place has been looked up, using the same lookup the location filter uses. (PRD Req 13; design.md D1)
+
+#### Scenario: Lookup still pending
+- **WHEN** the map is open and a restaurant's place hasn't been looked up yet
+- **THEN** that restaurant has no pin until its lookup returns, and then its pin appears
 
 ### Requirement: Pin color shows status
-Each pin SHALL use one of three distinct colors, one per status: Want to go, Would go back, Wouldn't go back. Pins are Apple's standard map pins, and color alone may show status on pins; a custom status symbol is post-MVP. (New (not in PRD), from Smrithi, Nov 21, 2026; PRD Req 9 color rule to be relaxed for this)
+Each pin SHALL use one of three distinct colors, one per status: Want to go, Would go back, Wouldn't go back. Color alone may show status on pins; this is the one exception to "color is never the only signal". A custom status symbol is post-MVP. (PRD Req 13, Req 9)
 
 #### Scenario: Status colors
 - **WHEN** the map shows restaurants with each of the three statuses
@@ -25,7 +39,7 @@ Each pin SHALL use one of three distinct colors, one per status: Want to go, Wou
 - **THEN** its pin changes to the new status's color
 
 ### Requirement: Tap a pin to open the place
-Tapping a pin SHALL open Apple's place card for that restaurant, with a button that opens the restaurant's matchbook view (the app's own info, as when tapping its matchbook). (PRD Req 9; button decided by Smrithi, Nov 21, 2026)
+Tapping a pin SHALL open Apple's place card for that restaurant, with a button that opens the restaurant's matchbook view (the app's own info, as when tapping its matchbook). (PRD Req 13)
 
 #### Scenario: Tap a pin
 - **WHEN** the user taps a restaurant's pin
@@ -36,7 +50,7 @@ Tapping a pin SHALL open Apple's place card for that restaurant, with a button t
 - **THEN** the restaurant's matchbook view opens, the same as tapping its matchbook in a bowl
 
 ### Requirement: Filter the map by status and type
-A user SHALL be able to filter the map's pins by status, type, or both; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (Decided by Smrithi, Nov 21, 2026; same status and type filters as PRD Req 10)
+A user SHALL be able to filter the map's pins by status, type, or both; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10)
 
 #### Scenario: Filter by status and type
 - **WHEN** the user filters the map to Would go back and the café type
@@ -48,9 +62,7 @@ A user SHALL be able to filter the map's pins by status, type, or both; only mat
 
 ## Open questions
 
-- [ ] **What else is in the bottom navigation** besides the map (for example, home with the bowls)? Blocks build (app navigation).
 - [ ] **Are the map's filters shared with the results list's filters**, so filters applied in one carry over to the other? Doesn't block.
 - [ ] **What does the map show when no pins match the filters?** Doesn't block.
-- [ ] **What does the map show for a restaurant whose place hasn't been looked up yet?** Same as the loading-state question carried from the PRD. Blocks build.
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
 - [ ] **Which three colors?** Doesn't block (design).

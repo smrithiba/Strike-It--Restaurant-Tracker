@@ -29,7 +29,7 @@ A user SHALL add a restaurant only by searching by name in Apple Maps and saving
 - **THEN** the app offers no way to enter it by hand
 
 ### Requirement: Hide results without an Apple place ID
-Search results that have no Apple place ID SHALL NOT be shown, because the app can't look them up again or check them for duplicates. (PRD open question, decided by Smrithi Nov 21, 2026; design.md D1)
+Search results that have no Apple place ID SHALL NOT be shown, so a place with no ID can't be added; the app couldn't look it up again or check it for duplicates. (PRD Req 9; design.md D1)
 
 #### Scenario: Result has no place ID
 - **WHEN** Apple Maps returns a search result without an Apple place ID
@@ -134,6 +134,17 @@ A user SHALL be able to edit or delete a restaurant in any status, after tapping
 - **WHEN** the user deletes a restaurant
 - **THEN** it no longer appears in any bowl or results list
 
+### Requirement: Remove restaurants whose place no longer exists
+When a saved restaurant's place can no longer be found in Apple Maps, the app SHALL remove the restaurant (its matchbook and its map pin) without notifying the user. A failed lookup alone (for example, no connection) SHALL NOT remove a restaurant; how "gone" is confirmed is decided in design.md D3. (PRD Req 9)
+
+#### Scenario: Place confirmed gone
+- **WHEN** a saved restaurant's place is confirmed as no longer in Apple Maps
+- **THEN** the restaurant is removed from its bowl, the results list and the map, and no notice is shown
+
+#### Scenario: Lookup fails without a connection
+- **WHEN** a saved restaurant's lookup fails because the phone has no connection
+- **THEN** the restaurant is not removed
+
 ### Requirement: Log in under a minute
 Logging a restaurant SHALL take less than a minute, timed from tapping add through picking the place, status and bowl, including the places search. (PRD Req 8)
 
@@ -150,9 +161,10 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 ## Open questions
 
+- [ ] **How does the app tell "gone from Apple Maps" apart from a lookup that failed, so it never removes a restaurant by mistake?** Blocks build. (Carried from PRD; options in design.md D3.)
 - [ ] **Which bowl gets the suggestion after a starting bowl is renamed or deleted, or for bowls the user creates?** Doesn't block (answer with `bowls`).
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does changing a restaurant's place run the duplicate check?** Doesn't block.
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
-- [ ] **Are a logged restaurant's alternate IDs stored, or only checked at add time?** Place IDs can change over time; storing them would make later duplicate checks more reliable. Doesn't block (technical; decide in design.md).
+- [ ] **When a lookup returns the place under a new primary ID, does the app update its stored ID?** Place IDs can change over time, and an old ID can show up in a place's alternate IDs. Doesn't block (technical; decide in design.md).

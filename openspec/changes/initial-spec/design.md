@@ -60,6 +60,21 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 - Place lookups replaced by a stand-in during tests, so tests need no network and can simulate missing IDs, failed lookups and throttling.
 - iCloud sync checked by hand on two devices before each release.
 
+### D3. Telling "gone from Apple Maps" apart from a failed lookup — Open (blocks build)
+
+PRD Req 9: a restaurant whose place can no longer be found is removed without telling the user, so a wrong removal is permanent and silent. What makes this hard:
+- MapKit has no "closed" status; a saved ID that stops resolving with "not found" may mean the place closed, but that is a developer's observation, not Apple documentation.
+- "Not found" (MapKit error code 4) has been reported in situations unrelated to a place being gone, such as one test machine and certain search text.
+- A place's ID can change; the old ID can appear in the place's alternate IDs, which is a changed ID, not a gone place.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| A. Remove on the first definite "not found"; network, throttling and server errors never count | Simplest; gone places disappear quickly | One spurious "not found" deletes a restaurant forever, with no notice |
+| B. Retry in the same session: remove only if "not found" repeats after a few spaced retries | Filters momentary glitches; simple | Doesn't protect against an Apple-side problem lasting hours; extra lookups add throttling risk |
+| C. Strikes over time: remove only after "not found" on several separate days | Very safe; a glitch rarely lasts days | Gone places linger for days; stores a small miss count and date (the app's own data, allowed under D1); needs a rule for what shows meanwhile |
+| D. Batch check (add to any option): count a "not found" only when other lookups in the same batch succeeded | Shows the connection and MapKit were working at the time | Can't be used when the user has only one saved place, or all lookups fail |
+| E. Soft removal (add to any option): hide the restaurant right away, keep it stored for a set time, restore it if the place resolves again, then delete | Reversible if the call was wrong | Hidden data stays in storage and iCloud for a while; more logic |
+
 ## Risks / Trade-offs
 
 - [MapKit throttling during launch lookups] → Mitigation to be designed in `place-lookup`.
