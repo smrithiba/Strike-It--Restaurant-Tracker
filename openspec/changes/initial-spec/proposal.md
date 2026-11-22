@@ -20,7 +20,7 @@ Foodies eat out several times a week and lose track of where they went and wheth
 - `restaurant-entries`: adding a restaurant via MapKit search, the stored data model, statuses as data, notes, editing, deleting, moving between bowls, duplicate checks and added/edited timestamps.
 - `bowls`: starting categories, adding, renaming and deleting categories (with the warning), fill levels and per-category vessels.
 - `matchbook-display`: how each status looks, the status-change crossfade/flicker, and the tap view (the app's info on top, Apple's place card below).
-- `filtering-results`: location, status and type filters on the home page and inside a bowl; the results list, its fixed sort and the empty state.
+- `filtering-results`: location, status and type filters on the home page, and location and status filters inside a bowl ("type" means bowl, so a bowl has no type filter); the results list, its fixed sort and the empty state.
 - `map-view`: a map of the user's logged restaurants with a pin per restaurant colored by its status, and tapping a pin to open the place.
 - `storage-sync`: on-device storage with iCloud sync, behavior when iCloud is unavailable, and the one-time iCloud notice.
 - `place-lookup`: looking place details up again from MapKit after launch, keeping them for the session, and no-connection and failed-lookup behavior.

@@ -56,11 +56,11 @@ Clear matches: Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Dist
 - **THEN** the bowl step suggests no bowl and the user picks one
 
 ### Requirement: What is stored for each restaurant
-The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, added and last-edited times). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1)
+The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color, added and last-edited times). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)
 
 #### Scenario: Saved entry contents
 - **WHEN** a restaurant is saved
-- **THEN** its stored record holds the Apple place ID, status, bowl, note (if any), added time and last-edited time, and no Apple Maps place details
+- **THEN** its stored record holds the Apple place ID, status, bowl, note (if any), matchbook color, added time and last-edited time, and no Apple Maps place details
 
 ### Requirement: Exactly one status
 Each restaurant SHALL have exactly one status: Want to go, Would go back, or Wouldn't go back. A restaurant can be added with any of the three. (PRD Req 2)
@@ -166,5 +166,7 @@ Data SHALL NOT be exportable. (PRD Req 12)
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does changing a restaurant's place run the duplicate check?** Doesn't block.
+- [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors will repeat once there are more matchbooks than colors. Doesn't block (answer with `matchbook-display`).
+- [ ] **Duplicates created through iCloud sync:** the same place saved on two devices can become two entries after sync, because iCloud-synced storage can't enforce a unique place ID. How are they merged? Doesn't block (answer with `storage-sync`).
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
 - [ ] **When a lookup returns the place under a new primary ID, does the app update its stored ID?** Place IDs can change over time, and an old ID can show up in a place's alternate IDs. Doesn't block (technical; decide in design.md).

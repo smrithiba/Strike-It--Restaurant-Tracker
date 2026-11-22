@@ -50,11 +50,11 @@ Tapping a pin SHALL open Apple's place card for that restaurant, with a button t
 - **THEN** the restaurant's matchbook view opens, the same as tapping its matchbook in a bowl
 
 ### Requirement: Filter the map by status and type
-A user SHALL be able to filter the map's pins by status, type, or both; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10)
+A user SHALL be able to filter the map's pins by status, type (bowl), or both; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10)
 
 #### Scenario: Filter by status and type
-- **WHEN** the user filters the map to Would go back and the café type
-- **THEN** only pins for Would go back restaurants of that type show
+- **WHEN** the user filters the map to Would go back and the café bowl
+- **THEN** only pins for Would go back restaurants in the café bowl show
 
 #### Scenario: Clear filters
 - **WHEN** the user clears the map's filters
