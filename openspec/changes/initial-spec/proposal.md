@@ -2,7 +2,7 @@
 
 ## Why
 
-Foodies eat out several times a week and lose track of where they went and whether they'd go back; today's tools ask too much (reviews, photos, rankings) or capture too little (a plain saved list). Matchbook replaces ratings with one private question per place, "would I go back?", and makes logging take under a minute (see docs/PRD.md, Problem statement and Objectives).
+Foodies eat out several times a week and lose track of where they went and whether they'd go back; today's tools ask too much (reviews, photos, rankings) or capture too little (a plain saved list). Strike It replaces ratings with one private question per place, "would I go back?", and makes logging take under a minute (see docs/PRD.md, Problem statement and Objectives).
 
 ## What Changes
 

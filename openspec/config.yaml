@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Matchbook is a private iOS restaurant tracker. Each restaurant is a matchbook whose
+  Strike It: Restaurant Tracker is a private iOS restaurant tracker. Each restaurant is a matchbook whose
   match shows one of three statuses (Want to go, Would go back, Wouldn't go back).
   Each category is a bowl (a vessel) of matchbooks. No star ratings, rankings, photos,
   feed or social features. Product source of truth: docs/PRD.md (cite Req numbers).
