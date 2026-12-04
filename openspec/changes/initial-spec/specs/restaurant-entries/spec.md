@@ -56,7 +56,7 @@ Clear matches: Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Dist
 - **THEN** the bowl step suggests no bowl and the user picks one
 
 ### Requirement: What is stored for each restaurant
-The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color, added and last-edited times). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)
+The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color, added and last-edited times, and a record of days its lookup returned "not found"). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)
 
 #### Scenario: Saved entry contents
 - **WHEN** a restaurant is saved
@@ -142,15 +142,19 @@ In the MVP, changing a restaurant's place SHALL NOT run the duplicate check, so 
 - **THEN** it no longer appears in any bowl or results list
 
 ### Requirement: Remove restaurants whose place no longer exists
-When a saved restaurant's place can no longer be found in Apple Maps, the app SHALL remove the restaurant (its matchbook and its map pin) without notifying the user. A failed lookup alone (for example, no connection) SHALL NOT remove a restaurant; how "gone" is confirmed is decided in design.md D3. (PRD Req 9)
+When a saved restaurant's place can no longer be found in Apple Maps, the app SHALL remove the restaurant (its matchbook and its map pin) without notifying the user. A place counts as gone only after its lookup returns a definite "not found" on several separate days; connection, throttling and server errors SHALL NOT count. (PRD Req 9; design.md D3)
 
-#### Scenario: Place confirmed gone
-- **WHEN** a saved restaurant's place is confirmed as no longer in Apple Maps
+#### Scenario: Not found on one day only
+- **WHEN** a saved restaurant's lookup returns "not found" on one day
+- **THEN** the restaurant is not removed
+
+#### Scenario: Not found on enough separate days
+- **WHEN** a saved restaurant's lookup has returned "not found" on the required number of separate days
 - **THEN** the restaurant is removed from its bowl, the results list and the map, and no notice is shown
 
 #### Scenario: Lookup fails without a connection
 - **WHEN** a saved restaurant's lookup fails because the phone has no connection
-- **THEN** the restaurant is not removed
+- **THEN** that failure does not count toward removal and the restaurant is not removed
 
 ### Requirement: Log in under a minute
 Logging a restaurant SHALL take less than a minute, timed from tapping add through picking the place, status and bowl, including the places search. (PRD Req 8)
@@ -168,7 +172,9 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 ## Open questions
 
-- [ ] **How does the app tell "gone from Apple Maps" apart from a lookup that failed, so it never removes a restaurant by mistake?** Blocks build. (Carried from PRD; options in design.md D3.)
+- [ ] **How many separate days of "not found" before removal?** Blocks build (D3).
+- [ ] **Does a successful lookup in between reset the count?** For example, "not found" Monday, found Tuesday, "not found" Friday. Blocks build (D3).
+- [ ] **What does a restaurant look like while it's collecting "not found" days?** Its name and address can't be shown without a successful lookup. Close to the loading-state question for `matchbook-display`. Blocks build.
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors will repeat once there are more matchbooks than colors. Doesn't block (answer with `matchbook-display`).

@@ -60,7 +60,9 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 - Place lookups replaced by a stand-in during tests, so tests need no network and can simulate missing IDs, failed lookups and throttling.
 - iCloud sync checked by hand on two devices before each release.
 
-### D3. Telling "gone from Apple Maps" apart from a failed lookup — Open (blocks build)
+### D3. Telling "gone from Apple Maps" apart from a failed lookup — Decided (Smrithi, Dec 3, 2026)
+
+**Chosen: Option C, strikes over time.** A restaurant is removed only after its lookup returns a definite "not found" on several separate days. Connection, throttling and server errors never count. Options D (batch check) and E (soft removal) were not chosen. Open details are listed in the `restaurant-entries` spec.
 
 PRD Req 9: a restaurant whose place can no longer be found is removed without telling the user, so a wrong removal is permanent and silent. What makes this hard:
 - MapKit has no "closed" status; a saved ID that stops resolving with "not found" may mean the place closed, but that is a developer's observation, not Apple documentation.
