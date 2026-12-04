@@ -142,15 +142,23 @@ In the MVP, changing a restaurant's place SHALL NOT run the duplicate check, so 
 - **THEN** it no longer appears in any bowl or results list
 
 ### Requirement: Remove restaurants whose place no longer exists
-When a saved restaurant's place can no longer be found in Apple Maps, the app SHALL remove the restaurant (its matchbook and its map pin) without notifying the user. A place counts as gone only after its lookup returns a definite "not found" on several separate days; connection, throttling and server errors SHALL NOT count. (PRD Req 9; design.md D3)
+When a saved restaurant's place can no longer be found in Apple Maps, the app SHALL remove the restaurant (its matchbook and its map pin) without notifying the user. A place counts as gone only after its lookup returns a definite "not found" on 3 separate days the app is used, with no successful lookup in between; a successful lookup resets the count. Connection, throttling and server errors SHALL NOT count. (PRD Req 9; design.md D3)
 
 #### Scenario: Not found on one day only
 - **WHEN** a saved restaurant's lookup returns "not found" on one day
 - **THEN** the restaurant is not removed
 
-#### Scenario: Not found on enough separate days
-- **WHEN** a saved restaurant's lookup has returned "not found" on the required number of separate days
+#### Scenario: Not found on 3 separate days
+- **WHEN** a saved restaurant's lookup returns "not found" on 3 separate days the app is used, with no successful lookup in between
 - **THEN** the restaurant is removed from its bowl, the results list and the map, and no notice is shown
+
+#### Scenario: Found in between
+- **WHEN** a saved restaurant's lookup returns "not found" on two days, then succeeds, then returns "not found" again
+- **THEN** the count restarts at one and the restaurant is not removed
+
+#### Scenario: Two "not found" results on the same day
+- **WHEN** a saved restaurant's lookup returns "not found" twice on the same day
+- **THEN** it counts as one day
 
 #### Scenario: Lookup fails without a connection
 - **WHEN** a saved restaurant's lookup fails because the phone has no connection
@@ -172,9 +180,7 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 ## Open questions
 
-- [ ] **How many separate days of "not found" before removal?** Blocks build (D3).
-- [ ] **Does a successful lookup in between reset the count?** For example, "not found" Monday, found Tuesday, "not found" Friday. Blocks build (D3).
-- [ ] **What does a restaurant look like while it's collecting "not found" days?** Its name and address can't be shown without a successful lookup. Close to the loading-state question for `matchbook-display`. Blocks build.
+- [ ] **What does a restaurant look like while it's collecting "not found" days?** Decided: the same as the loading state, before a lookup returns (Smrithi, Dec 3, 2026). The loading state itself is still open in `matchbook-display`. Blocks build.
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors will repeat once there are more matchbooks than colors. Doesn't block (answer with `matchbook-display`).
