@@ -25,12 +25,16 @@ A restaurant's matchbook SHALL NOT appear until a lookup of its place succeeds; 
 - **WHEN** lookups fail because the phone has no connection
 - **THEN** the restaurants stay hidden and the app shows a simple error with a retry (PRD Constraints, Offline)
 
-### Requirement: Opened bowl with nothing showing
-When the user opens a bowl that has restaurants stored but none showing yet, because their lookups haven't succeeded, the bowl SHALL show a small loading note. When the bowl has no restaurants at all, it SHALL show an empty-bowl message instead. With no connection, the app's no-connection error with a retry applies (PRD Constraints, Offline). Final wording is set in design. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
+### Requirement: Loading note and empty-bowl message
+When the user opens a bowl and any of its stored restaurants aren't showing yet, because their lookups haven't succeeded, the bowl SHALL show a small loading note, whether or not other matchbooks are already showing. When the bowl has no restaurants at all, it SHALL show an empty-bowl message instead. With no connection, the app's no-connection error with a retry applies (PRD Constraints, Offline). Final wording is set in design. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
 
 #### Scenario: Restaurants still loading
 - **WHEN** the user opens a bowl right after launch and none of its restaurants have been looked up yet
 - **THEN** the bowl shows a small loading note, and matchbooks appear as their lookups succeed
+
+#### Scenario: Some restaurants still loading
+- **WHEN** the user opens a bowl where some matchbooks are showing and others haven't been looked up yet
+- **THEN** the shown matchbooks appear with the loading note, and the note goes away once every lookup has succeeded
 
 #### Scenario: Truly empty bowl
 - **WHEN** the user opens a bowl that holds no restaurants
@@ -65,11 +69,11 @@ Each matchbook SHALL show the restaurant's name and a simple design or pattern. 
 - **THEN** it shows the restaurant's name, a simple design or pattern, and its own color
 
 ### Requirement: Status change transition
-When a restaurant's status changes, its match SHALL change to the new look with a simple crossfade or quick flicker. Full animations, such as the match being struck or burning out, are post-MVP. (PRD Visual system, Post-MVP)
+When a restaurant's status changes, its match SHALL change to the new look with a simple crossfade. Full animations, such as the match being struck or burning out, are post-MVP. (PRD Visual system, Post-MVP; crossfade chosen over a quick flicker by Smrithi, Dec 6, 2026)
 
 #### Scenario: Status changed
 - **WHEN** the user changes a restaurant from Want to go to Would go back
-- **THEN** the match changes from fresh to lit with a simple crossfade or quick flicker
+- **THEN** the match changes from fresh to lit with a simple crossfade
 
 ### Requirement: Tapped matchbook view
 Tapping a matchbook, in a bowl or the results list, SHALL show the restaurant's name, address, category and location, the user's note and its status in words. Changing status, editing and deleting start from this view. The button on a map pin's place card opens this same view. (PRD Req 9, Req 12, Req 13)
@@ -100,8 +104,6 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 
 - [ ] **Which counts measure hidden restaurants, so option C can be revisited?** Candidates: how many restaurants are hidden while collecting "not found" days, and for how many days; how many come back after a successful lookup (hidden, then found again, which is the case most likely to look like data loss); how many are removed after 3 days; how long restaurants stay hidden after launch before their lookup returns. Counts would not say which restaurant or place. Doesn't block (answer with `analytics`).
 - [ ] **What result would make option C worth revisiting?** Options considered were A, a full matchbook with a placeholder for the name; B, a neutral matchbook with no color, match or name; and C, hidden until loaded (chosen). C never shows a nameless matchbook and matches map pins, but a restaurant collecting "not found" days can be missing for days and look like data loss. A possible trigger, for example, a share of users who had a restaurant hidden and then found again in a month. Doesn't block (answer with `analytics`).
-- [ ] **When some of a bowl's matchbooks show and others are still loading, does the loading note show too?** Doesn't block.
 - [ ] **Does a restaurant that hasn't been looked up show in the results list?** A row needs the name, which comes from the lookup. Doesn't block (answer with `filtering-results`).
 - [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors will repeat once there are more matchbooks than colors. Doesn't block. (Moved from restaurant-entries.)
 - [ ] **What design or pattern goes on the matchbook face?** One design for all, or several? Blocks build (matchbook visuals).
-- [ ] **Crossfade or quick flicker for the status change?** Doesn't block (design).
