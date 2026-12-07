@@ -76,11 +76,14 @@ Tapping a bowl SHALL show the matchbooks of its restaurants, newest added first.
 - **THEN** the Wednesday restaurant's matchbook shows before the Monday one
 
 ### Requirement: A vessel per bowl
-Each starting bowl SHALL have its own vessel representing the type of place: café, a striped cup and saucer; dinner, an enamel cocotte; fast casual, a kraft takeout bag; bakery, a woven basket with a cloth over the front; dessert, a sundae dish; drinks, a martini glass with an olive. A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assigned automatically in order: terracotta, sage, lavender, cobalt, teal, rose; colors repeat after six. (PRD Visual system; vessels set by Smrithi in the design canvas, Dec 6, 2026)
+Each starting bowl SHALL have its own vessel representing the type of place: café, a striped cup and saucer; dinner, an enamel cocotte; fast casual, a kraft takeout bag; bakery, a woven basket with a cloth over the front; dessert, a sundae dish; drinks, a martini glass with an olive. (PRD Visual system; set by Smrithi in the design canvas, Dec 6, 2026)
 
 #### Scenario: Starting vessels
 - **WHEN** a new user sees the home page
 - **THEN** each starting bowl shows its own vessel, for example a sundae dish for dessert
+
+### Requirement: Vessels for user-created bowls
+A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assigned automatically in order: terracotta, sage, lavender, cobalt, teal, rose. Colors repeat after six. (PRD Visual system; set by Smrithi, Dec 6, 2026)
 
 #### Scenario: User-created bowl
 - **WHEN** the user creates two new bowls
