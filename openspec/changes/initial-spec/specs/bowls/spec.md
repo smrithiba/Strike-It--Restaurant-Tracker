@@ -83,7 +83,7 @@ Each starting bowl SHALL have its own vessel representing the type of place: caf
 - **THEN** each starting bowl shows its own vessel, for example a sundae dish for dessert
 
 ### Requirement: Vessels for user-created bowls
-A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assigned automatically in order: terracotta, sage, lavender, cobalt, teal, rose. Colors repeat after six. (PRD Visual system; set by Smrithi, Dec 6, 2026)
+A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assigned automatically: terracotta, sage, lavender, cobalt, teal, rose. Colors repeat after six. (PRD Visual system; set by Smrithi, Dec 6, 2026)
 
 #### Scenario: User-created bowl
 - **WHEN** the user creates two new bowls
