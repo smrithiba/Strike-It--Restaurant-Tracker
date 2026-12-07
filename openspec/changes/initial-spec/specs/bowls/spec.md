@@ -54,6 +54,13 @@ Each bowl SHALL show how full it is by its number of restaurants, not an exact c
 - **WHEN** a bowl has 9 or more restaurants
 - **THEN** it shows the overflowing level
 
+### Requirement: Fill level counts only shown restaurants
+A bowl's fill level SHALL count only restaurants whose matchbooks are showing; restaurants hidden until a lookup succeeds (`matchbook-display`) don't count. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
+
+#### Scenario: Hidden restaurants don't count
+- **WHEN** a bowl holds 4 restaurants and 2 of them haven't been looked up yet
+- **THEN** it shows two matchbooks, and moves to the growing level once their lookups succeed
+
 ### Requirement: Bowl contents newest first
 Tapping a bowl SHALL show the matchbooks of its restaurants, newest added first. (PRD Req 6; newest first decided by Smrithi, Nov 21, 2026)
 
@@ -62,7 +69,11 @@ Tapping a bowl SHALL show the matchbooks of its restaurants, newest added first.
 - **THEN** the Wednesday restaurant's matchbook shows before the Monday one
 
 ### Requirement: A vessel per bowl
-Each starting bowl SHALL have its own vessel representing the type of place (for example, a martini glass for drinks). A bowl the user creates SHALL get a baseline vessel, in a different color for each new bowl. (PRD Visual system)
+Each starting bowl SHALL have its own vessel representing the type of place: café, a striped cup and saucer; dinner, an enamel cocotte; fast casual, a kraft takeout bag; bakery, a woven basket with a cloth over the front; dessert, a sundae dish; drinks, a martini glass with an olive. A bowl the user creates SHALL get a baseline vessel, in a different color for each new bowl. (PRD Visual system; starting vessels set by Smrithi in the "Matchbook starting vessels" design, Dec 6, 2026)
+
+#### Scenario: Starting vessels
+- **WHEN** a new user sees the home page
+- **THEN** each starting bowl shows its own vessel, for example a sundae dish for dessert
 
 #### Scenario: User-created bowl
 - **WHEN** the user creates two new bowls
@@ -70,8 +81,9 @@ Each starting bowl SHALL have its own vessel representing the type of place (for
 
 ## Open questions
 
-- [ ] **Does a bowl's fill level count restaurants whose matchbooks are hidden** (not looked up yet, or collecting "not found" days; see `matchbook-display`)? Blocks build.
-- [ ] **Default vessel for each starting bowl.** Smrithi to provide (only drinks, a martini glass, is set so far). Blocks build (bowl visuals).
+- [ ] **What does the baseline vessel for user-created bowls look like?** The starting vessels are designed; the baseline isn't yet. Blocks build (visuals for user-created bowls).
+- [ ] **Do the matchbooks drawn in a bowl match its restaurants' own colors and statuses, or are they decorative?** Doesn't block.
+- [ ] **When lookups return after launch and a bowl moves up a level, does it change instantly or with a short animation?** Doesn't block (design).
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.
 - [ ] **Which bowl gets the Apple-category suggestion after a starting bowl is renamed or deleted?** For example, if "drinks" is renamed "bars", do Nightlife places still suggest it? Doesn't block.
