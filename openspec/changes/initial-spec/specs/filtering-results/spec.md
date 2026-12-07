@@ -13,6 +13,17 @@ From the home page, a user SHALL be able to filter restaurants from every bowl b
 - **WHEN** the user filters the home page by Would go back, the café bowl and their current location
 - **THEN** the results show only Would go back restaurants in the café bowl near them
 
+### Requirement: Several statuses and bowls at once
+A user SHALL be able to select more than one status and more than one bowl in a filter. A restaurant matches when it has any selected status, is in any selected bowl and, if the location filter is on, is near the chosen location. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
+
+#### Scenario: Two statuses
+- **WHEN** the user selects Want to go and Would go back
+- **THEN** restaurants with either status appear, and Wouldn't go back restaurants don't
+
+#### Scenario: Statuses and bowls together
+- **WHEN** the user selects Would go back, the café bowl and the bakery bowl
+- **THEN** only Would go back restaurants in the café or bakery bowl appear
+
 ### Requirement: Filter inside a bowl
 Inside a bowl, a user SHALL be able to filter that bowl's restaurants by location and status. A bowl has no type filter, since type means bowl. (PRD Req 10)
 
@@ -55,6 +66,13 @@ In the MVP, the location filter SHALL match restaurants within one fixed walking
 #### Scenario: Within the distance
 - **WHEN** the user filters by location
 - **THEN** only restaurants within about 1 mile of walking from that location appear, and no distance control is shown
+
+### Requirement: Driving route when no walking route exists
+When Apple Maps can't find a walking route from the chosen location to a restaurant, for example across water, the location filter SHALL use the driving route instead. (New (not in PRD), decided by Smrithi, Dec 6, 2026; design.md D4)
+
+#### Scenario: No walking route
+- **WHEN** a restaurant can't be reached on foot from the chosen location
+- **THEN** the filter checks its driving route instead of leaving it out
 
 ### Requirement: Choose a different location
 To filter by a location other than where they are, the user SHALL search for a place by name (for example a neighborhood, city, address or landmark) and can then adjust a pin on a map to set the exact spot. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
@@ -101,8 +119,7 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 
 ## Open questions
 
-- [ ] **What happens when Apple Maps can't find a walking route to a restaurant**, for example across water? Leave it out, or fall back to straight-line distance? Doesn't block.
+- [ ] **When the driving route is used instead, is the limit still about 1 mile?** A drive across a river by bridge is often longer than 1 mile. And if there is no driving route either, is the restaurant left out? Doesn't block.
 - [ ] **Does a chosen location, for example for a trip, use the same fixed distance as current location?** A trip might need a bigger area, such as a whole city. Doesn't block.
-- [ ] **Can a user pick more than one status or bowl in a filter at once**, for example Want to go or Would go back? Blocks build (filter controls).
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.

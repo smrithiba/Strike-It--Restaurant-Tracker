@@ -91,6 +91,7 @@ PRD Req 9: a restaurant whose place can no longer be found is removed without te
 - `place-lookup`: walking distance is never shorter than straight-line distance, so only restaurants within about 1 mile in a straight line need a route request; the rest can be ruled out from the looked-up position alone. The request queue, retries and throttling handling cover route requests too.
 - `filtering-results`: results with a location filter wait on route requests as well as place lookups; the loading note covers both. What happens when no walking route exists is an open question there.
 - Tests: route requests are replaced by a stand-in, the same as place lookups (D2).
+- When no walking route exists, the driving route is used instead (Smrithi, Dec 6, 2026), so some restaurants need a second route request.
 
 ## Risks / Trade-offs
 
