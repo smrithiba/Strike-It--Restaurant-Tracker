@@ -62,11 +62,18 @@ Each matchbook SHALL show its restaurant's status through the matchbook and its 
 - **THEN** it is full color, with a curled, blackened match and a wisp of smoke
 
 ### Requirement: Matchbook face
-Each matchbook SHALL show the restaurant's name and a simple design or pattern. Each matchbook SHALL have its own color, stored with the restaurant, so matchbooks are easy to tell apart. (PRD Visual system; color stored: restaurant-entries)
+In bowls, each matchbook SHALL be a closed cover in its own color with the restaurant's name on a cream label, and one torn-out match lying across the lower corner showing the status. The match has a cream keyline; the bottom flap is a pale tint of the cover. Covers are never dark, so a burnt match always stands out. (PRD Visual system; design set by Smrithi, Dec 6, 2026)
 
 #### Scenario: Matchbook in a bowl
 - **WHEN** a looked-up restaurant's matchbook is shown in its bowl
-- **THEN** it shows the restaurant's name, a simple design or pattern, and its own color
+- **THEN** it shows a closed cover in its color, the name on a cream label, and its status match across the lower corner
+
+### Requirement: Opened matchbook in the tapped view
+The tapped matchbook view SHALL show the matchbook open: a full row of matches for Want to go, one match torn out and lit for Would go back, and a charred stub for Wouldn't go back. (Design set by Smrithi, Dec 6, 2026)
+
+#### Scenario: Open a Would go back matchbook
+- **WHEN** the user taps a Would go back restaurant's matchbook
+- **THEN** the view shows the matchbook open with one match torn out and lit
 
 ### Requirement: Status change transition
 When a restaurant's status changes, its match SHALL change to the new look with a simple crossfade. Full animations, such as the match being struck or burning out, are post-MVP. (PRD Visual system, Post-MVP; crossfade chosen over a quick flicker by Smrithi, Dec 6, 2026)
@@ -104,5 +111,6 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 
 - [ ] **Which counts measure hidden restaurants, so option C can be revisited?** Candidates: how many restaurants are hidden while collecting "not found" days, and for how many days; how many come back after a successful lookup (hidden, then found again, which is the case most likely to look like data loss); how many are removed after 3 days; how long restaurants stay hidden after launch before their lookup returns. Counts would not say which restaurant or place. Doesn't block (answer with `analytics`).
 - [ ] **What result would make option C worth revisiting?** Options considered were A, a full matchbook with a placeholder for the name; B, a neutral matchbook with no color, match or name; and C, hidden until loaded (chosen). C never shows a nameless matchbook and matches map pins, but a restaurant collecting "not found" days can be missing for days and look like data loss. A possible trigger, for example, a share of users who had a restaurant hidden and then found again in a month. Doesn't block (answer with `analytics`).
-- [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors will repeat once there are more matchbooks than colors. Doesn't block. (Moved from restaurant-entries.)
-- [ ] **What design or pattern goes on the matchbook face?** One design for all, or several? Blocks build (matchbook visuals).
+- [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors repeat once there are more matchbooks than colors, and covers are never dark. The design pairs each cover with an accent color, so the app may need to store a palette entry rather than one color. Doesn't block. (Moved from restaurant-entries.)
+- [ ] **Does a Want to go matchbook still have a faded pencil-sketch cover, and does a Wouldn't go back match still curl with a wisp of smoke?** PRD Req 5 and its acceptance criteria say so; the matchbook design shows full-color covers for every status and a burnt-out match. Blocks build (matchbook visuals; PRD and design disagree).
+- [ ] **Does the tapped view show Apple's place card below the user's info, plus the note, address and the edit, move and delete actions?** PRD Req 9 and Req 12 say so; the current detail design shows the name, bowl, added date, status buttons in words and an "Open in Maps" button. Blocks build (PRD and design disagree).

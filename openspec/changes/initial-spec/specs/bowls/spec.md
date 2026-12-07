@@ -76,7 +76,7 @@ Tapping a bowl SHALL show the matchbooks of its restaurants, newest added first.
 - **THEN** the Wednesday restaurant's matchbook shows before the Monday one
 
 ### Requirement: A vessel per bowl
-Each starting bowl SHALL have its own vessel representing the type of place: café, a striped cup and saucer; dinner, an enamel cocotte; fast casual, a kraft takeout bag; bakery, a woven basket with a cloth over the front; dessert, a sundae dish; drinks, a martini glass with an olive. A bowl the user creates SHALL get a baseline vessel, in a different color for each new bowl. (PRD Visual system; starting vessels set by Smrithi in the "Matchbook starting vessels" design, Dec 6, 2026)
+Each starting bowl SHALL have its own vessel representing the type of place: café, a striped cup and saucer; dinner, an enamel cocotte; fast casual, a kraft takeout bag; bakery, a woven basket with a cloth over the front; dessert, a sundae dish; drinks, a martini glass with an olive. A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assigned automatically in order: terracotta, sage, lavender, cobalt, teal, rose; colors repeat after six. (PRD Visual system; vessels set by Smrithi in the design canvas, Dec 6, 2026)
 
 #### Scenario: Starting vessels
 - **WHEN** a new user sees the home page
@@ -84,11 +84,14 @@ Each starting bowl SHALL have its own vessel representing the type of place: caf
 
 #### Scenario: User-created bowl
 - **WHEN** the user creates two new bowls
-- **THEN** both use the baseline vessel, each in a different color
+- **THEN** both are plain glazed bowls, each in a different color
+
+#### Scenario: Seventh user-created bowl
+- **WHEN** the user creates a seventh bowl
+- **THEN** its color repeats one of the six
 
 ## Open questions
 
-- [ ] **What does the baseline vessel for user-created bowls look like?** The starting vessels are designed; the baseline isn't yet. Blocks build (visuals for user-created bowls).
 - [ ] **When lookups return after launch and a bowl moves up a level, does it change instantly or with a short animation?** Doesn't block (design).
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.

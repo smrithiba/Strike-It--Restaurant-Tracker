@@ -135,3 +135,4 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.
+- [ ] **Is the results view a plain list, as PRD Req 10 says, or matchbooks?** The design notes mention "matchbooks in lists and bowls", which may mean bowl contents only. Blocks build (results view).
