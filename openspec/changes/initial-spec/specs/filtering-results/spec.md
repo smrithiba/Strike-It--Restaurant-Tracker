@@ -1,0 +1,90 @@
+# Spec Delta
+
+## Purpose
+
+Lets a user quickly find places they'd go back to, or want to try, by filtering their restaurants by location, status and type (bowl), with results in a plain list that's fast to scan when plans come together quickly (PRD P4).
+
+## ADDED Requirements
+
+### Requirement: Filter across all bowls from the home page
+From the home page, a user SHALL be able to filter restaurants from every bowl by location, status, type (meaning bowl), or any combination, for example Would go back cafés near me. (PRD Req 10)
+
+#### Scenario: Combined filters
+- **WHEN** the user filters the home page by Would go back, the café bowl and their current location
+- **THEN** the results show only Would go back restaurants in the café bowl near them
+
+### Requirement: Filter inside a bowl
+Inside a bowl, a user SHALL be able to filter that bowl's restaurants by location and status. A bowl has no type filter, since type means bowl. (PRD Req 10)
+
+#### Scenario: Filter one bowl
+- **WHEN** the user opens the dessert bowl and filters by Want to go
+- **THEN** the results list shows only Want to go restaurants from the dessert bowl
+
+### Requirement: Results in a plain list
+Filtered results, from the home page or inside a bowl, SHALL appear in a separate results view as a plain list showing each restaurant's name, status and bowl, not as matchbooks. (PRD Req 10)
+
+#### Scenario: Results view
+- **WHEN** the user applies any filter
+- **THEN** a separate results view opens listing each matching restaurant's name, status and bowl
+
+### Requirement: Results show only looked-up restaurants
+A restaurant SHALL appear in the results list only after a lookup of its place succeeds, the same as matchbooks in bowls and pins on the map. While any restaurant that could match hasn't been looked up yet, the results view SHALL show a small loading note. (New (not in PRD), decided by Smrithi, Dec 6, 2026; follows `matchbook-display` and design.md D1)
+
+#### Scenario: Lookups still pending
+- **WHEN** the user filters by Would go back right after launch and some restaurants haven't been looked up yet
+- **THEN** the list shows only looked-up matches, with a loading note, and the others join the list as their lookups succeed
+
+#### Scenario: All lookups done
+- **WHEN** every restaurant has been looked up
+- **THEN** the loading note doesn't show
+
+### Requirement: Location filter
+The location filter SHALL use the user's current location by default. The user SHALL be able to choose a different location instead, for example when location access isn't allowed or when planning for a trip. The MVP has no other travel features. (PRD Req 10)
+
+#### Scenario: Default location
+- **WHEN** the user turns on the location filter with location access allowed
+- **THEN** it uses their current location
+
+#### Scenario: Location access not allowed
+- **WHEN** the user turns on the location filter without location access
+- **THEN** they can choose a different location to filter by
+
+### Requirement: Clear filters
+A user SHALL be able to clear filters with a clear-filters button and/or by tapping an applied filter again. (PRD Req 10)
+
+#### Scenario: Remove one filter
+- **WHEN** the user taps an applied status filter again
+- **THEN** that filter is removed and the results update
+
+### Requirement: Tap a result
+Tapping a restaurant in the results list SHALL open the same view as tapping its matchbook in a bowl. (PRD Req 10; view defined in `matchbook-display`)
+
+#### Scenario: Open from results
+- **WHEN** the user taps a restaurant in the results list
+- **THEN** its tapped matchbook view opens
+
+### Requirement: Fixed sort
+Results SHALL be sorted most recently added or edited first, by the later of each restaurant's added and last-edited times. "Edited" means a status change or adding a note; moving to another bowl or changing the place doesn't count. Users SHALL NOT be able to change the sort. (PRD Req 10; last-edited rules in `restaurant-entries`)
+
+#### Scenario: Recent edit moves up
+- **WHEN** a restaurant added last month has its status changed today, and another was added yesterday
+- **THEN** the restaurant changed today appears first
+
+#### Scenario: Bowl move doesn't reorder
+- **WHEN** the user moves a restaurant to another bowl
+- **THEN** its place in the sort doesn't change
+
+### Requirement: No matches
+When no restaurants match the applied filters, the results view SHALL show a message such as "No restaurants match these filters." Final wording is set in design. (PRD Req 10)
+
+#### Scenario: Nothing matches
+- **WHEN** the user applies filters that no restaurant matches
+- **THEN** the results view shows the no-matches message
+
+## Open questions
+
+- [ ] **How near is "near"?** The location filter needs a distance, for example one fixed radius or a few choices. Blocks build.
+- [ ] **How does the user choose a different location?** For example, searching for a city or neighborhood, or dropping a pin. Blocks build.
+- [ ] **Can a user pick more than one status or bowl in a filter at once**, for example Want to go or Would go back? Blocks build (filter controls).
+- [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
+- [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.
