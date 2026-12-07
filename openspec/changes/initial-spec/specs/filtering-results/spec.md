@@ -85,6 +85,17 @@ To filter by a location other than where they are, the user SHALL search for a p
 - **WHEN** the user searches for a neighborhood and doesn't move the pin
 - **THEN** the location filter uses the spot the search returned
 
+### Requirement: A searched city covers the whole city
+When the chosen location is a city the user searched for, the location filter SHALL match restaurants inside that city's area, as Apple Maps returns it, instead of within about 1 mile of walking. (New (not in PRD), decided by Smrithi, Dec 6, 2026: planning a trip needs more than a mile)
+
+#### Scenario: Plan a trip to a city
+- **WHEN** the user searches for Chicago as the location
+- **THEN** restaurants anywhere in Chicago's area appear, not only those within a mile of downtown
+
+#### Scenario: Search a hotel instead
+- **WHEN** the user searches for a hotel's address
+- **THEN** the filter uses about 1 mile of walking from the hotel
+
 ### Requirement: Clear filters
 A user SHALL be able to clear filters with a clear-filters button and/or by tapping an applied filter again. (PRD Req 10)
 
@@ -120,6 +131,7 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 ## Open questions
 
 - [ ] **If there is no driving route either, is the restaurant left out?** Doesn't block.
-- [ ] **Does a chosen location, for example for a trip, use the same fixed distance as current location?** A trip might need a bigger area, such as a whole city. Doesn't block.
+- [ ] **Do other large areas get the same treatment as a city**, for example a state or country, or a large neighborhood? Doesn't block.
+- [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.

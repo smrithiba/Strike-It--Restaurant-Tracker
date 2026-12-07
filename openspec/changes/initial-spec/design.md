@@ -92,6 +92,7 @@ PRD Req 9: a restaurant whose place can no longer be found is removed without te
 - `filtering-results`: results with a location filter wait on route requests as well as place lookups; the loading note covers both. What happens when no walking route exists is an open question there.
 - Tests: route requests are replaced by a stand-in, the same as place lookups (D2).
 - When no walking route exists, the driving route is used instead (Smrithi, Dec 6, 2026), so some restaurants need a second route request.
+- A searched city uses its area instead of walking distance (Smrithi, Dec 6, 2026), so no route requests are needed in that case. Apple's search returns an approximate area for a place, not exact city limits, so restaurants near the edge may be in or out.
 
 ## Risks / Trade-offs
 
