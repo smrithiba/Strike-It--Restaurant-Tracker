@@ -50,11 +50,22 @@ The location filter SHALL use the user's current location by default. The user S
 - **THEN** they can choose a different location to filter by
 
 ### Requirement: One fixed distance for "near"
-In the MVP, the location filter SHALL match restaurants within one fixed distance, about 1 mile, of the chosen location; the user doesn't pick the distance. A few preset distances, for example walking, nearby and across town, are post-MVP. (New (not in PRD), decided by Smrithi, Dec 6, 2026: most expected users live in cities; about 1 mile, roughly a 20-minute walk or a short ride, decided by Smrithi, Dec 6, 2026)
+In the MVP, the location filter SHALL match restaurants within one fixed walking distance, about 1 mile, of the chosen location; the user doesn't pick the distance. A few preset distances, for example walking, nearby and across town, are post-MVP. (New (not in PRD), decided by Smrithi, Dec 6, 2026: most expected users live in cities; about 1 mile of walking, decided by Smrithi, Dec 6, 2026; walking distance: design.md D4)
 
 #### Scenario: Within the distance
 - **WHEN** the user filters by location
-- **THEN** only restaurants within about 1 mile of that location appear, and no distance control is shown
+- **THEN** only restaurants within about 1 mile of walking from that location appear, and no distance control is shown
+
+### Requirement: Choose a different location
+To filter by a location other than where they are, the user SHALL search for a place by name (for example a neighborhood, city, address or landmark) and can then adjust a pin on a map to set the exact spot. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
+
+#### Scenario: Search, then adjust
+- **WHEN** the user searches for a hotel's address and drags the pin a block over
+- **THEN** the location filter uses the pin's final spot
+
+#### Scenario: Search only
+- **WHEN** the user searches for a neighborhood and doesn't move the pin
+- **THEN** the location filter uses the spot the search returned
 
 ### Requirement: Clear filters
 A user SHALL be able to clear filters with a clear-filters button and/or by tapping an applied filter again. (PRD Req 10)
@@ -90,9 +101,8 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 
 ## Open questions
 
-- [ ] **Straight-line distance or travel distance?** Straight-line needs only each place's position; walking or driving distance needs a directions request per place, which adds MapKit requests and throttling risk. Doesn't block (technical; decide in design.md).
+- [ ] **What happens when Apple Maps can't find a walking route to a restaurant**, for example across water? Leave it out, or fall back to straight-line distance? Doesn't block.
 - [ ] **Does a chosen location, for example for a trip, use the same fixed distance as current location?** A trip might need a bigger area, such as a whole city. Doesn't block.
-- [ ] **How does the user choose a different location?** For example, searching for a city or neighborhood, or dropping a pin. Blocks build.
 - [ ] **Can a user pick more than one status or bowl in a filter at once**, for example Want to go or Would go back? Blocks build (filter controls).
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.

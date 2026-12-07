@@ -77,6 +77,22 @@ PRD Req 9: a restaurant whose place can no longer be found is removed without te
 | D. Batch check (add to any option): count a "not found" only when other lookups in the same batch succeeded | Shows the connection and MapKit were working at the time | Can't be used when the user has only one saved place, or all lookups fail |
 | E. Soft removal (add to any option): hide the restaurant right away, keep it stored for a set time, restore it if the place resolves again, then delete | Reversible if the call was wrong | Hidden data stays in storage and iCloud for a while; more logic |
 
+### D4. How "near" is measured for the location filter — Decided (Smrithi, Dec 6, 2026)
+
+**Chosen: Option B, walking distance.** A restaurant matches "near" when Apple Maps' walking route from the chosen location is about 1 mile or less (`filtering-results`).
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| A. Straight-line distance | Needs only each place's position, which the lookup already returns; instant; no extra requests | Ignores rivers, highways and street layout, so a place 1 mile away in a straight line can be a much longer walk |
+| **B. Walking distance** (chosen) | Matches how city users get around and what "near" means to them | Needs a walking route request from the chosen location to each candidate restaurant; MapKit throttles frequent requests (limits undocumented); results wait on routes and recompute when the location changes |
+| C. Driving or transit distance | Fits suburbs or longer trips | Same request cost as B; doesn't fit the city-first MVP |
+
+**Consequences carried into other capabilities:**
+- `place-lookup`: walking distance is never shorter than straight-line distance, so only restaurants within about 1 mile in a straight line need a route request; the rest can be ruled out from the looked-up position alone. The request queue, retries and throttling handling cover route requests too.
+- `filtering-results`: results with a location filter wait on route requests as well as place lookups; the loading note covers both. What happens when no walking route exists is an open question there.
+- Tests: route requests are replaced by a stand-in, the same as place lookups (D2).
+
 ## Risks / Trade-offs
 
 - [MapKit throttling during launch lookups] → Mitigation to be designed in `place-lookup`.
+- [Walking route requests for the location filter add to MapKit throttling] → Only restaurants within about 1 mile in a straight line need a route (D4); mitigation designed in `place-lookup`.
