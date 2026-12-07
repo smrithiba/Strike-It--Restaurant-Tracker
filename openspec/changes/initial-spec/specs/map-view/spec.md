@@ -50,11 +50,15 @@ Tapping a pin SHALL open Apple's place card for that restaurant, with a button t
 - **THEN** the restaurant's matchbook view opens, the same as tapping its matchbook in a bowl
 
 ### Requirement: Filter the map by status and type
-A user SHALL be able to filter the map's pins by status, type (bowl), or both; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10)
+A user SHALL be able to filter the map's pins by status, type (bowl), or both, selecting more than one status and more than one bowl if they want, as in the results list; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10; several at once decided by Smrithi, Dec 6, 2026)
 
 #### Scenario: Filter by status and type
 - **WHEN** the user filters the map to Would go back and the café bowl
 - **THEN** only pins for Would go back restaurants in the café bowl show
+
+#### Scenario: Several statuses and bowls
+- **WHEN** the user selects Want to go and Would go back, and the café and bakery bowls
+- **THEN** only pins for restaurants with either status in either bowl show
 
 #### Scenario: Clear filters
 - **WHEN** the user clears the map's filters
@@ -72,4 +76,3 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 - [ ] **Are the map's filters shared with the results list's filters**, so filters applied in one carry over to the other? Doesn't block.
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
 - [ ] **Which three colors?** Doesn't block (design).
-- [ ] **Can the map's filter also select several statuses and bowls at once**, as the results list's filter can (`filtering-results`)? Doesn't block.

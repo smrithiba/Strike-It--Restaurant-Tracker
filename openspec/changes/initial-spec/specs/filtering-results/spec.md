@@ -68,11 +68,11 @@ In the MVP, the location filter SHALL match restaurants within one fixed walking
 - **THEN** only restaurants within about 1 mile of walking from that location appear, and no distance control is shown
 
 ### Requirement: Driving route when no walking route exists
-When Apple Maps can't find a walking route from the chosen location to a restaurant, for example across water, the location filter SHALL use the driving route instead. (New (not in PRD), decided by Smrithi, Dec 6, 2026; design.md D4)
+When Apple Maps can't find a walking route from the chosen location to a restaurant, for example across water, the location filter SHALL use the driving route instead, with the same limit of about 1 mile. (New (not in PRD), decided by Smrithi, Dec 6, 2026; design.md D4)
 
 #### Scenario: No walking route
 - **WHEN** a restaurant can't be reached on foot from the chosen location
-- **THEN** the filter checks its driving route instead of leaving it out
+- **THEN** the filter checks its driving route instead, and the restaurant matches if that route is about 1 mile or less
 
 ### Requirement: Choose a different location
 To filter by a location other than where they are, the user SHALL search for a place by name (for example a neighborhood, city, address or landmark) and can then adjust a pin on a map to set the exact spot. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
@@ -119,7 +119,7 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 
 ## Open questions
 
-- [ ] **When the driving route is used instead, is the limit still about 1 mile?** A drive across a river by bridge is often longer than 1 mile. And if there is no driving route either, is the restaurant left out? Doesn't block.
+- [ ] **If there is no driving route either, is the restaurant left out?** Doesn't block.
 - [ ] **Does a chosen location, for example for a trip, use the same fixed distance as current location?** A trip might need a bigger area, such as a whole city. Doesn't block.
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.
