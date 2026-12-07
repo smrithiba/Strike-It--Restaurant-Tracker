@@ -70,6 +70,7 @@ Each starting bowl SHALL have its own vessel representing the type of place (for
 
 ## Open questions
 
+- [ ] **Does a bowl's fill level count restaurants whose matchbooks are hidden** (not looked up yet, or collecting "not found" days; see `matchbook-display`)? Blocks build.
 - [ ] **Default vessel for each starting bowl.** Smrithi to provide (only drinks, a martini glass, is set so far). Blocks build (bowl visuals).
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.

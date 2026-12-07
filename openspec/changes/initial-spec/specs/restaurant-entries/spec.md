@@ -180,10 +180,8 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 ## Open questions
 
-- [ ] **What does a restaurant look like while it's collecting "not found" days?** Decided: the same as the loading state, before a lookup returns (Smrithi, Dec 3, 2026). The loading state itself is still open in `matchbook-display`. Blocks build.
 - [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
-- [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors will repeat once there are more matchbooks than colors. Doesn't block (answer with `matchbook-display`).
 - [ ] **Duplicates created through iCloud sync:** the same place saved on two devices can become two entries after sync, because iCloud-synced storage can't enforce a unique place ID. How are they merged? Doesn't block (answer with `storage-sync`).
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
 - [ ] **When a lookup returns the place under a new primary ID, does the app update its stored ID?** Place IDs can change over time, and an old ID can show up in a place's alternate IDs. Doesn't block (technical; decide in design.md).
