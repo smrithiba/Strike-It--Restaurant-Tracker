@@ -49,6 +49,13 @@ The location filter SHALL use the user's current location by default. The user S
 - **WHEN** the user turns on the location filter without location access
 - **THEN** they can choose a different location to filter by
 
+### Requirement: One fixed distance for "near"
+In the MVP, the location filter SHALL match restaurants within one fixed distance of the chosen location; the user doesn't pick the distance. A few preset distances, for example walking, nearby and across town, are post-MVP. (New (not in PRD), decided by Smrithi, Dec 6, 2026: most expected users live in cities)
+
+#### Scenario: Within the distance
+- **WHEN** the user filters by location
+- **THEN** only restaurants within the fixed distance of that location appear, and no distance control is shown
+
 ### Requirement: Clear filters
 A user SHALL be able to clear filters with a clear-filters button and/or by tapping an applied filter again. (PRD Req 10)
 
@@ -83,7 +90,8 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 
 ## Open questions
 
-- [ ] **How near is "near"?** The location filter needs a distance, for example one fixed radius or a few choices. Blocks build.
+- [ ] **What is the fixed distance?** Blocks build.
+- [ ] **Does a chosen location, for example for a trip, use the same fixed distance as current location?** A trip might need a bigger area, such as a whole city. Doesn't block.
 - [ ] **How does the user choose a different location?** For example, searching for a city or neighborhood, or dropping a pin. Blocks build.
 - [ ] **Can a user pick more than one status or bowl in a filter at once**, for example Want to go or Would go back? Blocks build (filter controls).
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
