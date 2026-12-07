@@ -60,9 +60,15 @@ A user SHALL be able to filter the map's pins by status, type (bowl), or both; o
 - **WHEN** the user clears the map's filters
 - **THEN** pins for all logged restaurants show again
 
+### Requirement: No matching pins
+When the map's filters match no restaurants, the map SHALL still show, with no pins, and a short message suggesting the user try a different filter. Final wording is set in design. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
+
+#### Scenario: Filters match nothing
+- **WHEN** the user filters the map to a status and bowl that no restaurant has
+- **THEN** the map shows with no pins and a message suggesting a different filter
+
 ## Open questions
 
 - [ ] **Are the map's filters shared with the results list's filters**, so filters applied in one carry over to the other? Doesn't block.
-- [ ] **What does the map show when no pins match the filters?** Doesn't block.
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
 - [ ] **Which three colors?** Doesn't block (design).

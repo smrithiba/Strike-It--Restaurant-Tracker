@@ -54,6 +54,13 @@ Each bowl SHALL show how full it is by its number of restaurants, not an exact c
 - **WHEN** a bowl has 9 or more restaurants
 - **THEN** it shows the overflowing level
 
+### Requirement: Drawn matchbooks are decoration
+The matchbooks drawn inside a bowl on the home page SHALL be decoration: they show only the fill level, not the bowl's restaurants' own colors or statuses. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
+
+#### Scenario: Bowl with restaurants
+- **WHEN** a bowl holding three Would go back restaurants is shown on the home page
+- **THEN** its drawn matchbooks show the growing level and need not match those restaurants' colors or statuses
+
 ### Requirement: Fill level counts only shown restaurants
 A bowl's fill level SHALL count only restaurants whose matchbooks are showing; restaurants hidden until a lookup succeeds (`matchbook-display`) don't count. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
 
@@ -82,7 +89,6 @@ Each starting bowl SHALL have its own vessel representing the type of place: caf
 ## Open questions
 
 - [ ] **What does the baseline vessel for user-created bowls look like?** The starting vessels are designed; the baseline isn't yet. Blocks build (visuals for user-created bowls).
-- [ ] **Do the matchbooks drawn in a bowl match its restaurants' own colors and statuses, or are they decorative?** Doesn't block.
 - [ ] **When lookups return after launch and a bowl moves up a level, does it change instantly or with a short animation?** Doesn't block (design).
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.
