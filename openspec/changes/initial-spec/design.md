@@ -128,7 +128,7 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 | B. One at a time with a fixed gap | Simplest; least likely to be throttled | Hundreds of restaurants could take minutes to fill the home page |
 | C. Send everything, retry what's throttled | Fastest when Apple allows it | Large collections almost always get throttled, which can be slower overall |
 
-**Proposed tuning (not yet confirmed):**
+**Tuning (confirmed by Smrithi, Dec 8, 2026):**
 - Starting values: 3 requests at once; throttle waits of 2, 4, 8 and 16 seconds, capped at 60; server errors retried twice.
 - A debug-only screen on a real phone loads test collections of 50, 200 and 500 restaurants from a cold start. It records the time until every lookup finishes and how many throttling errors occurred, trying 1, 2, 3, 5 and 8 requests at once, on Wi-Fi and cellular, on two different days.
 - Pick the highest number with no throttling errors at 200 restaurants, then step down one for margin.
