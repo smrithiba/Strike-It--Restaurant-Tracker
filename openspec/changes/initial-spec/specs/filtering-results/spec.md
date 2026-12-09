@@ -32,11 +32,11 @@ Inside a bowl, a user SHALL be able to filter that bowl's restaurants by locatio
 - **THEN** the results list shows only Want to go restaurants from the dessert bowl
 
 ### Requirement: Results in a plain list
-Filtered results, from the home page or inside a bowl, SHALL appear in a separate results view as a plain list showing each restaurant's name, status and bowl, not as matchbooks. (PRD Req 10)
+Filtered results, from the home page or inside a bowl, SHALL appear in a separate results view as a plain list showing each restaurant's name, status and bowl, not as matchbooks. Each row shows its status as a small match (fresh, lit or burnt out) beside the status in words. (PRD Req 10; match icon decided by Smrithi, Dec 6, 2026)
 
 #### Scenario: Results view
 - **WHEN** the user applies any filter
-- **THEN** a separate results view opens listing each matching restaurant's name, status and bowl
+- **THEN** a separate results view opens listing each matching restaurant's name, status (a small match plus the status in words) and bowl
 
 ### Requirement: Results show only looked-up restaurants
 A restaurant SHALL appear in the results list only after a lookup of its place succeeds, the same as matchbooks in bowls and pins on the map. While any restaurant that could match hasn't been looked up yet, the results view SHALL show a small loading note. (New (not in PRD), decided by Smrithi, Dec 6, 2026; follows `matchbook-display` and design.md D1)
@@ -135,4 +135,3 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.
-- [ ] **Is the results view a plain list, as PRD Req 10 says, or matchbooks?** The design notes mention "matchbooks in lists and bowls", which may mean bowl contents only. Blocks build (results view).

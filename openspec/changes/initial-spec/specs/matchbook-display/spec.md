@@ -41,17 +41,17 @@ When the user opens a bowl and any of its stored restaurants aren't showing yet,
 - **THEN** the bowl shows an empty-bowl message, not the loading note
 
 ### Requirement: Match shows status
-Each matchbook SHALL show its restaurant's status through the matchbook and its match. (PRD Req 5, Visual system)
+Each matchbook SHALL show its restaurant's status through its match. Covers are full color for every status. (PRD Req 5, Visual system; full-color covers and a burnt-out match with no smoke decided by Smrithi, Dec 6, 2026, following the design)
 
 | Status | Matchbook | Match |
 | --- | --- | --- |
-| Want to go | Faded pencil sketch in a faded version of its color | Fresh, red-tipped |
+| Want to go | Full color | Fresh, red-tipped, not yet struck |
 | Would go back | Full color | Lit and glowing |
-| Wouldn't go back | Full color | Curled and blackened, with a wisp of smoke |
+| Wouldn't go back | Full color | Burnt out |
 
 #### Scenario: Want to go
 - **WHEN** a Want to go restaurant's matchbook is shown
-- **THEN** it is a faded pencil sketch in a faded version of its color, with a fresh red-tipped match
+- **THEN** it is full color, with a fresh, red-tipped match that hasn't been struck
 
 #### Scenario: Would go back
 - **WHEN** a Would go back restaurant's matchbook is shown
@@ -59,7 +59,7 @@ Each matchbook SHALL show its restaurant's status through the matchbook and its 
 
 #### Scenario: Wouldn't go back
 - **WHEN** a Wouldn't go back restaurant's matchbook is shown
-- **THEN** it is full color, with a curled, blackened match and a wisp of smoke
+- **THEN** it is full color, with a burnt-out match and no smoke
 
 ### Requirement: Matchbook face
 In bowls, each matchbook SHALL be a closed cover in its own color with the restaurant's name on a cream label, and one torn-out match lying across the lower corner showing the status. The match has a cream keyline; the bottom flap is a pale tint of the cover. Covers are never dark, so a burnt match always stands out. (PRD Visual system; design set by Smrithi, Dec 6, 2026)
@@ -83,11 +83,15 @@ When a restaurant's status changes, its match SHALL change to the new look with 
 - **THEN** the match changes from fresh to lit with a simple crossfade
 
 ### Requirement: Tapped matchbook view
-Tapping a matchbook, in a bowl or the results list, SHALL show the restaurant's name, address, category and location, the user's note and its status in words. Changing status, editing and deleting start from this view. The button on a map pin's place card opens this same view. (PRD Req 9, Req 12, Req 13)
+Tapping a matchbook, in a bowl or the results list, SHALL show the restaurant's name, its status in words and the user's note if there is one, then Apple's place card. There is no separate address line and no "Open in Maps" button; the place card covers both. Changing status, editing the note, moving to another bowl, changing the place and deleting start from this view. A map pin's place card button opens this view. (PRD Req 9, 12, 13; decided by Smrithi, Dec 6, 2026)
 
 #### Scenario: Tap a matchbook
 - **WHEN** the user taps a matchbook in a bowl
-- **THEN** the restaurant's location, note and status in words show, with Apple's place card below them
+- **THEN** the restaurant's name, status in words and note show, with Apple's place card below them
+
+#### Scenario: No note
+- **WHEN** the user taps the matchbook of a restaurant with no note
+- **THEN** the view shows no note area or empty placeholder
 
 #### Scenario: Tap a result
 - **WHEN** the user taps a restaurant in the results list
@@ -98,7 +102,7 @@ The tapped matchbook view SHALL show Apple's place card (photo, cuisine, rating,
 
 #### Scenario: Place card position
 - **WHEN** the tapped matchbook view opens
-- **THEN** Apple's place card shows below the location, note and status
+- **THEN** Apple's place card shows below the status and note
 
 ### Requirement: Color is never the only signal
 In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal of status: the match's look differs by status, and the tapped view shows the status in words. Map pins are the one exception (map-view). (PRD Req 9, Req 13)
@@ -112,5 +116,3 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 - [ ] **Which counts measure hidden restaurants, so option C can be revisited?** Candidates: how many restaurants are hidden while collecting "not found" days, and for how many days; how many come back after a successful lookup (hidden, then found again, which is the case most likely to look like data loss); how many are removed after 3 days; how long restaurants stay hidden after launch before their lookup returns. Counts would not say which restaurant or place. Doesn't block (answer with `analytics`).
 - [ ] **What result would make option C worth revisiting?** Options considered were A, a full matchbook with a placeholder for the name; B, a neutral matchbook with no color, match or name; and C, hidden until loaded (chosen). C never shows a nameless matchbook and matches map pins, but a restaurant collecting "not found" days can be missing for days and look like data loss. A possible trigger, for example, a share of users who had a restaurant hidden and then found again in a month. Doesn't block (answer with `analytics`).
 - [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors repeat once there are more matchbooks than colors, and covers are never dark. The design pairs each cover with an accent color, so the app may need to store a palette entry rather than one color. Doesn't block. (Moved from restaurant-entries.)
-- [ ] **Does a Want to go matchbook still have a faded pencil-sketch cover, and does a Wouldn't go back match still curl with a wisp of smoke?** PRD Req 5 and its acceptance criteria say so; the matchbook design shows full-color covers for every status and a burnt-out match. Blocks build (matchbook visuals; PRD and design disagree).
-- [ ] **Does the tapped view show Apple's place card below the user's info, plus the note, address and the edit, move and delete actions?** PRD Req 9 and Req 12 say so; the current detail design shows the name, bowl, added date, status buttons in words and an "Open in Maps" button. Blocks build (PRD and design disagree).
