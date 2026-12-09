@@ -111,7 +111,7 @@ Tapping a restaurant in the results list SHALL open the same view as tapping its
 - **THEN** its tapped matchbook view opens
 
 ### Requirement: Fixed sort
-Results SHALL be sorted most recently added or edited first, by the later of each restaurant's added and last-edited times. "Edited" means a status change or adding a note; moving to another bowl or changing the place doesn't count. Users SHALL NOT be able to change the sort. (PRD Req 10; last-edited rules in `restaurant-entries`)
+Results SHALL be sorted most recently added or edited first, by the later of each restaurant's added and last-edited times. "Edited" means a status change or adding a note; moving to another bowl doesn't count. Users SHALL NOT be able to change the sort. (PRD Req 10; last-edited rules in `restaurant-entries`)
 
 #### Scenario: Recent edit moves up
 - **WHEN** a restaurant added last month has its status changed today, and another was added yesterday

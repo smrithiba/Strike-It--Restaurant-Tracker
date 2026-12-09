@@ -109,7 +109,7 @@ Adding a place that is already logged SHALL be blocked with a message saying it 
 - **THEN** the new location is saved as its own entry
 
 ### Requirement: Added and last-edited times
-The app SHALL record when each restaurant was added and when it was last edited, to support the "most recently added or edited first" sort. Only a status change or adding a note SHALL update the last-edited time; moving bowls and changing the place SHALL NOT. (New (not in PRD), from Smrithi; supports PRD Req 10)
+The app SHALL record when each restaurant was added and when it was last edited, to support the "most recently added or edited first" sort. Only a status change or adding a note SHALL update the last-edited time; moving bowls SHALL NOT. (New (not in PRD), from Smrithi; supports PRD Req 10)
 
 #### Scenario: Status changed
 - **WHEN** the user changes a restaurant's status
@@ -120,22 +120,19 @@ The app SHALL record when each restaurant was added and when it was last edited,
 - **THEN** its last-edited time updates
 
 #### Scenario: Moved to another bowl
-- **WHEN** the user moves a restaurant to a different bowl, or changes its place
+- **WHEN** the user moves a restaurant to a different bowl
 - **THEN** its last-edited time does not change
 
 ### Requirement: Edit and delete
-A user SHALL be able to edit or delete a restaurant in any status, after tapping into its matchbook. Editing covers status, bowl, note and the place itself (for example, to fix a wrong pick). (PRD Req 12)
+A user SHALL be able to edit or delete a restaurant in any status, after tapping into its matchbook. Editing covers status, bowl and note. A restaurant's place SHALL NOT be changeable; to fix a wrong pick, the user deletes the entry and adds the right place. (PRD Req 12; place changes removed by Smrithi, Dec 8, 2026)
 
-#### Scenario: Fix a wrong place
-- **WHEN** the user changes a restaurant's place to a different search result
-- **THEN** the entry points to the new place and keeps its status, bowl and note
+#### Scenario: No place change
+- **WHEN** the user opens a restaurant's edit options
+- **THEN** they can change its status, bowl and note, and there is no option to change its place
 
-### Requirement: No duplicate check when changing a place (MVP)
-In the MVP, changing a restaurant's place SHALL NOT run the duplicate check, so an edit can point two entries at the same place. Blocking duplicates on edit is post-MVP. (Decided by Smrithi, Nov 21, 2026)
-
-#### Scenario: Edit to an already-logged place
-- **WHEN** the user changes a restaurant's place to a place another entry already uses
-- **THEN** the change is saved and no "already added" message appears
+#### Scenario: Fix a wrong pick
+- **WHEN** the user saved the wrong place
+- **THEN** they delete that entry and add the right place, which runs the usual duplicate check
 
 #### Scenario: Delete
 - **WHEN** the user deletes a restaurant

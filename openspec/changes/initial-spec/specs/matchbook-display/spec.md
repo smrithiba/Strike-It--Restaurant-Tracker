@@ -83,7 +83,7 @@ When a restaurant's status changes, its match SHALL change to the new look with 
 - **THEN** the match changes from fresh to lit with a simple crossfade
 
 ### Requirement: Tapped matchbook view
-Tapping a matchbook, in a bowl or the results list, SHALL show the restaurant's name, its status in words and the user's note if there is one, then Apple's place card. There is no separate address line and no "Open in Maps" button; the place card covers both. Changing status, editing the note, moving to another bowl, changing the place and deleting start from this view. A map pin's place card button opens this view. (PRD Req 9, 12, 13; decided by Smrithi, Dec 6, 2026)
+Tapping a matchbook, in a bowl or the results list, SHALL show the restaurant's name, its status in words and the user's note if there is one, then Apple's place card. There is no separate address line and no "Open in Maps" button; the place card covers both. Changing status, editing the note, moving to another bowl and deleting start from this view. A map pin's place card button opens this view. (PRD Req 9, 12, 13; decided by Smrithi, Dec 6, 2026)
 
 #### Scenario: Tap a matchbook
 - **WHEN** the user taps a matchbook in a bowl
