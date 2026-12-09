@@ -38,9 +38,23 @@ The app SHALL count throttling errors and the time until launch lookups finish, 
 - **WHEN** Apple Maps throttles lookups during launch
 - **THEN** the throttling errors and the time until all launch lookups finished are counted
 
+### Requirement: What a count may carry
+Each count SHALL carry only its event name, a number where needed (such as seconds or a count), the anonymous per-phone ID, and, for counts about a restaurant, which starting bowl it's in, or "user-created" for any other bowl. Counts SHALL NOT carry restaurant names, place IDs, notes, names of user-created bowls, or any location. (PRD Objective 4; decided by Smrithi, Dec 8, 2026)
+
+#### Scenario: Save in a starting bowl
+- **WHEN** the user saves a place to the café bowl after 40 seconds
+- **THEN** the count carries "place saved", 40 seconds, the anonymous ID and "café", and nothing about the place
+
+#### Scenario: Save in a user-created bowl
+- **WHEN** the user saves a place to a bowl they created called "brunch"
+- **THEN** the count carries "user-created", not "brunch"
+
+#### Scenario: Renamed starting bowl
+- **WHEN** the user saves a place to the dessert bowl after renaming it "sweets"
+- **THEN** the count carries "dessert", from the bowl's fixed key (`storage-sync`)
+
 ## Open questions
 
-- [ ] **What may a count carry?** For example, only the event name, a number such as seconds or a count, and the anonymous ID; never restaurant names, place IDs, notes, bowls the user created, or locations. Blocks build.
 - [ ] **Which counts measure hidden restaurants, so hiding until loaded can be revisited?** Candidates: how many restaurants are hidden while collecting "not found" days, and for how many days; how many come back after a successful lookup (hidden, then found again, which is the case most likely to look like data loss); how many are removed after 3 days; how long restaurants stay hidden after launch before their lookup returns. Doesn't block. (Moved from matchbook-display.)
 - [ ] **What result would make hiding until loaded worth revisiting?** For example, a share of users who had a restaurant hidden and then found again in a month. Options considered in `matchbook-display` were a full matchbook with a placeholder name, a neutral matchbook, and hidden until loaded (chosen). Doesn't block. (Moved from matchbook-display.)
 - [ ] **What target does each metric need to hit?** For example, typical logging time or filter use. Doesn't block. (From the PRD.)
