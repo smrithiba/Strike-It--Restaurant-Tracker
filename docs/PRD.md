@@ -141,7 +141,7 @@ These restate the functional requirements as checks and add no new behavior. Cri
 
 **Launch target:** 20 installs who have logged at least 1 place, within the first 2 months after launch.
 
-**How it's measured:** installs from App Store Connect. Logging is measured with anonymous counting in the app, declared in the App Store privacy label.
+**How it's measured:** installs from App Store Connect. Logging is measured with anonymous counting in the app through TelemetryDeck (free at launch size; chosen Dec 8, 2026), declared in the App Store privacy label.
 
 **Metrics by objective** (count = anonymous in-app counting; ask = asking users directly)
 
@@ -163,7 +163,7 @@ These restate the functional requirements as checks and add no new behavior. Cri
 - Objective 4 (private by default) is a guardrail to check, not a metric to grow.
 
 * [ ] What target does each metric need to hit (e.g., typical log time, filter use)?
-* [ ] What gets counted beyond "place logged", and which analytics service? (Decide in the spec; check cost against the Cost constraint.)
+* [ ] What gets counted beyond "place logged"? (Decide in the spec.)
 * [ ] What does the Objective 4 guardrail check, and when (e.g., before each release)?
 * [ ] How does the anonymous per-user ID show on the App Store privacy label? (Spec)
 

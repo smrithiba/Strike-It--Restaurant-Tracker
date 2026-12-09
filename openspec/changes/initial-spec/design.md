@@ -134,6 +134,21 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 - Pick the highest number with no throttling errors at 200 restaurants, then step down one for margin.
 - After launch, anonymous counts of throttling errors and time to finish launch lookups (`analytics`) show whether to retune.
 
+### D7. Analytics service — Decided (Smrithi, Dec 8, 2026)
+
+**Chosen: Option A, TelemetryDeck.** Expected volume at launch is roughly 1,000–2,000 counts a month (about 20 users), so every option is free; the choice is about privacy and setup.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| **A. TelemetryDeck** (chosen) | Built for Apple platforms; collects no personally identifiable information, so the privacy label can say data is not linked to the user and not used for tracking; one small Swift package; app ID in code is harmless in the public repo | Simpler charts than PostHog; small company; free allowance for new accounts was cut to 50,000 events a month in July 2026 (still far above launch volume) |
+| B. PostHog | 1,000,000 free events a month; stronger funnel and retention charts | More setup; default setup records more, so anonymity and the privacy label need care |
+| C. Firebase (Google Analytics) | Free and powerful | Gives each install an ID by default; larger SDK slows builds; more privacy-label entries; config file in the public repo sets off secret-scanning alerts; sends usage data to Google, against PRD Objective 4 |
+| D. App Store Connect only | Free; no SDK | No custom counts, so it can't measure the PRD's metrics |
+
+**Consequences carried into other capabilities:**
+- Counts go through a small interface so tests use a stand-in, the same as lookups (D2).
+- If volume ever nears the free allowance, data past it isn't shown; at launch size this isn't a concern.
+
 ## Risks / Trade-offs
 
 - [MapKit throttling during launch lookups] → Paced queue with back-off (D6).
