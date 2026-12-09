@@ -1,0 +1,57 @@
+# Spec Delta
+
+## Purpose
+
+Keeps each user's restaurants and bowls on their phone and in their private iCloud, with no accounts and no paid hosting, and keeps that data consistent when it syncs between devices.
+
+## ADDED Requirements
+
+### Requirement: Stored on the phone, synced through private iCloud
+The app SHALL store restaurants and bowls on the phone and sync them through the user's private iCloud, using the Apple ID already on the phone. There are no in-app accounts or sign-in and no paid hosting for user data. (PRD Constraints; design.md D5)
+
+#### Scenario: Two devices on one Apple ID
+- **WHEN** the user adds a restaurant on their phone and opens the app on another device signed in to the same Apple ID
+- **THEN** the restaurant appears on the other device after sync
+
+### Requirement: Phone only when iCloud is unavailable
+If iCloud isn't available (not signed in, storage full, or turned off for the app), the app SHALL keep working with data stored on the phone only. There SHALL be no in-app storage toggle; iOS Settings controls iCloud per app. (PRD Constraints, Non-goals)
+
+#### Scenario: Not signed in to iCloud
+- **WHEN** the user adds a restaurant on a phone not signed in to iCloud
+- **THEN** the restaurant is saved on the phone and the app works as usual
+
+### Requirement: One-time iCloud notice
+On first launch, if data is being stored on the phone only, the app SHALL show a one-time notice suggesting the user turn on iCloud to keep their matchbooks safe. Once dismissed, it SHALL NOT appear again. (PRD Req 11)
+
+#### Scenario: First launch without iCloud
+- **WHEN** the user opens the app for the first time and iCloud isn't available
+- **THEN** the iCloud notice appears
+
+#### Scenario: Notice dismissed
+- **WHEN** the user dismisses the iCloud notice and opens the app again later
+- **THEN** the notice does not appear
+
+#### Scenario: First launch with iCloud
+- **WHEN** the user opens the app for the first time with iCloud available
+- **THEN** no iCloud notice appears
+
+### Requirement: Merge duplicate restaurants created by sync
+iCloud-synced storage can't enforce one entry per place, so the same place saved on two devices can become two entries. When two or more entries share a place ID, the app SHALL keep the most recently edited one, meaning the later of its added and last-edited times, and delete the others. (Decided by Smrithi, Dec 8, 2026; design.md D5)
+
+#### Scenario: Same place added on two devices
+- **WHEN** the user adds a place as Want to go on their phone, then adds the same place as Would go back on another device, and the devices sync
+- **THEN** one entry remains, the Would go back one, with its bowl and note
+
+#### Scenario: Older entry edited later
+- **WHEN** two entries share a place ID and the earlier-added one had its status changed after the other was added
+- **THEN** the earlier-added entry is kept, because its last-edited time is the latest
+
+## Open questions
+
+- [ ] **How are duplicate starting bowls merged?** Each new device creates café, dinner, fast casual, bakery, dessert and drinks on first launch, so after sync there can be two of each. One approach is a fixed internal key per starting bowl, so copies can be found and merged. Also open: which copy's name wins if the user renamed one, and which bowl the restaurants move to. Blocks build.
+- [ ] **Are "not found" days shared between devices or kept per device?** If shared, iCloud's "last write wins" can drop a strike or undo a reset; per device is simpler but means each device counts its own 3 days. Blocks build (data model, design.md D3).
+- [ ] **Is a restaurant in one bowl stored so it can later be in several?** After the first App Store release, the stored model can only gain fields; a one-bowl link can't later become a many-bowl link. Options: store a many-bowl link now and allow one in the app, or add a new field and migrate when the post-MVP feature comes. Blocks build (must be settled before the first release).
+- [ ] **What does the app do with a restaurant that has no bowl?** Sync can deliver a restaurant before its bowl, or a bowl can be deleted on one device while a restaurant is added to it on another. Options include hiding it until its bowl arrives, or moving it to a default bowl. Doesn't block.
+- [ ] **If two duplicate entries have exactly the same time, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
+- [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
+- [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).

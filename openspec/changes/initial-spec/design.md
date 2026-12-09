@@ -94,7 +94,27 @@ PRD Req 9: a restaurant whose place can no longer be found is removed without te
 - When no walking route exists, the driving route is used instead (Smrithi, Dec 6, 2026), so some restaurants need a second route request.
 - A searched city uses its area instead of walking distance (Smrithi, Dec 6, 2026), so no route requests are needed in that case. Apple's search returns an approximate area for a place, not exact city limits, so restaurants near the edge may be in or out.
 
+### D5. Storage technology for on-device data and iCloud sync — Decided (Smrithi, Dec 8, 2026)
+
+**Chosen: Option A, SwiftData with CloudKit.** At launch size (about 20 users, hundreds of restaurants each at most), performance doesn't separate the options; the choice is less everyday code versus more help on sync edge cases.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| **A. SwiftData with CloudKit** (chosen) | Least code: the model is plain Swift classes and screens read data directly. iOS 18 change history supports a duplicate-merge step. Easy in-memory store for tests. | Newer, with reported sync and query bugs; some queries can't be expressed (for example on enums). Little visibility into sync events; no Apple sample for merging duplicates. |
+| B. Core Data with CloudKit | Mature and well documented; Apple's sample merges duplicates using change history; sync events and debug logging are exposed. | More setup (model editor, generated classes); less natural in SwiftUI. |
+| C. Local store plus CloudKit directly (CKSyncEngine) | Naming each iCloud record by its place ID prevents most duplicates; full control over conflicts. | Most code; sync state, conflicts and account changes are the app's job. |
+
+A and B use the same iCloud sync engine, so the rules below and the open questions in `storage-sync` apply to both.
+
+**Consequences carried into other capabilities:**
+- iCloud sync requires every stored field to have a default or be allowed to be empty, every link between records to be optional with an inverse, no unique fields, no "deny" delete rule, and no ordered links. Required fields (place ID, status, bowl; `restaurant-entries`) are enforced by the app, not the store. Status is stored as text so an unknown value doesn't crash an older app version. Bowl order on the home page is a stored number.
+- Duplicates are merged by app code (`storage-sync`), using SwiftData change history; iOS 18 is already the minimum (PRD Constraints).
+- After the first App Store release the iCloud schema can only gain fields; no renames, removals or type changes. The one-bowl versus many-bowl question in `storage-sync` must be settled first.
+- A user's restaurant can't change places (`restaurant-entries`), so a stored place ID never changes through user edits.
+- Tests use an in-memory store; sync is checked by hand on two devices before each release (D2), including signing out of iCloud.
+
 ## Risks / Trade-offs
 
 - [MapKit throttling during launch lookups] → Mitigation to be designed in `place-lookup`.
+- [SwiftData sync bugs or limits found during build] → Check SwiftData's sync on the current iOS before building; keeping storage behind a small interface would contain a move to Core Data (not decided).
 - [Walking route requests for the location filter add to MapKit throttling] → Only restaurants within about 1 mile in a straight line need a route (D4); mitigation designed in `place-lookup`.
