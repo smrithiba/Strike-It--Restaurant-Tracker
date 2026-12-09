@@ -76,9 +76,15 @@ Each restaurant's record of "not found" days (design.md D3) SHALL be stored with
 - **WHEN** a restaurant has 2 "not found" days and a lookup on another device then succeeds
 - **THEN** the count resets on every device once that change syncs
 
+### Requirement: One bowl stored per restaurant
+Each restaurant SHALL store a link to exactly one bowl. A restaurant in more than one bowl stays post-MVP; because the stored model can only gain fields after the first App Store release, adding it later is accepted as a larger rework of storage and sync. (PRD Req 3, Post-MVP; decided by Smrithi, Dec 8, 2026)
+
+#### Scenario: Move to another bowl
+- **WHEN** the user moves a restaurant from dinner to dessert
+- **THEN** the restaurant's stored bowl is dessert, and it is no longer linked to dinner
+
 ## Open questions
 
-- [ ] **Is a restaurant in one bowl stored so it can later be in several?** After the first App Store release, the stored model can only gain fields; a one-bowl link can't later become a many-bowl link. Options: store a many-bowl link now and allow one in the app, or add a new field and migrate when the post-MVP feature comes. Blocks build (must be settled before the first release).
 - [ ] **What does the app do with a restaurant that has no bowl?** Sync can deliver a restaurant before its bowl, or a bowl can be deleted on one device while a restaurant is added to it on another. Options include hiding it until its bowl arrives, or moving it to a default bowl. Doesn't block.
 - [ ] **If two duplicate restaurants or starting-bowl copies have exactly the same time, or neither starting-bowl copy was ever renamed, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
 - [ ] **Can a deleted starting bowl come back?** If the user deletes the drinks bowl and later sets up a new device, that device creates a fresh drinks bowl that syncs back. Options: remember deleted starting bowls in synced data so new devices skip them, or accept it. Doesn't block.

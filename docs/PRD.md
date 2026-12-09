@@ -170,7 +170,7 @@ These restate the functional requirements as checks and add no new behavior. Cri
 ## Post-MVP
 
 - **Share a link** to a restaurant (not lists). For the MVP, users recommend places outside the app. A small hosting cost for shared links is acceptable post-MVP.
-- **A restaurant in more than one bowl** (e.g., a dinner spot you also go to for dessert). Kept to one bowl in the MVP to simplify logging and filtering.
+- **A restaurant in more than one bowl** (e.g., a dinner spot you also go to for dessert). Kept to one bowl in the MVP to simplify logging and filtering. The MVP stores one bowl per restaurant, so adding this later means a larger rework of storage and sync.
 - **Import a Google Maps saved list.** Interviewees 2 and 3 keep one, so importing makes switching easier (P5).
 - **Home-screen widget or Siri shortcut** to log a place right after a meal. Interviewee 2 recommends places right after a visit (P2, P3).
 - **Pick for me:** suggests a random Would go back place nearby, for plans that come together fast (P4).

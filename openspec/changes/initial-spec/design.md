@@ -110,7 +110,7 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 - iCloud sync requires every stored field to have a default or be allowed to be empty, every link between records to be optional with an inverse, no unique fields, no "deny" delete rule, and no ordered links. Required fields (place ID, status, bowl; `restaurant-entries`) are enforced by the app, not the store. Status is stored as text so an unknown value doesn't crash an older app version. Bowl order on the home page is a stored number.
 - Duplicates are merged by app code (`storage-sync`), using SwiftData change history; iOS 18 is already the minimum (PRD Constraints).
 - Starting bowls store a fixed internal key and the time they were last renamed, so copies from different devices can be matched and the most recently renamed copy kept (`storage-sync`).
-- After the first App Store release the iCloud schema can only gain fields; no renames, removals or type changes. The one-bowl versus many-bowl question in `storage-sync` must be settled first.
+- After the first App Store release the iCloud schema can only gain fields; no renames, removals or type changes. Each restaurant stores a one-bowl link (Smrithi, Dec 8, 2026); post-MVP multi-bowl is accepted as a larger rework.
 - A user's restaurant can't change places (`restaurant-entries`), so a stored place ID never changes through user edits.
 - Tests use an in-memory store; sync is checked by hand on two devices before each release (D2), including signing out of iCloud.
 
