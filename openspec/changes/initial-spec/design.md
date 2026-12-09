@@ -154,3 +154,17 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 - [MapKit throttling during launch lookups] → Paced queue with back-off (D6).
 - [SwiftData sync bugs or limits found during build] → Check SwiftData's sync on the current iOS before building; keeping storage behind a small interface would contain a move to Core Data (not decided).
 - [Walking route requests for the location filter add to MapKit throttling] → Only restaurants within about 1 mile in a straight line need a route (D4); mitigation designed in `place-lookup`.
+
+## Accepted risks and early checks
+
+Each risk Smrithi accepted gets a check, placed in the first build milestone where it can run, so problems surface early instead of late (Smrithi, Dec 8, 2026). `tasks.md` turns each row into a task in that milestone, and a milestone isn't done until its checks have run and the results are noted.
+
+| Accepted risk | Decision | Early check | Milestone |
+| --- | --- | --- | --- |
+| SwiftData sync bugs or limits | D5 | A spike on two real devices on one Apple ID: add restaurants on both, add the same place on each, rename a starting bowl, set up a second device from scratch, and sign out of iCloud and back in. Confirm data syncs, duplicates and starting bowls merge as `storage-sync` says, and nothing is lost on sign-out. If it fails, stop and decide between fixing, working around, or moving to Core Data before building more. | 1 |
+| "Not found" days shared through iCloud can drop a day or undo a reset | `storage-sync`, D3 | With the stand-in for Apple Maps, record "not found" on two devices at about the same time and confirm the count never removes a restaurant early. | The first milestone with place lookups |
+| Lookup pacing numbers are guesses | D6 | The debug tuning screen: 50, 200 and 500 restaurants, 1 to 8 requests at once, Wi-Fi and cellular, two days. | The first milestone with place lookups |
+| Apple's city area is approximate | D4 | Filter by three real cities and compare edge restaurants with what a person would call "in the city". | The first milestone with the location filter |
+| Hiding restaurants until loaded can look like data loss | `matchbook-display` | Count hidden and found-again restaurants (`analytics`) and review them in the first TestFlight month. | The first milestone with analytics |
+| Multi-bowl later means a larger rework | `storage-sync` | None; accepted. Revisit only if multi-bowl moves into a release plan. | n/a |
+| TelemetryDeck's free allowance could shrink again | D7 | Check monthly event volume against the allowance after the first TestFlight month. | The first milestone with analytics |
