@@ -24,6 +24,17 @@ The app SHALL look up every saved restaurant during a session, not only those on
 - **WHEN** the user opens the map without first opening any bowl
 - **THEN** pins appear for restaurants in every bowl as their lookups succeed
 
+### Requirement: Lookups start at launch, on-screen first
+At launch, the app SHALL queue a lookup for every saved restaurant. When the user opens a bowl, the map or the results view, the restaurants that screen needs SHALL move to the front of the queue. (Decided by Smrithi, Dec 8, 2026)
+
+#### Scenario: Home after launch
+- **WHEN** the user opens the app and stays on the home page
+- **THEN** every bowl's restaurants are looked up, and fill levels rise as lookups succeed
+
+#### Scenario: Bowl opened during launch lookups
+- **WHEN** the user opens the dessert bowl while other bowls' lookups are still queued
+- **THEN** the dessert bowl's restaurants are looked up next
+
 ### Requirement: Only a definite "not found" counts toward removal
 Each lookup SHALL end as a success, a definite "not found", or another failure. Only "not found" SHALL count as a "not found" day; connection, throttling and server errors SHALL NOT count, and a success SHALL reset the count. Days are counted across devices (`storage-sync`); removal follows `restaurant-entries`. (PRD Req 9; design.md D3)
 
@@ -62,7 +73,6 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 
 ## Open questions
 
-- [ ] **When do lookups run?** For example, all at launch, the visible screen first, or only when a screen needs them. Blocks build.
 - [ ] **How are throttling and retries handled?** Apple doesn't publish its request limits for place lookups or routes, so the app needs a pace, how many requests run at once, and a back-off after a throttling error. Blocks build (technical; decide in design.md).
 - [ ] **What counts as "a day the app is used"?** For example, a calendar day in the phone's time zone. Doesn't block.
 - [ ] **How long do looked-up details and routes last?** Only until the app closes, or also cleared after some time in the background; and when routes are recomputed. Apple allows keeping Map Data only on a temporary and limited basis. Doesn't block (technical).
