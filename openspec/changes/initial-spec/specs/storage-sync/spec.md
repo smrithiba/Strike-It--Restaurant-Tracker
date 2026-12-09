@@ -65,9 +65,19 @@ Each starting bowl SHALL carry a fixed internal key, so copies created on differ
 - **WHEN** the user creates a bowl named "brunch" on two devices and they sync
 - **THEN** both "brunch" bowls remain, each with its own restaurants
 
+### Requirement: "Not found" days shared through iCloud
+Each restaurant's record of "not found" days (design.md D3) SHALL be stored with the restaurant and synced through iCloud, so the 3 days are counted across all the user's devices. If two devices change it at about the same time, the later change wins, which can drop a day or undo a reset; this is accepted. (Decided by Smrithi, Dec 8, 2026)
+
+#### Scenario: Days on two devices
+- **WHEN** a restaurant's lookup returns "not found" on the user's phone on two days and on their iPad on a third day, with no successful lookup in between
+- **THEN** the restaurant is removed, and the removal syncs to both devices
+
+#### Scenario: Success on another device
+- **WHEN** a restaurant has 2 "not found" days and a lookup on another device then succeeds
+- **THEN** the count resets on every device once that change syncs
+
 ## Open questions
 
-- [ ] **Are "not found" days shared between devices or kept per device?** If shared, iCloud's "last write wins" can drop a strike or undo a reset; per device is simpler but means each device counts its own 3 days. Blocks build (data model, design.md D3).
 - [ ] **Is a restaurant in one bowl stored so it can later be in several?** After the first App Store release, the stored model can only gain fields; a one-bowl link can't later become a many-bowl link. Options: store a many-bowl link now and allow one in the app, or add a new field and migrate when the post-MVP feature comes. Blocks build (must be settled before the first release).
 - [ ] **What does the app do with a restaurant that has no bowl?** Sync can deliver a restaurant before its bowl, or a bowl can be deleted on one device while a restaurant is added to it on another. Options include hiding it until its bowl arrives, or moving it to a default bowl. Doesn't block.
 - [ ] **If two duplicate restaurants or starting-bowl copies have exactly the same time, or neither starting-bowl copy was ever renamed, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
