@@ -76,3 +76,4 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 - [ ] **Are the map's filters shared with the results list's filters**, so filters applied in one carry over to the other? Doesn't block.
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
 - [ ] **Which three colors?** Doesn't block (design).
+- [ ] **The design has no map tab.** Its bottom bar has Bowls and Find; the PRD (Req 13) and this spec have Bowls and Map. Is the map a third tab, reached from Find, or replaced by Find? Doesn't block. (Design vs PRD, found Dec 8, 2026.)

@@ -114,3 +114,5 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 ## Open questions
 
 - [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors repeat once there are more matchbooks than colors, and covers are never dark. The design pairs each cover with an accent color, so the app may need to store a palette entry rather than one color. Doesn't block. (Moved from restaurant-entries.)
+- [ ] **The design's detail screen adds "in <bowl> · added <date>" under the name**, which the tapped-view requirement doesn't list. Add it? Doesn't block. (Design vs spec, found Dec 8, 2026.)
+- [ ] **Price in Apple's place card.** The design's place-card placeholder shows cuisine, price and rating; the PRD (Req 9) says there is no price level. The app can't restyle Apple's card, so if Apple shows a price the app can't hide it. Does "no price level" mean only that the app adds none of its own? Doesn't block. (Design vs PRD, found Dec 8, 2026.)
