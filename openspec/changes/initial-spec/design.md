@@ -30,7 +30,7 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 - A place returned without an Apple place ID can't be looked up again later, so a name-plus-coordinates fallback is no longer available without storing Map Data (see the `restaurant-entries` open questions).
 - docs/PRD.md Req 9 (updated Nov 21, 2026): the saved restaurant is linked to its Apple Maps place, so the app always knows its location. Under D1 that link is the stored place ID, and the location comes from looking it up.
 
-### D2. Testing before code is committed — Partly decided
+### D2. Testing before code is committed — Decided
 
 **Decided (Smrithi, Nov 21, 2026):**
 - Comprehensive automated tests run before code is committed, and code goes in only when they pass.
@@ -54,11 +54,11 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 | GitHub Actions for everything | Free and uncapped on a public repo | Signing and App Store uploads need certificates and keys stored as repo secrets |
 | **Split** (chosen) | Free, uncapped test runs; easy release builds | Two services to set up |
 
-**Proposed practices (not yet confirmed):**
+**Decided (Smrithi, Dec 8, 2026): testing practices.**
 - At least one automated test per spec scenario.
-- Mostly fast tests on app logic; a few UI tests for the most important flows.
-- Place lookups replaced by a stand-in during tests, so tests need no network and can simulate missing IDs, failed lookups and throttling.
-- iCloud sync checked by hand on two devices before each release.
+- Mostly fast tests on app logic, run on the Mac before each commit; a few UI tests for the most important flows (adding a restaurant, changing status, filtering), run on GitHub Actions for each pull request.
+- Place lookups and route requests replaced by a stand-in during tests, so tests need no network and can simulate missing IDs, "not found", throttling and no connection.
+- iCloud sync checked by hand on two devices signed in to the same Apple ID before each release, including adding the same place on both, renaming a starting bowl, and signing out of iCloud and back in.
 
 ### D3. Telling "gone from Apple Maps" apart from a failed lookup — Decided (Smrithi, Dec 3, 2026)
 
