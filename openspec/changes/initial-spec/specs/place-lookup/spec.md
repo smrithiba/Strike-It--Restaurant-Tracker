@@ -46,6 +46,13 @@ Each lookup SHALL end as a success, a definite "not found", or another failure. 
 - **WHEN** a restaurant with "not found" days is looked up successfully
 - **THEN** its "not found" record is cleared
 
+### Requirement: Recover from throttling without the user
+When Apple Maps throttles requests, the app SHALL pause and resume lookups and route requests by itself, with no error shown to the user; affected restaurants stay hidden or loading until their lookups succeed. Pacing details are in design.md D6. (Decided by Smrithi, Dec 8, 2026)
+
+#### Scenario: Throttled during launch
+- **WHEN** Apple Maps throttles lookups partway through launch
+- **THEN** the remaining lookups pause and resume on their own, and the loading note stays until they finish
+
 ### Requirement: No connection
 When lookups fail because the phone has no connection, the app SHALL show a simple error with a retry, and SHALL NOT count those failures as "not found" days. (PRD Constraints, Offline)
 
@@ -73,7 +80,6 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 
 ## Open questions
 
-- [ ] **How are throttling and retries handled?** Apple doesn't publish its request limits for place lookups or routes, so the app needs a pace, how many requests run at once, and a back-off after a throttling error. Blocks build (technical; decide in design.md).
 - [ ] **What counts as "a day the app is used"?** For example, a calendar day in the phone's time zone. Doesn't block.
 - [ ] **How long do looked-up details and routes last?** Only until the app closes, or also cleared after some time in the background; and when routes are recomputed. Apple allows keeping Map Data only on a temporary and limited basis. Doesn't block (technical).
 - [ ] **When a lookup returns the place under a new primary ID, does the app update its stored ID?** Place IDs can change over time, and an old ID can show up in a place's alternate IDs. Doesn't block (technical; decide in design.md). (Moved from restaurant-entries.)

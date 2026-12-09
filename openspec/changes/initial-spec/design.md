@@ -114,8 +114,28 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 - A user's restaurant can't change places (`restaurant-entries`), so a stored place ID never changes through user edits.
 - Tests use an in-memory store; sync is checked by hand on two devices before each release (D2), including signing out of iCloud.
 
+### D6. Pacing place lookups and route requests — Decided (Smrithi, Dec 8, 2026)
+
+**Chosen: Option A, a few at a time with back-off.** Apple doesn't publish its request limits for place lookups or routes; a throttled request fails with a throttling error. All lookups and route requests share one queue, in the order set in `place-lookup` (on-screen first).
+- A small fixed number of requests run at once.
+- On a throttling error, the whole queue pauses, then resumes; each throttle in a row doubles the wait, up to a cap.
+- Server errors are retried a few times later in the session. A "not found" isn't retried that day, since a day counts once (D3).
+- The exact numbers are constants tuned on a device during the build.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| **A. A few at a time, back off when throttled** (chosen) | Fast for typical collections; recovers by itself | Numbers have to be tuned on a device |
+| B. One at a time with a fixed gap | Simplest; least likely to be throttled | Hundreds of restaurants could take minutes to fill the home page |
+| C. Send everything, retry what's throttled | Fastest when Apple allows it | Large collections almost always get throttled, which can be slower overall |
+
+**Proposed tuning (not yet confirmed):**
+- Starting values: 3 requests at once; throttle waits of 2, 4, 8 and 16 seconds, capped at 60; server errors retried twice.
+- A debug-only screen on a real phone loads test collections of 50, 200 and 500 restaurants from a cold start. It records the time until every lookup finishes and how many throttling errors occurred, trying 1, 2, 3, 5 and 8 requests at once, on Wi-Fi and cellular, on two different days.
+- Pick the highest number with no throttling errors at 200 restaurants, then step down one for margin.
+- After launch, anonymous counts of throttling errors and time to finish launch lookups (`analytics`) show whether to retune.
+
 ## Risks / Trade-offs
 
-- [MapKit throttling during launch lookups] → Mitigation to be designed in `place-lookup`.
+- [MapKit throttling during launch lookups] → Paced queue with back-off (D6).
 - [SwiftData sync bugs or limits found during build] → Check SwiftData's sync on the current iOS before building; keeping storage behind a small interface would contain a move to Core Data (not decided).
 - [Walking route requests for the location filter add to MapKit throttling] → Only restaurants within about 1 mile in a straight line need a route (D4); mitigation designed in `place-lookup`.
