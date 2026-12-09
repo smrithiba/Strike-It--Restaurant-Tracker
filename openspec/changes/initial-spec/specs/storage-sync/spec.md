@@ -46,12 +46,31 @@ iCloud-synced storage can't enforce one entry per place, so the same place saved
 - **WHEN** two entries share a place ID and the earlier-added one had its status changed after the other was added
 - **THEN** the earlier-added entry is kept, because its last-edited time is the latest
 
+### Requirement: Merge duplicate starting bowls
+Each starting bowl SHALL carry a fixed internal key, so copies created on different devices can be matched. When two copies of a starting bowl meet after sync, the app SHALL keep the copy renamed most recently, move every restaurant from the other copies into it, and delete those copies. Bowls the user creates SHALL never be merged, even with the same name. (Decided by Smrithi, Dec 8, 2026)
+
+#### Scenario: Two café bowls after sync
+- **WHEN** a second device creates the starting bowls on first launch and syncs with a device that already has them
+- **THEN** one café bowl remains, holding the restaurants from both copies, and the same for each starting bowl
+
+#### Scenario: Renamed on one device
+- **WHEN** the user renamed the dessert bowl to "sweets" on one device, and the other device's copy was never renamed
+- **THEN** the merged bowl is named "sweets"
+
+#### Scenario: Restaurants moved by a merge
+- **WHEN** a bowl merge moves restaurants into the surviving copy
+- **THEN** their status, note, added and last-edited times are unchanged
+
+#### Scenario: User-created bowls with the same name
+- **WHEN** the user creates a bowl named "brunch" on two devices and they sync
+- **THEN** both "brunch" bowls remain, each with its own restaurants
+
 ## Open questions
 
-- [ ] **How are duplicate starting bowls merged?** Each new device creates café, dinner, fast casual, bakery, dessert and drinks on first launch, so after sync there can be two of each. One approach is a fixed internal key per starting bowl, so copies can be found and merged. Also open: which copy's name wins if the user renamed one, and which bowl the restaurants move to. Blocks build.
 - [ ] **Are "not found" days shared between devices or kept per device?** If shared, iCloud's "last write wins" can drop a strike or undo a reset; per device is simpler but means each device counts its own 3 days. Blocks build (data model, design.md D3).
 - [ ] **Is a restaurant in one bowl stored so it can later be in several?** After the first App Store release, the stored model can only gain fields; a one-bowl link can't later become a many-bowl link. Options: store a many-bowl link now and allow one in the app, or add a new field and migrate when the post-MVP feature comes. Blocks build (must be settled before the first release).
 - [ ] **What does the app do with a restaurant that has no bowl?** Sync can deliver a restaurant before its bowl, or a bowl can be deleted on one device while a restaurant is added to it on another. Options include hiding it until its bowl arrives, or moving it to a default bowl. Doesn't block.
-- [ ] **If two duplicate entries have exactly the same time, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
+- [ ] **If two duplicate restaurants or starting-bowl copies have exactly the same time, or neither starting-bowl copy was ever renamed, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
+- [ ] **Can a deleted starting bowl come back?** If the user deletes the drinks bowl and later sets up a new device, that device creates a fresh drinks bowl that syncs back. Options: remember deleted starting bowls in synced data so new devices skip them, or accept it. Doesn't block.
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
