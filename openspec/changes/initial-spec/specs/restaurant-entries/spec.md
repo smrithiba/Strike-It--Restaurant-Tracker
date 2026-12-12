@@ -56,7 +56,7 @@ Clear matches: Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Dist
 - **THEN** the bowl step suggests no bowl and the user picks one
 
 ### Requirement: Suggested bowl is pre-selected
-When the app suggests a bowl, the bowl step SHALL open with that bowl already picked and a short note saying why, for example "Apple Maps says café, so it's picked for you." The user can tap another bowl to change it, or save right away. With no suggestion, no bowl is picked. (New (not in PRD), decided by Smrithi, Dec 12, 2026: saves a tap toward logging in under a minute, PRD Req 8; follows the design)
+When the app suggests a bowl, the bowl step SHALL open with that bowl already picked and a short note saying why, for example "Apple Maps says café, so it's picked for you." The user can tap another bowl to change it, or save right away. With no suggestion and no starting bowl (see below), no bowl is picked. (New (not in PRD), decided by Smrithi, Dec 12, 2026: saves a tap toward logging in under a minute, PRD Req 8; follows the design)
 
 #### Scenario: Save with the suggestion
 - **WHEN** the user saves a place whose Apple Maps category is Cafe and reaches the bowl step
@@ -69,6 +69,17 @@ When the app suggests a bowl, the bowl step SHALL open with that bowl already pi
 #### Scenario: No suggestion
 - **WHEN** the user saves a place whose Apple Maps category is Restaurant
 - **THEN** no bowl is picked, and Save waits until they pick one
+
+### Requirement: Adding from inside a bowl picks that bowl
+When the user starts adding from inside a bowl, the bowl step SHALL open with that bowl picked, in place of any Apple Maps suggestion, with a note such as "You started in dessert, so it's picked for you." The user can tap another bowl to change it. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design: someone who opened a bowl and tapped Add is already thinking of that kind of place)
+
+#### Scenario: Start in a bowl
+- **WHEN** the user taps Add a place inside the dessert bowl and saves a place whose Apple Maps category is Cafe
+- **THEN** the bowl step opens with dessert picked, not café
+
+#### Scenario: Start in Find
+- **WHEN** the user adds a place from Find's search or a map pin
+- **THEN** no starting bowl applies, and the Apple Maps suggestion rule decides what's picked
 
 ### Requirement: What is stored for each restaurant
 The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color as a palette entry (`matchbook-display`), added and last-edited times, and a record of days its lookup returned "not found"). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)

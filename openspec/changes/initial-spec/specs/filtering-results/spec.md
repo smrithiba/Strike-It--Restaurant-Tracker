@@ -31,6 +31,36 @@ Inside a bowl, a user SHALL be able to filter that bowl's restaurants by locatio
 - **WHEN** the user opens the dessert bowl and filters by Want to go
 - **THEN** a list shows only Want to go restaurants from the dessert bowl
 
+### Requirement: Inside a bowl, a filter turns matchbooks into a list
+Inside a bowl with no filter on, its matchbooks SHALL show. Once any filter is on, they SHALL become a list of Find's rows without the bowl name, since every row is in this bowl, with a Clear button beside the bowl's name. An empty bowl SHALL show no filters. (PRD Req 10; decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Filter on in a bowl
+- **WHEN** the user turns on the Would go back filter inside the café bowl
+- **THEN** the matchbooks become a list of rows showing the match icon, name and status, with no bowl name
+
+#### Scenario: Clear in a bowl
+- **WHEN** the user taps Clear beside the bowl's name
+- **THEN** the filters turn off and the matchbooks show again
+
+#### Scenario: Empty bowl
+- **WHEN** the user opens a bowl with no restaurants
+- **THEN** no filter bubbles show
+
+### Requirement: A bowl's filters start fresh
+A bowl's filters SHALL stay on while the user is in that bowl, including opening a restaurant from it and coming back. They SHALL clear when the user goes back to Bowls or the app is launched again. They are separate from Find's filters. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design: coming back to a bowl later shouldn't show a filtered list the user forgot setting)
+
+#### Scenario: Open a restaurant and come back
+- **WHEN** the user filters the café bowl by Would go back, opens a restaurant and goes back
+- **THEN** the Would go back filter is still on
+
+#### Scenario: Back to Bowls
+- **WHEN** the user filters the café bowl, goes back to Bowls and opens café again
+- **THEN** no filters are on
+
+#### Scenario: Separate from Find
+- **WHEN** the user has the bakery filter on in Find and filters the café bowl by Want to go
+- **THEN** Find still shows only its bakery filter, and the café bowl only its Want to go filter
+
 ### Requirement: Results in a plain list
 The Find tab SHALL list the user's restaurants from every bowl as a plain list showing each restaurant's name, status and bowl, not as matchbooks; filters narrow the list. Filtering inside a bowl shows its results in the same kind of list. Each row shows its status as a small match (fresh, lit or burnt out) beside the status in words. (PRD Req 10; match icon decided by Smrithi, Dec 6, 2026; Find tab decided by Smrithi, Dec 11, 2026)
 

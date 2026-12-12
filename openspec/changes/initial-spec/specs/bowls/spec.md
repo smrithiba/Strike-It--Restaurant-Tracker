@@ -35,6 +35,13 @@ Deleting a bowl SHALL delete all its matchbooks. Before deleting, the app SHALL 
 - **WHEN** the user confirms the delete
 - **THEN** the bowl and all its restaurants are removed
 
+### Requirement: Rename and delete from inside a bowl
+Inside a bowl, a ••• button in the top bar SHALL open a menu with Rename bowl and Delete bowl. Deleting shows the warning in "Delete a bowl with a warning". (PRD Req 3; decided by Smrithi, Dec 12, 2026, following the design: rare actions that shouldn't take space on the screen)
+
+#### Scenario: Open the bowl menu
+- **WHEN** the user opens the dessert bowl and taps •••
+- **THEN** a menu offers Rename bowl and Delete bowl
+
 ### Requirement: Fill levels
 Each bowl SHALL show how full it is by its number of restaurants, not an exact count: empty with none, one matchbook for 1, two matchbooks for 2, then growing (3 to 5), half full (6 to 8) and overflowing (9 or more). (PRD Req 6; growing range confirmed by Smrithi, Nov 21, 2026)
 

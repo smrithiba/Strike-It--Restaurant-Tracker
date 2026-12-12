@@ -132,4 +132,4 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 
 ## Open questions
 
-- [ ] **Where does the map open when location access is off and no location filter is on?** For example, the last place the map showed, or zoomed to fit the pins. Doesn't block (design).
+- [ ] **Where does the map open when location access is off and no location filter is on?** For example, the last place the map showed, or zoomed to fit the pins. The design leans towards where the user last left the map and, the first time, the area with the most matching pins (or the city with the most saved places, if simpler); how to find that area is the spec's call. Doesn't block (design).
