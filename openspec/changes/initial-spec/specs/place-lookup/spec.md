@@ -60,6 +60,13 @@ When lookups fail because the phone has no connection, the app SHALL show a simp
 - **WHEN** the user taps retry after the connection comes back
 - **THEN** the app looks up the restaurants that haven't been looked up yet
 
+### Requirement: Search requests skip the lookup queue
+Find's search-as-you-type requests to Apple Maps SHALL go straight to Apple, not through the paced lookup queue (design.md D6), so suggestions keep up with typing. They share Apple's throttling with place lookups; this is accepted. (Decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Typing while lookups run
+- **WHEN** the user types in Find's search bar right after launch, while saved places are still being looked up
+- **THEN** Apple Maps suggestions appear without waiting for the queued lookups
+
 ### Requirement: Route requests only for nearby candidates
 For the location filter, the app SHALL request a walking route only for restaurants about 1 mile or less in a straight line from the chosen location, since a walking route is never shorter. If there is no walking route, it SHALL request the driving route, with the same limit. (design.md D4; `filtering-results`)
 
@@ -83,4 +90,3 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 - [ ] **What counts as "a day the app is used"?** For example, a calendar day in the phone's time zone. Doesn't block.
 - [ ] **How long do looked-up details and routes last?** Only until the app closes, or also cleared after some time in the background; and when routes are recomputed. Apple allows keeping Map Data only on a temporary and limited basis. Doesn't block (technical).
 - [ ] **When a lookup returns the place under a new primary ID, does the app update its stored ID?** Place IDs can change over time, and an old ID can show up in a place's alternate IDs. Doesn't block (technical; decide in design.md). (Moved from restaurant-entries.)
-- [ ] **Do Find's search-as-you-type requests to Apple Maps count toward the paced lookup queue (D6)?** They share Apple's throttling, but waiting in the queue would make suggestions lag behind typing. Doesn't block (technical; decide in design.md).

@@ -77,7 +77,7 @@ Each restaurant's record of "not found" days (design.md D3) SHALL be stored with
 - **THEN** the count resets on every device once that change syncs
 
 ### Requirement: Deleted starting bowls stay deleted
-When the user deletes a starting bowl, the app SHALL add its fixed key to a synced list of deleted starting bowls. Once a device has synced, it SHALL remove any starting bowl whose key is on the list, including a fresh copy it created on first launch. Until then, a new device can briefly show the deleted bowl; this is accepted. (Decided by Smrithi, Dec 11, 2026)
+When the user deletes a starting bowl, the app SHALL record its fixed key in the synced list of deleted bowls. Once a device has synced, it SHALL remove any starting bowl whose key is on the list, including a fresh copy it created on first launch. Until then, a new device can briefly show the deleted bowl; this is accepted. (Decided by Smrithi, Dec 11, 2026)
 
 #### Scenario: New device after a delete
 - **WHEN** the user deleted the drinks bowl, then sets up a new device
@@ -91,6 +91,21 @@ When the user deletes a starting bowl, the app SHALL add its fixed key to a sync
 - **WHEN** the user deleted the drinks bowl and later creates their own bowl named "drinks"
 - **THEN** that bowl stays, with the plain bowl vessel, because bowls the user creates have no starting-bowl key
 
+### Requirement: Restaurants whose bowl is missing
+The synced list of deleted bowls SHALL cover every bowl, starting or user-created. A restaurant whose bowl isn't on the device SHALL be hidden. If its bowl is on the deleted list, the restaurant SHALL be deleted, as deleting the bowl would have done; otherwise it stays hidden until its bowl arrives. Nothing is deleted because time passed. (Decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Restaurant arrives before its bowl
+- **WHEN** a new device downloads a restaurant before its bowl
+- **THEN** the restaurant stays hidden, and appears in its bowl once the bowl arrives
+
+#### Scenario: Bowl deleted on another device
+- **WHEN** the user deletes the brunch bowl on their phone while adding a restaurant to it on their iPad, and the devices sync
+- **THEN** that restaurant is deleted on both devices, as if it had been in the bowl when it was deleted
+
+#### Scenario: Added to a deleted starting bowl's fresh copy
+- **WHEN** on a new device, before sync arrives, the user adds a restaurant to the fresh copy of a starting bowl they had deleted
+- **THEN** once sync arrives, the bowl is removed and that restaurant is deleted with it; this is accepted as rare
+
 ### Requirement: One bowl stored per restaurant
 Each restaurant SHALL store a link to exactly one bowl. A restaurant in more than one bowl stays post-MVP; because the stored model can only gain fields after the first App Store release, adding it later is accepted as a larger rework of storage and sync. (PRD Req 3, Post-MVP; decided by Smrithi, Dec 8, 2026)
 
@@ -100,8 +115,8 @@ Each restaurant SHALL store a link to exactly one bowl. A restaurant in more tha
 
 ## Open questions
 
-- [ ] **What does the app do with a restaurant that has no bowl?** Sync can deliver a restaurant before its bowl, or a bowl can be deleted on one device while a restaurant is added to it on another. Options include hiding it until its bowl arrives, or moving it to a default bowl. Doesn't block.
 - [ ] **If two duplicate restaurants or starting-bowl copies have exactly the same time, or neither starting-bowl copy was ever renamed, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
-- [ ] **Store the deleted-bowl list as one record per key, or as one list?** One shared list can lose a delete if two devices change it at about the same time (the later change wins, as with "not found" days); one record per key can't. Doesn't block (technical; decide in design.md).
+- [ ] **Store the deleted-bowl list as one record per deleted bowl, or as one list?** One shared list can lose a delete if two devices change it at about the same time (the later change wins, as with "not found" days); one record per key can't. Doesn't block (technical; decide in design.md).
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
+- [ ] **What happens to a restaurant whose bowl was a starting-bowl copy removed by a merge?** For example, the iPad adds a restaurant to its own café copy just before a merge removes that copy. Moving it into the surviving café bowl needs the deleted list to note that the copy was merged, not deleted. Doesn't block (technical; decide in design.md).
