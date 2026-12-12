@@ -124,6 +124,7 @@ Waiting on: analytics open questions on which counts measure hidden restaurants 
 - [ ] 7.6 [you] Set up Xcode Cloud release builds to TestFlight (D2), kept within the included compute hours.
 - [ ] 7.7 [you] Check before release (D2): on two devices on one Apple ID, add the same place on both, rename a starting bowl, and sign out of iCloud and back in.
 - [ ] 7.8 [you] Ship the first TestFlight build and note the date; Milestone 8's month starts then.
+- [ ] 7.9 [agent] Once the MVP is built and the first TestFlight build has shipped, archive this change with OpenSpec: it merges these specs into `openspec/specs/` and files the change away with a date. First confirm every Milestone 1 to 7 task is done, and make sure no open question is dropped, since archiving doesn't carry a spec's Open questions section. (Archiving after the MVP rather than before building: decided by Smrithi, Dec 12, 2026, so the build works from one copy of the specs.)
 
 Check results: not run yet.
 
