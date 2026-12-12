@@ -75,6 +75,17 @@ The map and Find SHALL share one set of status and bowl filters: filters set in 
 - **WHEN** the user adds the café bowl filter on the map and goes back to Find
 - **THEN** Find shows Would go back restaurants in the café bowl
 
+### Requirement: Map centers on Find's location filter
+When Find has a location filter on, the map SHALL open centered on that location. The user can still pan and zoom anywhere; the map still has no location filter of its own. (PRD Req 13; decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Near me, then the map
+- **WHEN** the user has "near me" on in Find and opens the map
+- **THEN** the map opens centered on their current location, showing pins that match the shared status and bowl filters
+
+#### Scenario: Move away
+- **WHEN** the map opened centered on the filter's location and the user drags or zooms out
+- **THEN** the map moves freely and shows matching pins wherever the user looks
+
 ### Requirement: No matching pins
 When the map's filters match no restaurants, the map SHALL still show, with no pins, and a short message suggesting the user try a different filter. Final wording is set in design. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
 
@@ -84,7 +95,6 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 
 ## Open questions
 
-- [ ] **When Find has a location filter on and the user opens the map, does the map ignore it or center on that location?** Doesn't block.
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
 - [ ] **Which three colors?** Doesn't block (design).
 - [ ] **How does the user open the map?** The bottom bar is Bowls and Find, and the design doesn't show a way to the map yet. Doesn't block (design).

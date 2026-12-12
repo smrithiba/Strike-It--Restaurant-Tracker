@@ -61,6 +61,32 @@ Each lookup SHALL end as a success, a definite "not found", or another failure. 
 - **WHEN** a restaurant with "not found" days is looked up successfully
 - **THEN** its "not found" record is cleared
 
+### Requirement: Details refresh after a long break
+Looked-up place details SHALL be kept in memory only (design.md D1). When the app returns after 24 hours or more in the background, or a new calendar day has started, it SHALL look every saved place up again through the paced queue, screen in view first. (Decided by Smrithi, Dec 11, 2026: iOS can keep the app alive for days, and details and "not found" days must stay current)
+
+#### Scenario: Back after a long break
+- **WHEN** the user leaves the app in the background for two days and then returns to it
+- **THEN** the app looks every saved place up again, the screen in view first
+
+#### Scenario: New day
+- **WHEN** the user returns to the app on a new calendar day, after an hour in the background
+- **THEN** the app looks every saved place up again, so a new "not found" day can be counted
+
+#### Scenario: Short break
+- **WHEN** the user returns to the app after 10 minutes in the background on the same day
+- **THEN** the app keeps the details it already has
+
+### Requirement: A day the app is used
+A "day the app is used" (design.md D3) SHALL be a calendar day in the phone's time zone. Several "not found" results for a restaurant on one such day count as one day. (Decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Late night and next morning
+- **WHEN** a lookup returns "not found" at 11 pm and again at 8 am the next morning
+- **THEN** these count as two days
+
+#### Scenario: Twice in one day
+- **WHEN** a lookup returns "not found" at 9 am and again at 6 pm
+- **THEN** these count as one day
+
 ### Requirement: Recover from throttling without the user
 When Apple Maps throttles requests, the app SHALL pause and resume lookups and route requests by itself, with no error shown to the user; affected restaurants stay hidden or loading until their lookups succeed. Pacing details are in design.md D6. (Decided by Smrithi, Dec 8, 2026)
 
@@ -93,6 +119,17 @@ For the location filter, the app SHALL request a walking route only for restaura
 - **WHEN** a restaurant is 0.8 miles in a straight line from the chosen location
 - **THEN** a walking route is requested, and it matches if the route is about 1 mile or less
 
+### Requirement: How long routes last
+Routes SHALL be kept in memory for the session, for each chosen location. They SHALL be requested again when the chosen location moves noticeably or a new calendar day starts. (Decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Same spot
+- **WHEN** the user turns the location filter off and on again without moving
+- **THEN** the routes already requested are reused
+
+#### Scenario: Walked across town
+- **WHEN** the user's current location moves noticeably while "near me" is on
+- **THEN** routes are requested again for the new location
+
 ### Requirement: City area from Apple's search result
 When the chosen location is a searched city, the app SHALL use the area Apple Maps returns with that search result and request no routes. Apple's area is approximate, so restaurants near the edge may fall in or out. (design.md D4; `filtering-results`)
 
@@ -102,5 +139,4 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 
 ## Open questions
 
-- [ ] **What counts as "a day the app is used"?** For example, a calendar day in the phone's time zone. Doesn't block.
-- [ ] **How long do looked-up details and routes last?** Only until the app closes, or also cleared after some time in the background; and when routes are recomputed. Apple allows keeping Map Data only on a temporary and limited basis. Doesn't block (technical).
+- [ ] **How far must the chosen location move before routes are requested again?** For example, a quarter mile. Doesn't block (technical; tune with the D6 debug screen).
