@@ -81,7 +81,7 @@ Kept on the phone only, not synced: the anonymous per-phone ID for analytics, wh
 
 ### Sync cleanup
 
-iCloud can deliver records in any order and can't enforce uniqueness, so a cleanup pass runs after changes arrive. The decisions are rules, tested without iCloud. The store applies them in this order:
+iCloud can deliver records in any order and can't enforce uniqueness, so a cleanup pass runs at launch, when the app comes back, and when iCloud finishes a download (A2). The decisions are rules, tested without iCloud. The store applies them in this order:
 
 1. Remove starting bowls whose key is on the deleted list, and bowls whose ID is on it.
 2. Merge copies of each starting bowl into the most recently renamed copy, moving their restaurants.
@@ -100,9 +100,7 @@ Every device applies the same rules, so all devices end in the same state. Ties 
 ### Open questions (architecture)
 
 - [x] **A1. How do screens read stored data? Decided (Smrithi, Dec 11, 2026): through the store only.** Screens get data from their feature model, which asks the store; only the store uses SwiftData. Reason: the milestone 1 sync test checks SwiftData early, and if it fails, moving to Core Data changes only the store. Not chosen: SwiftData queries in screens (least code, but every screen would depend on SwiftData).
-- [ ] **A2. When does the sync cleanup run?** Doesn't block (it can start simple and change).
-  - *After each batch of iCloud changes, plus at launch* (lean): duplicates disappear soon after they arrive. Cons: needs SwiftData's change history and a short pause so it doesn't run on every single record.
-  - *At launch and when the app comes back only*: simplest. Cons: duplicates can show until the next launch or return.
+- [x] **A2. When does the sync cleanup run? Decided (Smrithi, Dec 11, 2026): at launch, when the app comes back, and when iCloud finishes a download.** Reason: that covers when most duplicates arrive, including a new phone's first download just after launch, so the user never sees a duplicate or deleted bowl that's about to be removed. Not chosen: launch and return only (duplicates could show until the next return); after each batch using SwiftData's change history (most work).
 - [x] **A3. How does a restaurant point to its bowl? Decided (Smrithi, Dec 11, 2026): a link plus the bowl's ID as a plain field**, set together by the store. Reason: when a restaurant syncs before its bowl, iCloud can leave the link empty, and the "bowl missing" rule needs the ID to check the deleted list. Not chosen: a link only.
 - [ ] **A4. What does the deleted list record when a merge removes a starting-bowl copy?** Doesn't block (`storage-sync` open question). For example, a "merged into" bowl ID, so a late restaurant moves to the surviving copy instead of being deleted.
 

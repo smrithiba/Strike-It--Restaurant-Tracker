@@ -131,6 +131,13 @@ Beside the link, each restaurant SHALL store its bowl's ID as a plain field; the
 - **WHEN** a restaurant syncs to a new device before its bowl and its link is empty
 - **THEN** its stored bowl ID still says which bowl it belongs to
 
+### Requirement: Cleanup soon after a download
+The app SHALL apply the merge and deleted-bowl rules at launch, when it comes back from the background, and when iCloud finishes a download, so duplicates and deleted bowls disappear within seconds of arriving. (Decided by Smrithi, Dec 11, 2026; design.md A2)
+
+#### Scenario: New phone's first download
+- **WHEN** a new phone creates the starting bowls at launch and iCloud finishes downloading the user's data a minute later, while the app is open
+- **THEN** the duplicate and deleted starting bowls disappear within seconds, without leaving the app
+
 ## Open questions
 
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
