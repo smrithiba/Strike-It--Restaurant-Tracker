@@ -64,7 +64,7 @@ Every field has a default or may be empty, and links are optional with an invers
 | Bowl | Its own ID; created time; name; starting-bowl key (empty for bowls the user creates); vessel color number (bowls the user creates); order on the home page; last-renamed time | The starting-bowl key matches copies made on different devices (`storage-sync`). |
 | Deleted bowl | The deleted bowl's ID; its starting-bowl key, if any; deleted or merged; time | One record per deleted bowl (D5). A merged copy is marked merged, so late restaurants follow its starting key (A4). |
 
-Kept on the phone only, not synced: the anonymous per-phone ID for analytics, whether the one-time iCloud notice was dismissed, and whether this device has already created the starting bowls (so deleting all bowls never brings them back).
+Kept on the phone only, not synced: the anonymous per-phone ID for analytics, whether iCloud was available at the last check and whether the iCloud notice has been dismissed since it was last turned off, and whether this device has already created the starting bowls (so deleting all bowls never brings them back).
 
 ### What lives in memory only
 
@@ -196,7 +196,7 @@ PRD Req 9: a restaurant whose place can no longer be found is removed without te
 | B. Core Data with CloudKit | Mature and well documented; Apple's sample merges duplicates using change history; sync events and debug logging are exposed. | More setup (model editor, generated classes); less natural in SwiftUI. |
 | C. Local store plus CloudKit directly (CKSyncEngine) | Naming each iCloud record by its place ID prevents most duplicates; full control over conflicts. | Most code; sync state, conflicts and account changes are the app's job. |
 
-A and B use the same iCloud sync engine, so the rules below and the open questions in `storage-sync` apply to both.
+A and B use the same iCloud sync engine, so the rules below and the `storage-sync` open questions in `docs/open-questions.md` apply to both.
 
 **Consequences carried into other capabilities:**
 - iCloud sync requires every stored field to have a default or be allowed to be empty, every link between records to be optional with an inverse, no unique fields, no "deny" delete rule, and no ordered links. Required fields (place ID, status, bowl; `restaurant-entries`) are enforced by the app, not the store. Status is stored as text so an unknown value doesn't crash an older app version. Bowl order on the home page is a stored number.

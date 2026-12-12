@@ -52,11 +52,3 @@ Each count SHALL carry only its event name, a number where needed (such as secon
 #### Scenario: Renamed starting bowl
 - **WHEN** the user saves a place to the dessert bowl after renaming it "sweets"
 - **THEN** the count carries "dessert", from the bowl's fixed key (`storage-sync`)
-
-## Open questions
-
-- [ ] **Which counts measure hidden restaurants, so hiding until loaded can be revisited?** Candidates: how many restaurants are hidden while collecting "not found" days, and for how many days; how many come back after a successful lookup (hidden, then found again, which is the case most likely to look like data loss); how many are removed after 3 days; how long restaurants stay hidden after launch before their lookup returns. Doesn't block. (Moved from matchbook-display.)
-- [ ] **What result would make hiding until loaded worth revisiting?** For example, a share of users who had a restaurant hidden and then found again in a month. Options considered in `matchbook-display` were a full matchbook with a placeholder name, a neutral matchbook, and hidden until loaded (chosen). Doesn't block. (Moved from matchbook-display.)
-- [ ] **What target does each metric need to hit?** For example, typical logging time or filter use. Doesn't block. (From the PRD.)
-- [ ] **What does the Objective 4 guardrail check, and when?** For example, before each release, confirming counts carry nothing from the user's entries. Doesn't block. (From the PRD.)
-- [ ] **Is "filter use" one count per filter applied, or per user per month?** The PRD metric is active users who use filters each month. Doesn't block.

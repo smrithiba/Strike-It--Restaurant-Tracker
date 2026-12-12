@@ -6,7 +6,7 @@
 - Every task includes automated tests for the spec scenarios it implements: at least one per scenario, mostly fast tests on the rules, run on the Mac before each commit (design.md D2). Requirement names in quotes are from the specs in this change.
 - A milestone is done only when all its tasks are ticked, its checks have run, and their results are written under "Check results" in that milestone (design.md, Accepted risks and early checks).
 - "Design needed" lists screens not yet drawn on the design canvas (as of Dec 12, 2026). A task that needs one waits for it; the logic underneath can be built and tested first.
-- "Waiting on" lists open questions that a task can't finish without.
+- "Waiting on" lists open questions that a task can't finish without. Open questions live in `docs/open-questions.md`, grouped by capability.
 - Each task is tagged [agent] or [you] (design.md D8). Agent work comes back as a pull request; GitHub Actions must pass and a separate testing agent must check it before Smrithi reviews and merges. "You:" marks a step inside an agent task that only Smrithi's accounts can do.
 - [independent tests] marks a task where the testing agent also writes its own tests from the spec scenarios before reading the builder's code, because a misread spec there would lose data or break a key flow (D8). On every other agent task, the testing agent reviews the change and reruns the tests.
 
@@ -27,7 +27,7 @@ Gate: if the spike (1.12, 1.13) fails, stop and decide before starting Milestone
 - [ ] 1.9 [agent] [independent tests] Deleting a bowl writes one deleted-bowl record (with its starting key, if any) and deletes its restaurants (data only; the screens come in Milestone 4). Specs: bowls "Delete a bowl with a warning" (deletion part); storage-sync "Restaurants whose bowl is missing".
 - [ ] 1.10 [agent] Build a debug screen (debug builds only): list bowls and restaurants; add, rename and delete bowls; add a restaurant by typing a place ID with a status and bowl; show sync and cleanup events with times.
 - [ ] 1.11 [agent] Write the agent instructions file (D8) once the project exists: folder layout, build and test commands, the [agent] and [you] tags, the building and testing roles, the brief format, and the pull-request flow. Product content only, since the repo is public.
-- [ ] 1.12 [you] Check, SwiftData sync (D5): on two iPhones signed in to one Apple ID, add restaurants on both, add the same place on each, rename a starting bowl on one, set up one device from scratch (delete and reinstall), and sign out of iCloud and back in. Confirm data syncs, duplicates and starting bowls merge as storage-sync says, and nothing is lost on sign-out. Also note whether sync works with iCloud Drive turned off (storage-sync open question on the notice's steps). Note anything that bears on the storage-sync open questions about iCloud becoming available later and signing out or switching Apple IDs.
+- [ ] 1.12 [you] Check, SwiftData sync (D5): on two iPhones signed in to one Apple ID, add restaurants on both, add the same place on each, rename a starting bowl on one, set up one device from scratch (delete and reinstall), and sign out of iCloud and back in. Confirm data syncs, duplicates and starting bowls merge as storage-sync says, and nothing is lost on sign-out. Also note whether sync works with iCloud Drive turned off (docs/open-questions.md, storage-sync). Note anything that bears on the storage-sync open questions about iCloud becoming available later and signing out or switching Apple IDs.
 - [ ] 1.13 [you] Check, deleted starting bowl on a new device (storage-sync): delete drinks on one device, set up the other from scratch, and note how long drinks shows before it's removed. Add a restaurant to it during that window and confirm it's deleted with the bowl.
 - [ ] 1.14 [you] Gate: write the results of 1.12 and 1.13 below. If either failed, stop and decide with Smrithi between fixing, working around, or moving to Core Data, and record the decision in design.md D5 before any Milestone 2 work.
 
@@ -52,7 +52,7 @@ Check results: not run yet.
 ## 3. Add a place and the Bowls home
 
 Runs on a device: the real Bowls tab. Add a real place through Add a place and watch its bowl fill: the app's core loop, timed against the one-minute goal.
-Design needed: first launch with nothing saved; a new bowl from the add flow ("New bowl" pill); Add search finding nothing (copy is set); the one-time iCloud notice (not on the design checklist yet).
+Design needed: first launch with nothing saved; a new bowl from the add flow ("New bowl" pill); Add search finding nothing (copy is set); the iCloud notice (not on the design checklist yet).
 Waiting on: restaurant-entries open question on the after-save behavior.
 
 - [ ] 3.1 [agent] Build the Bowls home: bowls two to a shelf in their stored order, the six starting vessels, the plain bowl in its color for bowls the user makes, fill levels that count only restaurants showing, and decorative matchbooks. The order itself is a bowls open question. Specs: bowls "Starting bowls", "A vessel per bowl", "Vessels for user-created bowls", "Fill levels", "Drawn matchbooks are decoration", "Fill level counts only shown restaurants".
@@ -61,7 +61,7 @@ Waiting on: restaurant-entries open question on the after-save behavior.
 - [ ] 3.4 [agent] Build Which bowl?: the pre-picked bowl on a clear category match, any bowl selectable, an optional note of up to 25 words, required fields enforced by the app, and saving with added and last-edited times. Specs: restaurant-entries "Suggest a bowl only on a clear category match", "Suggested bowl is pre-selected", "Required and optional fields", "Exactly one bowl", "Optional short note", "Added and last-edited times".
 - [ ] 3.5 [agent] [independent tests] Pick and store the matchbook color on save: the palette entry used least in the bowl, skipping the bowl's own color, ties to the earliest entry. Specs: matchbook-display "Matchbook color is a palette entry", "Picking a matchbook's color".
 - [ ] 3.6 [agent] Add bowls, from Bowls and from the "New bowl" pill once drawn, with the next plain-bowl color. Spec: bowls "Add and rename bowls" (adding). Design needed.
-- [ ] 3.7 [agent] Show the one-time iCloud notice the first time data is phone-only, on first launch or a later launch after iCloud is turned off. Spec: storage-sync "One-time iCloud notice". Design needed.
+- [ ] 3.7 [agent] Show the iCloud notice each time data switches to phone-only, on first launch or a later launch after iCloud is turned off, once per switch. Spec: storage-sync "iCloud notice when places become phone-only". Design needed.
 - [ ] 3.8 [agent] Build what happens right after saving, once the after-save open question is answered.
 - [ ] 3.9 [agent] [independent tests] UI test for adding a restaurant (one of D2's key flows), timing the whole add from tapping add to saving. Spec: restaurant-entries "Log in under a minute".
 

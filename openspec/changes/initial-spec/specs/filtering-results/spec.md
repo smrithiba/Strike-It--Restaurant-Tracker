@@ -232,10 +232,3 @@ When no restaurants match the applied filters, the list SHALL show a message suc
 #### Scenario: Nothing matches
 - **WHEN** the user applies filters that no restaurant matches
 - **THEN** the list shows the no-matches message
-
-## Open questions
-
-- [ ] **If there is no driving route either, is the restaurant left out?** Doesn't block.
-- [ ] **Do other large areas get the same treatment as a city**, for example a state or country, or a large neighborhood? Doesn't block.
-- [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
-- [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.

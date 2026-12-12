@@ -99,10 +99,3 @@ A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assi
 #### Scenario: Seventh user-created bowl
 - **WHEN** the user creates a seventh bowl
 - **THEN** its color repeats one of the six
-
-## Open questions
-
-- [ ] **When lookups return after launch and a bowl moves up a level, does it change instantly or with a short animation?** Doesn't block (design).
-- [ ] **In what order are bowls shown on the home page?** Doesn't block.
-- [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.
-- [ ] **Which bowl gets the Apple-category suggestion after a starting bowl is renamed or deleted?** For example, if "drinks" is renamed "bars", do Nightlife places still suggest it? Doesn't block.

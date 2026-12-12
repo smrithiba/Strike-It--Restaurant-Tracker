@@ -22,7 +22,7 @@ Foodies eat out several times a week and lose track of where they went and wheth
 - `matchbook-display`: how each status looks, the status-change crossfade, and the tap view (the app's info on top, Apple's place card below).
 - `filtering-results`: the Find tab's list of all the user's restaurants, with location, status and type filters and a search of the user's places, and location and status filters inside a bowl ("type" means bowl, so a bowl has no type filter); the list's fixed sort and the empty state.
 - `map-view`: a map of the user's logged restaurants with a pin per restaurant colored by its status, and tapping a pin to open the place.
-- `storage-sync`: on-device storage with iCloud sync, behavior when iCloud is unavailable, and the one-time iCloud notice.
+- `storage-sync`: on-device storage with iCloud sync, behavior when iCloud is unavailable, and the iCloud notice when places become phone-only.
 - `place-lookup`: looking place details up again from MapKit after launch, keeping them for the session, and no-connection and failed-lookup behavior.
 - `analytics`: anonymous in-app counting for the success metrics, the anonymous per-phone ID, and the App Store privacy label.
 

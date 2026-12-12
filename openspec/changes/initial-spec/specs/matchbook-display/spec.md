@@ -7,7 +7,7 @@ Shows each restaurant as a matchbook whose match reflects its status, so the use
 ## ADDED Requirements
 
 ### Requirement: Matchbook appears only after its place is looked up
-A restaurant's matchbook SHALL NOT appear until a lookup of its place succeeds; it then appears in its bowl in its newest-first position. This also covers a restaurant collecting "not found" days (design.md D3): it stays hidden until a lookup succeeds or it is removed. (New (not in PRD), decided by Smrithi, Dec 6, 2026; to be revisited using counts of hidden restaurants, see Open questions)
+A restaurant's matchbook SHALL NOT appear until a lookup of its place succeeds; it then appears in its bowl in its newest-first position. This also covers a restaurant collecting "not found" days (design.md D3): it stays hidden until a lookup succeeds or it is removed. (New (not in PRD), decided by Smrithi, Dec 6, 2026; to be revisited using counts of hidden restaurants, see the analytics questions in docs/open-questions.md)
 
 #### Scenario: Lookup pending
 - **WHEN** the user opens a bowl and one of its restaurants hasn't been looked up yet
@@ -143,7 +143,3 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 #### Scenario: Status without color
 - **WHEN** a user who can't tell the matchbook colors apart taps a matchbook
 - **THEN** they can still tell its status from the words in the tapped view and from the match's look
-
-## Open questions
-
-- [ ] **What shows at launch with no connection?** The design system's "Flows and states" checklist says names, matches and notes still show with no connection. Under the specs, names aren't stored (design.md D1) and a matchbook stays hidden until its lookup succeeds, so a launch with no connection shows no matchbooks, list rows or pins, only the error with a retry. Places already looked up earlier in the same session keep showing. Doesn't block (design not drawn yet).

@@ -30,7 +30,7 @@ context: |
 rules:
   specs:
     - Tie each requirement to its PRD Req number, or mark it "New (not in PRD)".
-    - End each spec with Open questions, each tagged "Blocks build" or "Doesn't block".
+    - Record open questions in docs/open-questions.md under the spec's capability, each tagged "Blocks build" or "Doesn't block"; specs hold no Open questions section.
   design:
     - For each technical decision, list the options, trade-offs and status (Decided / Open).
   tasks:
