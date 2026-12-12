@@ -151,5 +151,7 @@ When a merge removes a starting-bowl copy, the app SHALL add a deleted-bowl reco
 
 ## Open questions
 
-- [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
+- [ ] **When iCloud becomes available later, does phone-only data start syncing?** Doesn't block.
+- [ ] **Does the iCloud notice show only on first launch, or the first time places are kept on the phone only?** The spec and PRD Req 11 say first launch. The design (decision log, Spec conflicts, Dec 12, 2026) shows it once, the first time places are phone-only, which can be a later launch if iCloud is turned off; still never more than once. Doesn't block (needed before tasks.md 3.7).
+- [ ] **Note for the notice's steps:** iOS has no system prompt that asks people to turn on iCloud for an app, so the notice explains the steps itself, as the design draws it. Apple's CloudKit setup guide also has iCloud Drive turned on, and developers report sync is unavailable without it, so the steps may need to cover iCloud Drive. To confirm in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).

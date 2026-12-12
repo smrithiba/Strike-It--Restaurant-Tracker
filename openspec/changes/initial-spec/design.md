@@ -280,7 +280,7 @@ The agent instructions file is part of the public repo, so it covers only the pr
 | --- | --- | --- |
 | Review and rerun: reads the change, reruns the builder's tests, and checks that each of the task's spec scenarios has a test that really checks it | Fastest and cheapest | Shares the builder's blind spots: if the builder misread the spec, its tests and code agree with each other and still pass |
 | Independent tests: writes its own tests from the task's spec scenarios before reading the builder's code or tests, then runs both | A true second reading of the spec; catches misread requirements | Slower and costlier; two sets of tests for the same scenarios to keep up |
-| **Both, scaled by risk** (chosen): review and rerun on every pull request, plus independent tests where a mistake loses data or breaks a key flow (sync cleanup, "not found" removal, the duplicate check, the color rule, and D2's three key UI flows) | Most care where a bug would silently delete a user's places | Someone decides which tasks count as risky; they could be tagged in `tasks.md` |
+| **Both, scaled by risk** (chosen): review and rerun on every pull request, plus independent tests where a mistake loses data or breaks a key flow (sync cleanup, "not found" removal, the duplicate check, the color rule, what an analytics count may carry, and D2's three key UI flows) | Most care where a bug would silently delete a user's places | Someone decides which tasks count as risky; they could be tagged in `tasks.md` |
 
 How the build was split between now and later:
 
