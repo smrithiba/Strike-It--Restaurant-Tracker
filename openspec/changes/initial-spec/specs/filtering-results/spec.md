@@ -120,7 +120,18 @@ Find SHALL have a search bar that searches, by name, the user's own restaurants 
 
 #### Scenario: Not looked up yet
 - **WHEN** one of the user's restaurants hasn't been looked up yet
-- **THEN** it doesn't appear in search results until its lookup succeeds, since its name isn't stored (design.md D1)
+- **THEN** it doesn't appear in search results until its lookup succeeds, since its name isn't stored (design.md D1); the list's loading note shows meanwhile
+
+### Requirement: Search as you type
+Search results SHALL update as the user types and match partial names, for example "long" finds The Long Table. Filters applied in Find SHALL NOT narrow search results. (Decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Partial name
+- **WHEN** the user types "bak" in Find's search bar
+- **THEN** their own restaurants with "bak" in the name, such as Pocket Bakehouse, show right away, before they finish typing
+
+#### Scenario: Filters on while searching
+- **WHEN** the user has the Would go back filter on and searches for a Want to go restaurant by name
+- **THEN** that restaurant appears in the search results
 
 ### Requirement: Tap a result
 Tapping a restaurant in the Find list SHALL open the same view as tapping its matchbook in a bowl. (PRD Req 10; view defined in `matchbook-display`)
@@ -155,4 +166,3 @@ When no restaurants match the applied filters, the list SHALL show a message suc
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.
 - [ ] **Where does the location filter go in Find?** The design shows only the match and bowl filter bubbles; the location filter (this spec) still needs a place. Smrithi is taking this to the design chat. Doesn't block (design).
-- [ ] **Do applied filters also narrow search results?** The design hides the filter bubbles while the user types. Doesn't block.
