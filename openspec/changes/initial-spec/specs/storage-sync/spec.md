@@ -92,7 +92,7 @@ When the user deletes a starting bowl, the app SHALL record its fixed key in the
 - **THEN** that bowl stays, with the plain bowl vessel, because bowls the user creates have no starting-bowl key
 
 ### Requirement: Restaurants whose bowl is missing
-The synced list of deleted bowls SHALL cover every bowl, starting or user-created. A restaurant whose bowl isn't on the device SHALL be hidden. If its bowl is on the deleted list, the restaurant SHALL be deleted, as deleting the bowl would have done; otherwise it stays hidden until its bowl arrives. Nothing is deleted because time passed. (Decided by Smrithi, Dec 11, 2026)
+The synced list of deleted bowls SHALL cover every bowl, starting or user-created, stored as one record per deleted bowl (design.md D5). A restaurant whose bowl isn't on the device SHALL be hidden. If its bowl is on the deleted list, the restaurant SHALL be deleted, as deleting the bowl would have done; otherwise it stays hidden until its bowl arrives. Nothing is deleted because time passed. (Decided by Smrithi, Dec 11, 2026)
 
 #### Scenario: Restaurant arrives before its bowl
 - **WHEN** a new device downloads a restaurant before its bowl
@@ -116,7 +116,6 @@ Each restaurant SHALL store a link to exactly one bowl. A restaurant in more tha
 ## Open questions
 
 - [ ] **If two duplicate restaurants or starting-bowl copies have exactly the same time, or neither starting-bowl copy was ever renamed, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
-- [ ] **Store the deleted-bowl list as one record per deleted bowl, or as one list?** One shared list can lose a delete if two devices change it at about the same time (the later change wins, as with "not found" days); one record per key can't. Doesn't block (technical; decide in design.md).
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
 - [ ] **What happens to a restaurant whose bowl was a starting-bowl copy removed by a merge?** For example, the iPad adds a restaurant to its own café copy just before a merge removes that copy. Moving it into the surviving café bowl needs the deleted list to note that the copy was merged, not deleted. Doesn't block (technical; decide in design.md).
