@@ -156,3 +156,9 @@ When a merge removes a starting-bowl copy, the app SHALL add a deleted-bowl reco
 #### Scenario: Surviving bowl stays
 - **WHEN** a merge records the iPad's café copy as merged
 - **THEN** no device removes the surviving café bowl
+
+## Open questions
+
+- [ ] **When iCloud becomes available later, does phone-only data start syncing?** Doesn't block.
+- [ ] **Note for the notice's steps:** iOS has no system prompt that asks people to turn on iCloud for an app, so the notice explains the steps itself, as the design draws it. Older iOS versions turned off app syncing when iCloud Drive was off, but from iOS 17 the two are separate, so on iOS 18 the steps likely don't need iCloud Drive. To confirm in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
+- [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
