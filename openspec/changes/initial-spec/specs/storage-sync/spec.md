@@ -65,6 +65,17 @@ Each starting bowl SHALL carry a fixed internal key, so copies created on differ
 - **WHEN** the user creates a bowl named "brunch" on two devices and they sync
 - **THEN** both "brunch" bowls remain, each with its own restaurants
 
+### Requirement: Breaking ties in merges
+Every restaurant and bowl SHALL store its own ID, and each bowl its created time. When the rules above leave a tie, such as two starting-bowl copies never renamed or two duplicates with exactly the same time, the app SHALL keep the oldest copy (earliest created bowl or earliest added restaurant), then the one with the lowest ID. Every device applies the same rule. (Decided by Smrithi, Dec 11, 2026: the original copy usually holds most restaurants, so fewer move)
+
+#### Scenario: Two café copies never renamed
+- **WHEN** a new device's café copy, created today, meets the original café copy, created last month, and neither was renamed
+- **THEN** the original copy is kept and the new copy's restaurants move into it
+
+#### Scenario: Same created time
+- **WHEN** two copies were also created at exactly the same time
+- **THEN** the copy with the lower ID is kept, on every device
+
 ### Requirement: "Not found" days shared through iCloud
 Each restaurant's record of "not found" days (design.md D3) SHALL be stored with the restaurant and synced through iCloud, so the 3 days are counted across all the user's devices. If two devices change it at about the same time, the later change wins, which can drop a day or undo a reset; this is accepted. (Decided by Smrithi, Dec 8, 2026)
 
@@ -115,7 +126,6 @@ Each restaurant SHALL store a link to exactly one bowl. A restaurant in more tha
 
 ## Open questions
 
-- [ ] **If two duplicate restaurants or starting-bowl copies have exactly the same time, or neither starting-bowl copy was ever renamed, which is kept?** Needs a rule every device applies the same way, such as an internal record ID. Doesn't block (technical; decide in design.md).
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
 - [ ] **What happens to a restaurant whose bowl was a starting-bowl copy removed by a merge?** For example, the iPad adds a restaurant to its own café copy just before a merge removes that copy. Moving it into the surviving café bowl needs the deleted list to note that the copy was merged, not deleted. Doesn't block (technical; decide in design.md).

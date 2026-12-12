@@ -60,8 +60,8 @@ Every field has a default or may be empty, and links are optional with an invers
 
 | Record | Fields | Notes |
 | --- | --- | --- |
-| Restaurant | Apple place ID; status (text); link to its bowl; note; matchbook palette entry (number); added time; last-edited time; "not found" days (calendar days) | No name, address or coordinates (D1). The place ID can be updated when Apple issues a new one (`place-lookup`). |
-| Bowl | Its own ID; name; starting-bowl key (empty for bowls the user creates); vessel color number (bowls the user creates); order on the home page; last-renamed time | The starting-bowl key matches copies made on different devices (`storage-sync`). |
+| Restaurant | Its own ID; Apple place ID; status (text); link to its bowl; note; matchbook palette entry (number); added time; last-edited time; "not found" days (calendar days) | No name, address or coordinates (D1). The place ID can be updated when Apple issues a new one (`place-lookup`). |
+| Bowl | Its own ID; created time; name; starting-bowl key (empty for bowls the user creates); vessel color number (bowls the user creates); order on the home page; last-renamed time | The starting-bowl key matches copies made on different devices (`storage-sync`). |
 | Deleted bowl | The deleted bowl's ID; its starting-bowl key, if any; deleted time | One record per deleted bowl (D5). See open question A4 for merged copies. |
 
 Kept on the phone only, not synced: the anonymous per-phone ID for analytics, whether the one-time iCloud notice was dismissed, and whether this device has already created the starting bowls (so deleting all bowls never brings them back).
@@ -88,7 +88,7 @@ iCloud can deliver records in any order and can't enforce uniqueness, so a clean
 3. Merge restaurants that share a place ID into the most recently added or edited one.
 4. Restaurants whose bowl is missing: delete them if the bowl is on the deleted list, otherwise keep them hidden until the bowl arrives.
 
-Every device applies the same rules, so all devices end in the same state. A tie-breaker is still needed when two copies have exactly the same time (`storage-sync` open question).
+Every device applies the same rules, so all devices end in the same state. Ties go to the oldest copy, then the lowest ID (`storage-sync`, Smrithi, Dec 11, 2026).
 
 ### Main flows
 
