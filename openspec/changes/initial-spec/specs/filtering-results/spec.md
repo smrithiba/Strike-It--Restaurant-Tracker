@@ -100,6 +100,21 @@ The location bubble SHALL open a sheet with two choices: Near me (the default) a
 - **WHEN** the user picks Somewhere else and searches "Baltimore"
 - **THEN** the bubble reads "in Baltimore" and the filter covers the whole city
 
+### Requirement: Refresh "near me" when the user asks
+"Near me" SHALL use the user's location from when they turned it on. It SHALL update, with new routes, only when the user asks, or when details refresh after a long break or on a new day (`place-lookup`). The bubble shows how long ago it was checked ("near me · 12 min ago"). (Decided by Smrithi, Dec 11, 2026: the list never shifts while being read, it uses less battery and fewer requests, and it's simpler to build; refreshing transit times by hand in Google Maps is a precedent)
+
+#### Scenario: Walked away without refreshing
+- **WHEN** the user turned on "near me", then walked a mile without refreshing
+- **THEN** the list still shows places near where they turned it on, and the bubble shows how long ago that was
+
+#### Scenario: Refresh
+- **WHEN** the user refreshes "near me"
+- **THEN** the app checks their current location, requests new routes, and the bubble's time resets
+
+#### Scenario: Next day
+- **WHEN** the user returns to the app on a new day with "near me" still on
+- **THEN** their location is checked again without them asking
+
 ### Requirement: A searched city covers the whole city
 When the chosen location is a city the user searched for, the location filter SHALL match restaurants inside that city's area, as Apple Maps returns it, instead of within about 1 mile of walking. (New (not in PRD), decided by Smrithi, Dec 6, 2026: planning a trip needs more than a mile)
 
@@ -179,3 +194,4 @@ When no restaurants match the applied filters, the list SHALL show a message suc
 - [ ] **Do other large areas get the same treatment as a city**, for example a state or country, or a large neighborhood? Doesn't block.
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.
+- [ ] **How does the user refresh "near me"?** Smrithi wants to tap the "near me" bubble again, but tapping an applied bubble opens its sheet (Clear filters). The design chat is deciding. Doesn't block (design).

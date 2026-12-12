@@ -124,6 +124,13 @@ Each restaurant SHALL store a link to exactly one bowl. A restaurant in more tha
 - **WHEN** the user moves a restaurant from dinner to dessert
 - **THEN** the restaurant's stored bowl is dessert, and it is no longer linked to dinner
 
+### Requirement: A restaurant also stores its bowl's ID
+Beside the link, each restaurant SHALL store its bowl's ID as a plain field; the store sets both together. The ID still names the bowl when iCloud leaves the link empty, as when a restaurant syncs before its bowl, so "Restaurants whose bowl is missing" can check the deleted list. (Decided by Smrithi, Dec 11, 2026; design.md A3)
+
+#### Scenario: Restaurant arrives before its bowl
+- **WHEN** a restaurant syncs to a new device before its bowl and its link is empty
+- **THEN** its stored bowl ID still says which bowl it belongs to
+
 ## Open questions
 
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.

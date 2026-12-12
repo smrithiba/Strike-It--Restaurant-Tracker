@@ -60,7 +60,7 @@ Every field has a default or may be empty, and links are optional with an invers
 
 | Record | Fields | Notes |
 | --- | --- | --- |
-| Restaurant | Its own ID; Apple place ID; status (text); link to its bowl; note; matchbook palette entry (number); added time; last-edited time; "not found" days (calendar days) | No name, address or coordinates (D1). The place ID can be updated when Apple issues a new one (`place-lookup`). |
+| Restaurant | Its own ID; Apple place ID; status (text); link to its bowl, plus the bowl's ID; note; matchbook palette entry (number); added time; last-edited time; "not found" days (calendar days) | No name, address or coordinates (D1). The place ID can be updated when Apple issues a new one (`place-lookup`). |
 | Bowl | Its own ID; created time; name; starting-bowl key (empty for bowls the user creates); vessel color number (bowls the user creates); order on the home page; last-renamed time | The starting-bowl key matches copies made on different devices (`storage-sync`). |
 | Deleted bowl | The deleted bowl's ID; its starting-bowl key, if any; deleted time | One record per deleted bowl (D5). See open question A4 for merged copies. |
 
@@ -69,7 +69,7 @@ Kept on the phone only, not synced: the anonymous per-phone ID for analytics, wh
 ### What lives in memory only
 
 - **Place details** (name, category, address, coordinates) from the latest lookup, by place ID. They are cleared and looked up again after 24 hours in the background or on a new calendar day (`place-lookup`).
-- **Routes** for the location filter, by chosen location. They are requested again after about a quarter mile of movement or on a new day.
+- **Routes** for the location filter, by chosen location. They are requested again only when the user refreshes "near me", picks another location, or a new day starts.
 - **Filter state** shared by the Find list and the map, including the location filter, so switching between them keeps the same filters (`map-view`).
 
 ### Services
@@ -103,9 +103,7 @@ Every device applies the same rules, so all devices end in the same state. Ties 
 - [ ] **A2. When does the sync cleanup run?** Doesn't block (it can start simple and change).
   - *After each batch of iCloud changes, plus at launch* (lean): duplicates disappear soon after they arrive. Cons: needs SwiftData's change history and a short pause so it doesn't run on every single record.
   - *At launch and when the app comes back only*: simplest. Cons: duplicates can show until the next launch or return.
-- [ ] **A3. How does a restaurant point to its bowl?** Blocks build (it's a stored field).
-  - *A link plus the bowl's ID as a plain field* (lean): when a restaurant arrives before its bowl, iCloud can leave the link empty, and the ID still says which bowl it was. That's what the "bowl missing" rule needs to check the deleted list. Cons: two fields to keep in step, set together by the store.
-  - *A link only*: one field. Cons: a restaurant whose bowl hasn't arrived or was deleted can't tell which bowl it belonged to, so the "bowl missing" rule can't work as specced.
+- [x] **A3. How does a restaurant point to its bowl? Decided (Smrithi, Dec 11, 2026): a link plus the bowl's ID as a plain field**, set together by the store. Reason: when a restaurant syncs before its bowl, iCloud can leave the link empty, and the "bowl missing" rule needs the ID to check the deleted list. Not chosen: a link only.
 - [ ] **A4. What does the deleted list record when a merge removes a starting-bowl copy?** Doesn't block (`storage-sync` open question). For example, a "merged into" bowl ID, so a late restaurant moves to the surviving copy instead of being deleted.
 
 ## Decisions
