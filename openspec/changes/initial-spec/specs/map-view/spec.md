@@ -112,6 +112,13 @@ When Find has a location filter on, the map SHALL open centered on that location
 - **WHEN** the map opened centered on the filter's location and the user drags or zooms out
 - **THEN** the map moves freely and shows matching pins wherever the user looks
 
+### Requirement: Map opens on the user's location
+With no location filter on, the map SHALL open on the user's current location. (PRD Req 13; decided by Smrithi, Dec 11, 2026: with pins in several cities, fitting them all would zoom out too far)
+
+#### Scenario: No location filter
+- **WHEN** the user has pins in Washington and Chicago, is in Washington with no location filter on, and opens the map
+- **THEN** the map opens on their location in Washington
+
 ### Requirement: No matching pins
 When the map's filters match no restaurants, the map SHALL still show, with no pins, and a short message suggesting the user try a different filter. Final wording is set in design. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
 
@@ -121,4 +128,4 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 
 ## Open questions
 
-- [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
+- [ ] **Where does the map open when location access is off and no location filter is on?** For example, the last place the map showed, or zoomed to fit the pins. Doesn't block (design).

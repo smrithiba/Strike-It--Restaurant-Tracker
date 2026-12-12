@@ -101,11 +101,15 @@ When the chosen location is a city the user searched for, the location filter SH
 - **THEN** the filter uses about 1 mile of walking from the hotel
 
 ### Requirement: Clear filters
-A user SHALL be able to clear filters with a clear-filters button and/or by tapping an applied filter again. (PRD Req 10)
+While any filter is on, Find SHALL show a Clear button beside its title that turns every filter off; when nothing matches, the empty state's Clear filters button does the same. Each filter's sheet also has its own Clear. Tapping an applied filter bubble SHALL open its sheet to change the picks, not remove it. (PRD Req 10; decided by Smrithi, Dec 11, 2026, following the design)
 
-#### Scenario: Remove one filter
-- **WHEN** the user taps an applied status filter again
-- **THEN** that filter is removed and the results update
+#### Scenario: Clear everything
+- **WHEN** the user has the Would go back and café filters on and taps Clear
+- **THEN** both filters turn off and the full list shows
+
+#### Scenario: Change one filter
+- **WHEN** the user taps the applied "would go back" bubble
+- **THEN** its sheet opens with Would go back still picked, so they can change or clear it
 
 ### Requirement: Search your places
 Find SHALL have a search bar that searches, by name, the user's own restaurants and Apple Maps places at once. The user's matches come first as list rows; Apple Maps places follow, each with an option to add it (`restaurant-entries`). An Everywhere / My places switch, Everywhere by default, can limit the search to the user's own places. (PRD Req 10; decided by Smrithi, Dec 11, 2026, following the design)
@@ -163,6 +167,5 @@ When no restaurants match the applied filters, the list SHALL show a message suc
 - [ ] **If there is no driving route either, is the restaurant left out?** Doesn't block.
 - [ ] **Do other large areas get the same treatment as a city**, for example a state or country, or a large neighborhood? Doesn't block.
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
-- [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.
 - [ ] **What does the location filter's sheet look like?** For example, current location versus searching another place, and the pin to drag. Not drawn yet. Doesn't block (design).

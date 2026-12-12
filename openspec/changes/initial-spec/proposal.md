@@ -19,7 +19,7 @@ Foodies eat out several times a week and lose track of where they went and wheth
 ### New Capabilities
 - `restaurant-entries`: adding a restaurant via MapKit search, the stored data model, statuses as data, notes, editing, deleting, moving between bowls, duplicate checks and added/edited timestamps.
 - `bowls`: starting categories, adding, renaming and deleting categories (with the warning), fill levels and per-category vessels.
-- `matchbook-display`: how each status looks, the status-change crossfade/flicker, and the tap view (the app's info on top, Apple's place card below).
+- `matchbook-display`: how each status looks, the status-change crossfade, and the tap view (the app's info on top, Apple's place card below).
 - `filtering-results`: the Find tab's list of all the user's restaurants, with location, status and type filters and a search of the user's places, and location and status filters inside a bowl ("type" means bowl, so a bowl has no type filter); the list's fixed sort and the empty state.
 - `map-view`: a map of the user's logged restaurants with a pin per restaurant colored by its status, and tapping a pin to open the place.
 - `storage-sync`: on-device storage with iCloud sync, behavior when iCloud is unavailable, and the one-time iCloud notice.
@@ -32,5 +32,5 @@ Foodies eat out several times a week and lose track of where they went and wheth
 ## Impact
 
 - Platform: iOS 18+, SwiftUI, App Store distribution (Apple Developer Program).
-- External dependencies: Apple MapKit (place search, place lookup, place card); the user's private iCloud for sync; an analytics approach still to be chosen (see `analytics`).
+- External dependencies: Apple MapKit (place search, place lookup, place card); the user's private iCloud for sync; TelemetryDeck for anonymous counts (design.md D7).
 - No server, no in-app accounts, no paid hosting for user data.
