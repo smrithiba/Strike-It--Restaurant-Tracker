@@ -138,8 +138,18 @@ The app SHALL apply the merge and deleted-bowl rules at launch, when it comes ba
 - **WHEN** a new phone creates the starting bowls at launch and iCloud finishes downloading the user's data a minute later, while the app is open
 - **THEN** the duplicate and deleted starting bowls disappear within seconds, without leaving the app
 
+### Requirement: Merged copies are recorded as merged
+When a merge removes a starting-bowl copy, the app SHALL add a deleted-bowl record marked as merged, with the copy's ID and starting key. A restaurant that later arrives pointing at that copy SHALL move into whichever bowl now has the same starting key. Merged records SHALL NOT remove starting bowls the way deleted ones do. (Decided by Smrithi, Dec 11, 2026: starting bowls are already matched by key everywhere else; design.md A4)
+
+#### Scenario: Restaurant added to a copy just before a merge
+- **WHEN** the user adds a restaurant to a new iPad's café copy, and the phone's merge removes that copy before the restaurant syncs
+- **THEN** the restaurant appears in the surviving café bowl on every device
+
+#### Scenario: Surviving bowl stays
+- **WHEN** a merge records the iPad's café copy as merged
+- **THEN** no device removes the surviving café bowl
+
 ## Open questions
 
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** And should the notice reappear if iCloud is turned off after first launch? The PRD covers first launch only. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
-- [ ] **What happens to a restaurant whose bowl was a starting-bowl copy removed by a merge?** For example, the iPad adds a restaurant to its own café copy just before a merge removes that copy. Moving it into the surviving café bowl needs the deleted list to note that the copy was merged, not deleted. Doesn't block (technical; decide in design.md).

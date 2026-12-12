@@ -62,7 +62,7 @@ Every field has a default or may be empty, and links are optional with an invers
 | --- | --- | --- |
 | Restaurant | Its own ID; Apple place ID; status (text); link to its bowl, plus the bowl's ID; note; matchbook palette entry (number); added time; last-edited time; "not found" days (calendar days) | No name, address or coordinates (D1). The place ID can be updated when Apple issues a new one (`place-lookup`). |
 | Bowl | Its own ID; created time; name; starting-bowl key (empty for bowls the user creates); vessel color number (bowls the user creates); order on the home page; last-renamed time | The starting-bowl key matches copies made on different devices (`storage-sync`). |
-| Deleted bowl | The deleted bowl's ID; its starting-bowl key, if any; deleted time | One record per deleted bowl (D5). See open question A4 for merged copies. |
+| Deleted bowl | The deleted bowl's ID; its starting-bowl key, if any; deleted or merged; time | One record per deleted bowl (D5). A merged copy is marked merged, so late restaurants follow its starting key (A4). |
 
 Kept on the phone only, not synced: the anonymous per-phone ID for analytics, whether the one-time iCloud notice was dismissed, and whether this device has already created the starting bowls (so deleting all bowls never brings them back).
 
@@ -86,7 +86,7 @@ iCloud can deliver records in any order and can't enforce uniqueness, so a clean
 1. Remove starting bowls whose key is on the deleted list, and bowls whose ID is on it.
 2. Merge copies of each starting bowl into the most recently renamed copy, moving their restaurants.
 3. Merge restaurants that share a place ID into the most recently added or edited one.
-4. Restaurants whose bowl is missing: delete them if the bowl is on the deleted list, otherwise keep them hidden until the bowl arrives.
+4. Restaurants whose bowl is missing: if the bowl was merged, move them to the bowl with its starting key; if it was deleted, delete them; otherwise keep them hidden until the bowl arrives.
 
 Every device applies the same rules, so all devices end in the same state. Ties go to the oldest copy, then the lowest ID (`storage-sync`, Smrithi, Dec 11, 2026).
 
@@ -102,8 +102,7 @@ Every device applies the same rules, so all devices end in the same state. Ties 
 - [x] **A1. How do screens read stored data? Decided (Smrithi, Dec 11, 2026): through the store only.** Screens get data from their feature model, which asks the store; only the store uses SwiftData. Reason: the milestone 1 sync test checks SwiftData early, and if it fails, moving to Core Data changes only the store. Not chosen: SwiftData queries in screens (least code, but every screen would depend on SwiftData).
 - [x] **A2. When does the sync cleanup run? Decided (Smrithi, Dec 11, 2026): at launch, when the app comes back, and when iCloud finishes a download.** Reason: that covers when most duplicates arrive, including a new phone's first download just after launch, so the user never sees a duplicate or deleted bowl that's about to be removed. Not chosen: launch and return only (duplicates could show until the next return); after each batch using SwiftData's change history (most work).
 - [x] **A3. How does a restaurant point to its bowl? Decided (Smrithi, Dec 11, 2026): a link plus the bowl's ID as a plain field**, set together by the store. Reason: when a restaurant syncs before its bowl, iCloud can leave the link empty, and the "bowl missing" rule needs the ID to check the deleted list. Not chosen: a link only.
-- [ ] **A4. What does the deleted list record when a merge removes a starting-bowl copy?** Doesn't block (`storage-sync` open question). For example, a "merged into" bowl ID, so a late restaurant moves to the surviving copy instead of being deleted.
-
+- [x] **A4. What does the deleted list record when a merge removes a starting-bowl copy? Decided (Smrithi, Dec 11, 2026): a deleted-bowl record marked as merged, with the copy's starting key;** late restaurants move to whichever bowl now has that key. Reason: starting bowls are already matched by key everywhere else, so it's the most reliable. Not chosen: pointing at the surviving bowl's ID (needs chains), or treating a merge as a deletion (loses restaurants and removes the surviving bowl).
 ## Decisions
 
 ### D1. What the app stores about each place — Decided (Smrithi, Nov 17, 2026)

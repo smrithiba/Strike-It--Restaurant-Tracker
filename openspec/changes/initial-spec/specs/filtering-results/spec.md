@@ -115,6 +115,21 @@ The location bubble SHALL open a sheet with two choices: Near me (the default) a
 - **WHEN** the user returns to the app on a new day with "near me" still on
 - **THEN** their location is checked again without them asking
 
+### Requirement: How to refresh "near me"
+The user SHALL refresh "near me" by tapping the ↻ on the location bubble or by pulling down on the Find list. Tapping the rest of the bubble still opens the location sheet. (Decided by Smrithi, Dec 11, 2026, following the design)
+
+#### Scenario: Refresh from the bubble
+- **WHEN** the user taps the ↻ on the "near me · 12 min ago" bubble
+- **THEN** their location is checked again and the bubble's time resets
+
+#### Scenario: Pull to refresh
+- **WHEN** the user pulls down on the Find list with "near me" on
+- **THEN** "near me" refreshes the same way
+
+#### Scenario: Change the location
+- **WHEN** the user taps the bubble's label instead of the ↻
+- **THEN** the location sheet opens
+
 ### Requirement: A searched city covers the whole city
 When the chosen location is a city the user searched for, the location filter SHALL match restaurants inside that city's area, as Apple Maps returns it, instead of within about 1 mile of walking. (New (not in PRD), decided by Smrithi, Dec 6, 2026: planning a trip needs more than a mile)
 
@@ -194,4 +209,3 @@ When no restaurants match the applied filters, the list SHALL show a message suc
 - [ ] **Do other large areas get the same treatment as a city**, for example a state or country, or a large neighborhood? Doesn't block.
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.
-- [ ] **How does the user refresh "near me"?** Smrithi wants to tap the "near me" bubble again, but tapping an applied bubble opens its sheet (Clear filters). The design chat is deciding. Doesn't block (design).
