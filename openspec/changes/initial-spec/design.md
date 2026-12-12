@@ -244,7 +244,7 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 
 ### D8. How agents help build — Decided (Smrithi, Dec 12, 2026)
 
-**Chosen: both.** The rules that change the plan are set now; the detailed instructions for agents are written in Milestone 1, once the Xcode project exists (`tasks.md` 1.9).
+**Chosen: both.** The rules that change the plan are set now; the detailed instructions for agents are written in Milestone 1, once the Xcode project exists (`tasks.md` 1.11).
 
 - Each task in `tasks.md` is tagged **[agent]** or **[you]**. [you] tasks need Smrithi: checks on real devices signed in to her Apple ID, the stop-and-decide gate, and anything done in her Apple or App Store Connect accounts. An [agent] task can include a "You:" step for something only her accounts can do.
 
@@ -252,6 +252,9 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 
 - One building team of agents does the [agent] tasks. Builders run their own tests to check the work generally runs, as the apply guidance in `openspec/config.yaml` requires: a task is complete only when all tests pass, and no code is committed unless they do.
 - A separate testing agent, outside the building team, checks every pull request before Smrithi reviews it. Reason: standards stay high, and no one approves work that they or their own team built.
+- The testing agent starts fresh. It gets its brief, the spec and the code change, never the builder's conversation, notes or pull request description, so nothing nudges it to help the builder or let something pass that shouldn't.
+- The testing agent posts its results as a comment on the pull request: what it checked, what passed and what failed. That comment is the lasting record to come back to if a problem turns up later; when the same kind of problem keeps getting through, the testing standards in the agent instructions file are raised.
+- One task, one pull request. A task is one numbered line in `tasks.md`, such as 2.2 (the lookup queue), not a whole milestone such as place lookups. A task too big to check in one review is split before it starts.
 - Agents update the docs their work changes. Product decisions still follow the working rules in `openspec/config.yaml`: anything undecided becomes an open question for Smrithi, never an agent's call.
 - The flow for each task: a builder opens a pull request into `main`, GitHub Actions passes, the testing agent checks it, then Smrithi reviews and merges. Agents never push; pushing stays with Smrithi.
 
@@ -259,11 +262,11 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 
 - **Goal:** what is wanted, and why it matters.
 - **Context:** who it's for, what already exists, and the files to read first.
-- **Done looks like:** the exact output, its format and its size.
+- **Done looks like:** the exact output, its format and its size. For a build task, this points at the task's spec scenarios instead of restating them.
 - **Avoid:** mistakes seen before, and things not wanted.
 - **Check your work:** how to test it before showing it.
 
-Before starting, the agent asks Smrithi up to five questions about anything unclear.
+Before starting, the agent asks Smrithi up to five questions, only about what the brief and spec leave unclear; if nothing is unclear, it says so and starts. The testing agent's questions go to Smrithi, never to the builder.
 
 The agent instructions file is part of the public repo, so it covers only the product: folder layout, build and test commands, the tags, the roles, the brief format and the pull-request flow.
 
