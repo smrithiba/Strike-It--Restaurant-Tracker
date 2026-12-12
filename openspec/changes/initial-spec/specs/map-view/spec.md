@@ -64,6 +64,17 @@ A user SHALL be able to filter the map's pins by status, type (bowl), or both, s
 - **WHEN** the user clears the map's filters
 - **THEN** pins for all logged restaurants show again
 
+### Requirement: Map and Find share filters
+The map and Find SHALL share one set of status and bowl filters: filters set in Find show on the map, and filters changed on the map show in Find. (PRD Req 13; decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Filter in Find, then open the map
+- **WHEN** the user filters Find to Would go back and then opens the map
+- **THEN** the map shows only Would go back pins, with that filter shown as on
+
+#### Scenario: Change on the map
+- **WHEN** the user adds the café bowl filter on the map and goes back to Find
+- **THEN** Find shows Would go back restaurants in the café bowl
+
 ### Requirement: No matching pins
 When the map's filters match no restaurants, the map SHALL still show, with no pins, and a short message suggesting the user try a different filter. Final wording is set in design. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
 
@@ -73,7 +84,7 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 
 ## Open questions
 
-- [ ] **Are the map's filters shared with Find's filters**, so filters applied in one carry over to the other? Doesn't block.
+- [ ] **When Find has a location filter on and the user opens the map, does the map ignore it or center on that location?** Doesn't block.
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
 - [ ] **Which three colors?** Doesn't block (design).
 - [ ] **How does the user open the map?** The bottom bar is Bowls and Find, and the design doesn't show a way to the map yet. Doesn't block (design).

@@ -35,6 +35,21 @@ At launch, the app SHALL queue a lookup for every saved restaurant. When the use
 - **WHEN** the user opens the dessert bowl while other bowls' lookups are still queued
 - **THEN** the dessert bowl's restaurants are looked up next
 
+### Requirement: Keep the stored place ID current
+When a lookup returns a restaurant's place under a new current ID, the app SHALL store the new ID. This SHALL NOT change the restaurant's last-edited time. If it leaves two entries with the same ID, the duplicate merge in `storage-sync` applies. (Decided by Smrithi, Dec 11, 2026: keeps the duplicate check a simple ID match, with no lookups for alternate IDs)
+
+#### Scenario: Apple issues a new ID
+- **WHEN** a lookup by a restaurant's stored ID returns the place under a new current ID
+- **THEN** the restaurant stores the new ID, and its status, bowl, note and times are unchanged
+
+#### Scenario: Old ID stops working later
+- **WHEN** Apple later stops resolving the old ID
+- **THEN** nothing happens to the restaurant, because it already stores the new ID
+
+#### Scenario: Sort order unchanged
+- **WHEN** a restaurant's stored ID is updated
+- **THEN** its place in the Find list doesn't change
+
 ### Requirement: Only a definite "not found" counts toward removal
 Each lookup SHALL end as a success, a definite "not found", or another failure. Only "not found" SHALL count as a "not found" day; connection, throttling and server errors SHALL NOT count, and a success SHALL reset the count. Days are counted across devices (`storage-sync`); removal follows `restaurant-entries`. (PRD Req 9; design.md D3)
 
@@ -89,4 +104,3 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 
 - [ ] **What counts as "a day the app is used"?** For example, a calendar day in the phone's time zone. Doesn't block.
 - [ ] **How long do looked-up details and routes last?** Only until the app closes, or also cleared after some time in the background; and when routes are recomputed. Apple allows keeping Map Data only on a temporary and limited basis. Doesn't block (technical).
-- [ ] **When a lookup returns the place under a new primary ID, does the app update its stored ID?** Place IDs can change over time, and an old ID can show up in a place's alternate IDs. Doesn't block (technical; decide in design.md). (Moved from restaurant-entries.)

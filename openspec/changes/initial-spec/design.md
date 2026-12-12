@@ -112,7 +112,7 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 - Starting bowls store a fixed internal key and the time they were last renamed, so copies from different devices can be matched and the most recently renamed copy kept (`storage-sync`).
 - Deleted bowls are stored as one record per deleted bowl, not one shared list, so deletes made on two devices at about the same time both survive and the list needs no merge rule of its own (Smrithi, Dec 11, 2026; `storage-sync`).
 - After the first App Store release the iCloud schema can only gain fields; no renames, removals or type changes. Each restaurant stores a one-bowl link (Smrithi, Dec 8, 2026); post-MVP multi-bowl is accepted as a larger rework.
-- A user's restaurant can't change places (`restaurant-entries`), so a stored place ID never changes through user edits.
+- A user's restaurant can't change places (`restaurant-entries`), so a stored place ID never changes through user edits. The app updates it only when Apple issues a new ID for the same place (`place-lookup`, Smrithi, Dec 11, 2026).
 - Tests use an in-memory store; sync is checked by hand on two devices before each release (D2), including signing out of iCloud.
 
 ### D6. Pacing place lookups and route requests — Decided (Smrithi, Dec 8, 2026)
