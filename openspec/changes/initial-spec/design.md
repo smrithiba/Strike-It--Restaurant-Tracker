@@ -103,6 +103,7 @@ Every device applies the same rules, so all devices end in the same state. Ties 
 - [x] **A2. When does the sync cleanup run? Decided (Smrithi, Dec 11, 2026): at launch, when the app comes back, and when iCloud finishes a download.** Reason: that covers when most duplicates arrive, including a new phone's first download just after launch, so the user never sees a duplicate or deleted bowl that's about to be removed. Not chosen: launch and return only (duplicates could show until the next return); after each batch using SwiftData's change history (most work).
 - [x] **A3. How does a restaurant point to its bowl? Decided (Smrithi, Dec 11, 2026): a link plus the bowl's ID as a plain field**, set together by the store. Reason: when a restaurant syncs before its bowl, iCloud can leave the link empty, and the "bowl missing" rule needs the ID to check the deleted list. Not chosen: a link only.
 - [x] **A4. What does the deleted list record when a merge removes a starting-bowl copy? Decided (Smrithi, Dec 11, 2026): a deleted-bowl record marked as merged, with the copy's starting key;** late restaurants move to whichever bowl now has that key. Reason: starting bowls are already matched by key everywhere else, so it's the most reliable. Not chosen: pointing at the surviving bowl's ID (needs chains), or treating a merge as a deletion (loses restaurants and removes the surviving bowl).
+
 ## Decisions
 
 ### D1. What the app stores about each place — Decided (Smrithi, Nov 17, 2026)
