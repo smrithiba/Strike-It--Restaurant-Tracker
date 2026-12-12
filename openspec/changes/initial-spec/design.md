@@ -247,10 +247,38 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 **Chosen: both.** The rules that change the plan are set now; the detailed instructions for agents are written in Milestone 1, once the Xcode project exists (`tasks.md` 1.9).
 
 - Each task in `tasks.md` is tagged **[agent]** or **[you]**. [you] tasks need Smrithi: checks on real devices signed in to her Apple ID, the stop-and-decide gate, and anything done in her Apple or App Store Connect accounts. An [agent] task can include a "You:" step for something only her accounts can do.
-- Agent work comes back as a pull request into `main`. GitHub Actions must pass, then Smrithi reviews and merges. Agents never push; pushing stays with Smrithi.
-- Agents follow the apply guidance in `openspec/config.yaml`: a task is complete only when all tests pass, and no code is committed unless they do.
-- The agent instructions file is part of the public repo, so it covers only the product: folder layout, build and test commands, the tags and the pull-request flow.
-- Still open (Doesn't block; decide in Milestone 1): which agent tools to use, and whether more than one agent works on tasks at the same time.
+
+**Who builds and who tests (Smrithi, Dec 12, 2026):**
+
+- One building team of agents does the [agent] tasks. Builders run their own tests to check the work generally runs, as the apply guidance in `openspec/config.yaml` requires: a task is complete only when all tests pass, and no code is committed unless they do.
+- A separate testing agent, outside the building team, checks every pull request before Smrithi reviews it. Reason: standards stay high, and no one approves work that they or their own team built.
+- Agents update the docs their work changes. Product decisions still follow the working rules in `openspec/config.yaml`: anything undecided becomes an open question for Smrithi, never an agent's call.
+- The flow for each task: a builder opens a pull request into `main`, GitHub Actions passes, the testing agent checks it, then Smrithi reviews and merges. Agents never push; pushing stays with Smrithi.
+
+**The brief every agent gets (Smrithi, Dec 12, 2026).** Each agent task, building or testing, starts from a brief in this format:
+
+- **Goal:** what is wanted, and why it matters.
+- **Context:** who it's for, what already exists, and the files to read first.
+- **Done looks like:** the exact output, its format and its size.
+- **Avoid:** mistakes seen before, and things not wanted.
+- **Check your work:** how to test it before showing it.
+
+Before starting, the agent asks Smrithi up to five questions about anything unclear.
+
+The agent instructions file is part of the public repo, so it covers only the product: folder layout, build and test commands, the tags, the roles, the brief format and the pull-request flow.
+
+**Still open:**
+
+- How the testing agent checks a pull request (options below). Doesn't block; decide before Milestone 1's first agent pull request.
+- Which agent tools to use, and whether more than one builder works at the same time. Doesn't block; decide in Milestone 1.
+
+| How the testing agent checks a pull request (Open) | Pros | Cons |
+| --- | --- | --- |
+| Review and rerun: reads the change, reruns the builder's tests, and checks that each of the task's spec scenarios has a test that really checks it | Fastest and cheapest | Shares the builder's blind spots: if the builder misread the spec, its tests and code agree with each other and still pass |
+| Independent tests: writes its own tests from the task's spec scenarios before reading the builder's code or tests, then runs both | A true second reading of the spec; catches misread requirements | Slower and costlier; two sets of tests for the same scenarios to keep up |
+| Both, scaled by risk: review and rerun on every pull request, plus independent tests where a mistake loses data or breaks a key flow (sync cleanup, "not found" removal, the duplicate check, the color rule, and D2's three key UI flows) | Most care where a bug would silently delete a user's places | Someone decides which tasks count as risky; they could be tagged in `tasks.md` |
+
+How the build was split between now and later:
 
 | Option | Pros | Cons |
 | --- | --- | --- |

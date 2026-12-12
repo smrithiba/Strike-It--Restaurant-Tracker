@@ -7,7 +7,7 @@
 - A milestone is done only when all its tasks are ticked, its checks have run, and their results are written under "Check results" in that milestone (design.md, Accepted risks and early checks).
 - "Design needed" lists screens not yet drawn on the design canvas (as of Dec 12, 2026). A task that needs one waits for it; the logic underneath can be built and tested first.
 - "Waiting on" lists open questions that a task can't finish without.
-- Each task is tagged [agent] or [you] (design.md D8). Agent work comes back as a pull request; GitHub Actions must pass before Smrithi reviews and merges. "You:" marks a step inside an agent task that only Smrithi's accounts can do.
+- Each task is tagged [agent] or [you] (design.md D8). Agent work comes back as a pull request; GitHub Actions must pass and a separate testing agent must check it before Smrithi reviews and merges. "You:" marks a step inside an agent task that only Smrithi's accounts can do.
 
 ## 1. Storage and the two-device sync spike
 
@@ -23,7 +23,7 @@ Gate: if the spike (1.10, 1.11) fails, stop and decide before starting Milestone
 - [ ] 1.6 [agent] Run the cleanup at launch, when the app comes back from the background, and when iCloud finishes a download (A2). Spec: storage-sync "Cleanup soon after a download".
 - [ ] 1.7 [agent] Deleting a bowl writes one deleted-bowl record (with its starting key, if any) and deletes its restaurants (data only; the screens come in Milestone 4). Specs: bowls "Delete a bowl with a warning" (deletion part); storage-sync "Restaurants whose bowl is missing".
 - [ ] 1.8 [agent] Build a debug screen (debug builds only): list bowls and restaurants; add, rename and delete bowls; add a restaurant by typing a place ID with a status and bowl; show sync and cleanup events with times.
-- [ ] 1.9 [agent] Write the agent instructions file (D8) once the project exists: folder layout, build and test commands, the [agent] and [you] tags, and the pull-request flow. Product content only, since the repo is public.
+- [ ] 1.9 [agent] Write the agent instructions file (D8) once the project exists: folder layout, build and test commands, the [agent] and [you] tags, the building and testing roles, the brief format, and the pull-request flow. Product content only, since the repo is public.
 - [ ] 1.10 [you] Check, SwiftData sync (D5): on two iPhones signed in to one Apple ID, add restaurants on both, add the same place on each, rename a starting bowl on one, set up one device from scratch (delete and reinstall), and sign out of iCloud and back in. Confirm data syncs, duplicates and starting bowls merge as storage-sync says, and nothing is lost on sign-out. Note anything that bears on the storage-sync open questions about iCloud becoming available later and signing out or switching Apple IDs.
 - [ ] 1.11 [you] Check, deleted starting bowl on a new device (storage-sync): delete drinks on one device, set up the other from scratch, and note how long drinks shows before it's removed. Add a restaurant to it during that window and confirm it's deleted with the bowl.
 - [ ] 1.12 [you] Gate: write the results of 1.10 and 1.11 below. If either failed, stop and decide with Smrithi between fixing, working around, or moving to Core Data, and record the decision in design.md D5 before any Milestone 2 work.
