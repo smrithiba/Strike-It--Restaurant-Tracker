@@ -39,7 +39,7 @@ A restaurant's pin SHALL appear only after its place has been looked up, using t
 - **THEN** that restaurant has no pin until its lookup returns, and then its pin appears
 
 ### Requirement: Pin color shows status
-Each pin SHALL be tinted by status: match-head red for Want to go, flame yellow for Would go back and charred brown-grey for Wouldn't go back, which also differ in lightness. A small legend on the map names them. Color alone may show status on pins; this is the one exception to "color is never the only signal". A custom status symbol is post-MVP. (PRD Req 13, Req 9; colors and legend decided by Smrithi, Dec 11, 2026, following the design)
+Each pin SHALL be tinted by status: the app's red for Want to go, its golden yellow for Would go back and charcoal for Wouldn't go back, which also differ in lightness. A small legend on the map names them. Color alone may show status on pins; this is the one exception to "color is never the only signal". A custom status symbol is post-MVP. (PRD Req 13, Req 9; colors and legend decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Status colors
 - **WHEN** the map shows restaurants with each of the three statuses
@@ -120,11 +120,15 @@ With no location filter on, the map SHALL open on the user's current location. (
 - **THEN** the map opens on their location in Washington
 
 ### Requirement: No matching pins
-When the map's filters match no restaurants, the map SHALL still show, with no pins, and a short message suggesting the user try a different filter. Final wording is set in design. (New (not in PRD), decided by Smrithi, Dec 6, 2026)
+When the map's filters match no restaurants, the map SHALL still show, with no pins, and a card on it saying "Nothing here fits these filters." and "Try a different match or bowl.", with a Clear filters button. (New (not in PRD), decided by Smrithi, Dec 6, 2026; card decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Filters match nothing
 - **WHEN** the user filters the map to a status and bowl that no restaurant has
-- **THEN** the map shows with no pins and a message suggesting a different filter
+- **THEN** the map shows with no pins and the "Nothing here fits these filters." card
+
+#### Scenario: Clear from the map
+- **WHEN** the user taps Clear filters on that card
+- **THEN** the status and bowl filters turn off in both the map and Find, and every pin shows
 
 ## Open questions
 

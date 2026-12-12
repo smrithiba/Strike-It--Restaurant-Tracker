@@ -89,6 +89,17 @@ To filter by a location other than where they are, the user SHALL search for a p
 - **WHEN** the user searches for a neighborhood and doesn't move the pin
 - **THEN** the location filter uses the spot the search returned
 
+### Requirement: Location sheet
+The location bubble SHALL open a sheet with two choices: Near me (the default) and Somewhere else, which shows a search field and a small map with a pin to drag. When the filter is on, the bubble names it, for example "near me", "near Dupont Circle" or "in Baltimore" for a city. (decided by Smrithi, Dec 11, 2026, following the design)
+
+#### Scenario: Somewhere else
+- **WHEN** the user picks Somewhere else, searches "Dupont Circle" and taps Done
+- **THEN** the bubble reads "near Dupont Circle" and the list shows places near there
+
+#### Scenario: A city
+- **WHEN** the user picks Somewhere else and searches "Baltimore"
+- **THEN** the bubble reads "in Baltimore" and the filter covers the whole city
+
 ### Requirement: A searched city covers the whole city
 When the chosen location is a city the user searched for, the location filter SHALL match restaurants inside that city's area, as Apple Maps returns it, instead of within about 1 mile of walking. (New (not in PRD), decided by Smrithi, Dec 6, 2026: planning a trip needs more than a mile)
 
@@ -168,4 +179,3 @@ When no restaurants match the applied filters, the list SHALL show a message suc
 - [ ] **Do other large areas get the same treatment as a city**, for example a state or country, or a large neighborhood? Doesn't block.
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.
-- [ ] **What does the location filter's sheet look like?** For example, current location versus searching another place, and the pin to drag. Not drawn yet. Doesn't block (design).

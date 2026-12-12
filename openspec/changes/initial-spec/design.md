@@ -99,9 +99,7 @@ Every device applies the same rules, so all devices end in the same state. A tie
 
 ### Open questions (architecture)
 
-- [ ] **A1. How do screens read stored data?** Blocks build (milestone 1).
-  - *Through the store only* (lean): screens get data from feature models, which ask the store. Pros: one place to test, and a move to Core Data touches only the store. Cons: more code, and live updates need wiring.
-  - *SwiftData queries in screens*: screens query SwiftData directly. Pros: least code, and screens update by themselves when data changes. Cons: screens depend on SwiftData, so tests and a Core Data move both get harder.
+- [x] **A1. How do screens read stored data? Decided (Smrithi, Dec 11, 2026): through the store only.** Screens get data from their feature model, which asks the store; only the store uses SwiftData. Reason: the milestone 1 sync test checks SwiftData early, and if it fails, moving to Core Data changes only the store. Not chosen: SwiftData queries in screens (least code, but every screen would depend on SwiftData).
 - [ ] **A2. When does the sync cleanup run?** Doesn't block (it can start simple and change).
   - *After each batch of iCloud changes, plus at launch* (lean): duplicates disappear soon after they arrive. Cons: needs SwiftData's change history and a short pause so it doesn't run on every single record.
   - *At launch and when the app comes back only*: simplest. Cons: duplicates can show until the next launch or return.
