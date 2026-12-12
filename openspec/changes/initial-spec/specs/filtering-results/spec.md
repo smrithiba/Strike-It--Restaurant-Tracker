@@ -6,11 +6,11 @@ Lets a user quickly find places they'd go back to, or want to try, by filtering 
 
 ## ADDED Requirements
 
-### Requirement: Filter across all bowls from the home page
-From the home page, a user SHALL be able to filter restaurants from every bowl by location, status, type (meaning bowl), or any combination, for example Would go back cafés near me. (PRD Req 10)
+### Requirement: Filter across all bowls in Find
+In the Find tab, a user SHALL be able to filter restaurants from every bowl by location, status, type (meaning bowl), or any combination, for example Would go back cafés near me. (PRD Req 10; Find tab decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Combined filters
-- **WHEN** the user filters the home page by Would go back, the café bowl and their current location
+- **WHEN** the user filters Find by Would go back, the café bowl and their current location
 - **THEN** the results show only Would go back restaurants in the café bowl near them
 
 ### Requirement: Several statuses and bowls at once
@@ -29,17 +29,21 @@ Inside a bowl, a user SHALL be able to filter that bowl's restaurants by locatio
 
 #### Scenario: Filter one bowl
 - **WHEN** the user opens the dessert bowl and filters by Want to go
-- **THEN** the results list shows only Want to go restaurants from the dessert bowl
+- **THEN** a list shows only Want to go restaurants from the dessert bowl
 
 ### Requirement: Results in a plain list
-Filtered results, from the home page or inside a bowl, SHALL appear in a separate results view as a plain list showing each restaurant's name, status and bowl, not as matchbooks. Each row shows its status as a small match (fresh, lit or burnt out) beside the status in words. (PRD Req 10; match icon decided by Smrithi, Dec 6, 2026)
+The Find tab SHALL list the user's restaurants from every bowl as a plain list showing each restaurant's name, status and bowl, not as matchbooks; filters narrow the list. Filtering inside a bowl shows its results in the same kind of list. Each row shows its status as a small match (fresh, lit or burnt out) beside the status in words. (PRD Req 10; match icon decided by Smrithi, Dec 6, 2026; Find tab decided by Smrithi, Dec 11, 2026)
 
-#### Scenario: Results view
-- **WHEN** the user applies any filter
-- **THEN** a separate results view opens listing each matching restaurant's name, status (a small match plus the status in words) and bowl
+#### Scenario: Open Find
+- **WHEN** the user opens the Find tab with no filters on
+- **THEN** it lists every looked-up restaurant's name, status (a small match plus the status in words) and bowl
+
+#### Scenario: Apply a filter
+- **WHEN** the user applies any filter in Find
+- **THEN** the list narrows to the matching restaurants
 
 ### Requirement: Results show only looked-up restaurants
-A restaurant SHALL appear in the results list only after a lookup of its place succeeds, the same as matchbooks in bowls and pins on the map. While any restaurant that could match hasn't been looked up yet, the results view SHALL show a small loading note. (New (not in PRD), decided by Smrithi, Dec 6, 2026; follows `matchbook-display` and design.md D1)
+A restaurant SHALL appear in the Find list only after a lookup of its place succeeds, the same as matchbooks in bowls and pins on the map. While any restaurant that could match hasn't been looked up yet, the list SHALL show a small loading note. (New (not in PRD), decided by Smrithi, Dec 6, 2026; follows `matchbook-display` and design.md D1)
 
 #### Scenario: Lookups still pending
 - **WHEN** the user filters by Would go back right after launch and some restaurants haven't been looked up yet
@@ -103,11 +107,26 @@ A user SHALL be able to clear filters with a clear-filters button and/or by tapp
 - **WHEN** the user taps an applied status filter again
 - **THEN** that filter is removed and the results update
 
+### Requirement: Search your places
+Find SHALL have a search bar that searches, by name, the user's own restaurants and Apple Maps places at once. The user's matches come first as list rows; Apple Maps places follow, each with an option to add it (`restaurant-entries`). An Everywhere / My places switch, Everywhere by default, can limit the search to the user's own places. (PRD Req 10; decided by Smrithi, Dec 11, 2026, following the design)
+
+#### Scenario: Search by name
+- **WHEN** the user types "long" in Find's search bar
+- **THEN** The Long Table shows among their own places first, followed by matching Apple Maps places, each with an option to add it
+
+#### Scenario: My places only
+- **WHEN** the user switches the search to My places
+- **THEN** only their own restaurants show, with no Apple Maps places
+
+#### Scenario: Not looked up yet
+- **WHEN** one of the user's restaurants hasn't been looked up yet
+- **THEN** it doesn't appear in search results until its lookup succeeds, since its name isn't stored (design.md D1)
+
 ### Requirement: Tap a result
-Tapping a restaurant in the results list SHALL open the same view as tapping its matchbook in a bowl. (PRD Req 10; view defined in `matchbook-display`)
+Tapping a restaurant in the Find list SHALL open the same view as tapping its matchbook in a bowl. (PRD Req 10; view defined in `matchbook-display`)
 
 #### Scenario: Open from results
-- **WHEN** the user taps a restaurant in the results list
+- **WHEN** the user taps a restaurant in the Find list
 - **THEN** its tapped matchbook view opens
 
 ### Requirement: Fixed sort
@@ -122,11 +141,11 @@ Results SHALL be sorted most recently added or edited first, by the later of eac
 - **THEN** its place in the sort doesn't change
 
 ### Requirement: No matches
-When no restaurants match the applied filters, the results view SHALL show a message such as "No restaurants match these filters." Final wording is set in design. (PRD Req 10)
+When no restaurants match the applied filters, the list SHALL show a message such as "No restaurants match these filters." Final wording is set in design. (PRD Req 10)
 
 #### Scenario: Nothing matches
 - **WHEN** the user applies filters that no restaurant matches
-- **THEN** the results view shows the no-matches message
+- **THEN** the list shows the no-matches message
 
 ## Open questions
 
@@ -134,7 +153,6 @@ When no restaurants match the applied filters, the results view SHALL show a mes
 - [ ] **Do other large areas get the same treatment as a city**, for example a state or country, or a large neighborhood? Doesn't block.
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
-- [ ] **Do filters stay applied when the user leaves the results view and comes back?** Doesn't block.
-- [ ] **The design puts filtering in a Find tab, not on the home page.** Find opens as a list of all your places, newest first, with filters on top. The PRD (Req 10) filters from the home page and opens results once a filter is applied. Which way? Doesn't block. (Design vs PRD, found Dec 8, 2026.)
-- [ ] **The design has no location filter.** Find shows exactly two filter bubbles, the match and bowl. The PRD (Req 10) and this spec require a location filter. A third bubble, or somewhere else? Doesn't block. (Design vs PRD, found Dec 8, 2026.)
-- [ ] **The design adds a search of your own places by name** ("Search your places" in Find), which the PRD doesn't have. Add it to the spec? Doesn't block. (Design vs PRD, found Dec 8, 2026.)
+- [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.
+- [ ] **Where does the location filter go in Find?** The design shows only the match and bowl filter bubbles; the location filter (this spec) still needs a place. Smrithi is taking this to the design chat. Doesn't block (design).
+- [ ] **Do applied filters also narrow search results?** The design hides the filter bubbles while the user types. Doesn't block.

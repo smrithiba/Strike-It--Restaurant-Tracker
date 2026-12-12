@@ -83,26 +83,59 @@ When a restaurant's status changes, its match SHALL change to the new look with 
 - **THEN** the match changes from fresh to lit with a simple crossfade
 
 ### Requirement: Tapped matchbook view
-Tapping a matchbook, in a bowl or the results list, SHALL show the restaurant's name, its status in words and the user's note if there is one, then Apple's place card. There is no separate address line and no "Open in Maps" button; the place card covers both. Changing status, editing the note, moving to another bowl and deleting start from this view. A map pin's place card button opens this view. (PRD Req 9, 12, 13; decided by Smrithi, Dec 6, 2026)
+Tapping a matchbook, in a bowl or the Find list, SHALL show the restaurant's name, the bowl it's in and the date it was added, its status in words and the user's note if there is one, then Apple's place card. It has no separate address line or "Open in Maps" button. Changing status, editing the note, moving to another bowl and deleting start from this view. A map pin's place card button opens this view. (PRD Req 9, 12, 13; decided by Smrithi Dec 6, 2026; bowl and date added Dec 11, 2026)
 
 #### Scenario: Tap a matchbook
 - **WHEN** the user taps a matchbook in a bowl
-- **THEN** the restaurant's name, status in words and note show, with Apple's place card below them
+- **THEN** the restaurant's name, bowl, date added, status in words and note show, with Apple's place card below them
 
 #### Scenario: No note
 - **WHEN** the user taps the matchbook of a restaurant with no note
 - **THEN** the view shows no note area or empty placeholder
 
 #### Scenario: Tap a result
-- **WHEN** the user taps a restaurant in the results list
+- **WHEN** the user taps a restaurant in the Find list
 - **THEN** the same view opens as when tapping its matchbook in a bowl
 
 ### Requirement: Apple's place card below the app's info
-The tapped matchbook view SHALL show Apple's place card (photo, cuisine, rating, hours, directions) below the user's own info. It is Apple's view, so the app does not store or restyle its contents. There is no price level. (PRD Req 9)
+The tapped matchbook view SHALL show Apple's place card (photo, cuisine, rating, hours, directions) below the user's own info. It is Apple's view, so the app does not store or restyle its contents. The app adds no price level of its own; if Apple's card shows one, it stays. (PRD Req 9; price clarified by Smrithi, Dec 11, 2026)
 
 #### Scenario: Place card position
 - **WHEN** the tapped matchbook view opens
 - **THEN** Apple's place card shows below the status and note
+
+### Requirement: Matchbook color is a palette entry
+Each restaurant SHALL store its matchbook color as a palette entry number, not as color values. The palette, a set of cover and stripe color pairs, is set in design and can be retuned in an update, which changes every matchbook using that entry. Entries keep their numbers: new ones are added at the end, and a retired entry is mapped to another in code. (New (not in PRD), decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: Palette retuned
+- **WHEN** an app update changes the colors of one palette entry
+- **THEN** every matchbook storing that entry shows the new colors, and no stored data changes
+
+#### Scenario: Entry retired
+- **WHEN** an app update retires a palette entry
+- **THEN** matchbooks storing it show the entry it's mapped to
+
+### Requirement: Picking a matchbook's color
+A new restaurant's matchbook SHALL get the palette entry used least among the restaurants already in its bowl, skipping any entry whose cover is the bowl's own color (for example a red cover in dinner). Ties go to the earliest entry in the palette. (PRD Visual system; decided by Smrithi, Dec 11, 2026, following the design)
+
+#### Scenario: First in a bowl
+- **WHEN** the user adds the first restaurant to the dinner bowl
+- **THEN** its matchbook gets the earliest palette entry that doesn't have a red cover
+
+#### Scenario: Least used in the bowl
+- **WHEN** the user adds a restaurant to the dessert bowl, where one palette entry hasn't been used yet
+- **THEN** its matchbook gets that unused entry, unless its cover is pink
+
+### Requirement: Color when moving to another bowl
+When a restaurant moves to another bowl, its matchbook SHALL keep its palette entry unless that entry's cover is the new bowl's own color; then it SHALL get a new entry, picked as for a new restaurant in that bowl. (decided by Smrithi, Dec 11, 2026)
+
+#### Scenario: No clash
+- **WHEN** the user moves a mint matchbook from café to dinner
+- **THEN** it stays mint
+
+#### Scenario: Clash with the new bowl
+- **WHEN** the user moves a red matchbook into the dinner bowl
+- **THEN** it gets a new palette entry, picked the same way as for a restaurant added to dinner
 
 ### Requirement: Color is never the only signal
 In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal of status: the match's look differs by status, and the tapped view shows the status in words. Map pins are the one exception (map-view). (PRD Req 9, Req 13)
@@ -110,9 +143,3 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 #### Scenario: Status without color
 - **WHEN** a user who can't tell the matchbook colors apart taps a matchbook
 - **THEN** they can still tell its status from the words in the tapped view and from the match's look
-
-## Open questions
-
-- [ ] **How is each matchbook's color chosen?** For example, the next color in a set palette, or random; colors repeat once there are more matchbooks than colors, and covers are never dark. The design pairs each cover with an accent color, so the app may need to store a palette entry rather than one color. Doesn't block. (Moved from restaurant-entries.)
-- [ ] **The design's detail screen adds "in <bowl> · added <date>" under the name**, which the tapped-view requirement doesn't list. Add it? Doesn't block. (Design vs spec, found Dec 8, 2026.)
-- [ ] **Price in Apple's place card.** The design's place-card placeholder shows cuisine, price and rating; the PRD (Req 9) says there is no price level. The app can't restyle Apple's card, so if Apple shows a price the app can't hide it. Does "no price level" mean only that the app adds none of its own? Doesn't block. (Design vs PRD, found Dec 8, 2026.)

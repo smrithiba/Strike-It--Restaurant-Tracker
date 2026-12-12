@@ -10,15 +10,15 @@ Shows the user's logged restaurants on a map, so they can see at a glance where 
 The app SHALL include a map, on an Apple map, that shows each of the user's logged restaurants as a standard Apple Maps pin at its location. (PRD Req 13)
 
 #### Scenario: Open the map
-- **WHEN** the user taps the map option in the bottom navigation
+- **WHEN** the user opens the map
 - **THEN** the map opens and each logged restaurant whose place has been looked up appears as a pin at its location
 
 ### Requirement: Bottom navigation
-The bottom navigation SHALL have two options: the bowl view (the home page) and the map. (PRD Req 13)
+The bottom navigation SHALL have two tabs: Bowls (the home page) and Find (`filtering-results`). The map is not a tab; how the user opens it is an open question. (PRD Req 13; tabs decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Switch views
-- **WHEN** the user taps the bowl view option or the map option
-- **THEN** the home page with the bowls, or the map, opens
+- **WHEN** the user taps Bowls or Find
+- **THEN** the home page with the bowls, or the Find list, opens
 
 ### Requirement: Pins appear after lookup
 A restaurant's pin SHALL appear only after its place has been looked up, using the same lookup the location filter uses. (PRD Req 13; design.md D1)
@@ -50,7 +50,7 @@ Tapping a pin SHALL open Apple's place card for that restaurant, with a button t
 - **THEN** the restaurant's matchbook view opens, the same as tapping its matchbook in a bowl
 
 ### Requirement: Filter the map by status and type
-A user SHALL be able to filter the map's pins by status, type (bowl), or both, selecting more than one status and more than one bowl if they want, as in the results list; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10; several at once decided by Smrithi, Dec 6, 2026)
+A user SHALL be able to filter the map's pins by status, type (bowl), or both, selecting more than one status and more than one bowl if they want, as in the Find list; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10; several at once decided by Smrithi, Dec 6, 2026)
 
 #### Scenario: Filter by status and type
 - **WHEN** the user filters the map to Would go back and the café bowl
@@ -73,7 +73,7 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 
 ## Open questions
 
-- [ ] **Are the map's filters shared with the results list's filters**, so filters applied in one carry over to the other? Doesn't block.
+- [ ] **Are the map's filters shared with Find's filters**, so filters applied in one carry over to the other? Doesn't block.
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
 - [ ] **Which three colors?** Doesn't block (design).
-- [ ] **The design has no map tab.** Its bottom bar has Bowls and Find; the PRD (Req 13) and this spec have Bowls and Map. Is the map a third tab, reached from Find, or replaced by Find? Doesn't block. (Design vs PRD, found Dec 8, 2026.)
+- [ ] **How does the user open the map?** The bottom bar is Bowls and Find, and the design doesn't show a way to the map yet. Doesn't block (design).

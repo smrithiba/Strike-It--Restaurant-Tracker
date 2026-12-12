@@ -56,7 +56,7 @@ Clear matches: Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Dist
 - **THEN** the bowl step suggests no bowl and the user picks one
 
 ### Requirement: What is stored for each restaurant
-The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color, added and last-edited times, and a record of days its lookup returned "not found"). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)
+The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color as a palette entry (`matchbook-display`), added and last-edited times, and a record of days its lookup returned "not found"). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)
 
 #### Scenario: Saved entry contents
 - **WHEN** a restaurant is saved
@@ -136,7 +136,7 @@ A user SHALL be able to edit or delete a restaurant in any status, after tapping
 
 #### Scenario: Delete
 - **WHEN** the user deletes a restaurant
-- **THEN** it no longer appears in any bowl or results list
+- **THEN** it no longer appears in any bowl or the Find list
 
 ### Requirement: Remove restaurants whose place no longer exists
 When a saved restaurant's place can no longer be found in Apple Maps, the app SHALL remove the restaurant (its matchbook and its map pin) without notifying the user. A place counts as gone only after its lookup returns a definite "not found" on 3 separate days the app is used, with no successful lookup in between; a successful lookup resets the count. Connection, throttling and server errors SHALL NOT count. (PRD Req 9; design.md D3)
@@ -147,7 +147,7 @@ When a saved restaurant's place can no longer be found in Apple Maps, the app SH
 
 #### Scenario: Not found on 3 separate days
 - **WHEN** a saved restaurant's lookup returns "not found" on 3 separate days the app is used, with no successful lookup in between
-- **THEN** the restaurant is removed from its bowl, the results list and the map, and no notice is shown
+- **THEN** the restaurant is removed from its bowl, the Find list and the map, and no notice is shown
 
 #### Scenario: Found in between
 - **WHEN** a saved restaurant's lookup returns "not found" on two days, then succeeds, then returns "not found" again

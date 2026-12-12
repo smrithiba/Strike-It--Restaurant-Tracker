@@ -25,7 +25,7 @@ The app SHALL look up every saved restaurant during a session, not only those on
 - **THEN** pins appear for restaurants in every bowl as their lookups succeed
 
 ### Requirement: Lookups start at launch, on-screen first
-At launch, the app SHALL queue a lookup for every saved restaurant. When the user opens a bowl, the map or the results view, the restaurants that screen needs SHALL move to the front of the queue. (Decided by Smrithi, Dec 8, 2026)
+At launch, the app SHALL queue a lookup for every saved restaurant. When the user opens a bowl, the map or the Find tab, the restaurants that screen needs SHALL move to the front of the queue. (Decided by Smrithi, Dec 8, 2026)
 
 #### Scenario: Home after launch
 - **WHEN** the user opens the app and stays on the home page
