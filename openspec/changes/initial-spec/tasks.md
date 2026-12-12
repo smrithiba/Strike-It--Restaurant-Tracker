@@ -7,24 +7,26 @@
 - A milestone is done only when all its tasks are ticked, its checks have run, and their results are written under "Check results" in that milestone (design.md, Accepted risks and early checks).
 - "Design needed" lists screens not yet drawn on the design canvas (as of Dec 12, 2026). A task that needs one waits for it; the logic underneath can be built and tested first.
 - "Waiting on" lists open questions that a task can't finish without.
+- Each task is tagged [agent] or [you] (design.md D8). Agent work comes back as a pull request; GitHub Actions must pass before Smrithi reviews and merges. "You:" marks a step inside an agent task that only Smrithi's accounts can do.
 
 ## 1. Storage and the two-device sync spike
 
 Runs on a device: a debug build on two iPhones signed in to one Apple ID, showing bowls and restaurants as plain lists while they sync.
 Design needed: none (debug screens only).
-Gate: if the spike (1.9, 1.10) fails, stop and decide before starting Milestone 2 (1.11).
+Gate: if the spike (1.10, 1.11) fails, stop and decide before starting Milestone 2 (1.12).
 
-- [ ] 1.1 Set up the Xcode project: iOS 18, SwiftUI, iCloud with a private CloudKit container, and the four layers in design.md's Architecture overview (screens, feature models, rules, services). Rules live in a package with no Apple frameworks so their tests run in seconds.
-- [ ] 1.2 Set up testing (D2): fast tests run before each commit, added to the local pre-commit hook without replacing what it already does; GitHub Actions runs the full suite, UI tests included, on every pull request into `main`, and a pull request merges only when it passes.
-- [ ] 1.3 Build the store service behind a small interface (A1) on SwiftData with CloudKit (D5), with an in-memory stand-in for tests. Store the restaurant, bowl and deleted-bowl records with the fields in design.md "What is stored": every field defaulted or optional, links optional with inverses, status as text, bowl order as a number, and a restaurant's bowl link and bowl ID set together (A3). Specs: storage-sync "Stored on the phone, synced through private iCloud", "One bowl stored per restaurant", "A restaurant also stores its bowl's ID"; restaurant-entries "What is stored for each restaurant".
-- [ ] 1.4 Keep phone-only values out of sync (whether the iCloud notice was dismissed; whether this device created the starting bowls). Create the six starting bowls with their fixed keys on this device's first launch, without waiting for iCloud, and never again on this device. Specs: bowls "Starting bowls"; storage-sync "Phone only when iCloud is unavailable".
-- [ ] 1.5 Write the sync cleanup decisions as plain Swift rules, in the order in design.md "Sync cleanup": remove deleted bowls; merge starting-bowl copies into the most recently renamed; merge restaurants that share a place ID; settle restaurants whose bowl is missing; break ties by oldest copy, then lowest ID; record merged copies as merged. Specs: storage-sync "Merge duplicate restaurants created by sync", "Merge duplicate starting bowls", "Breaking ties in merges", "Deleted starting bowls stay deleted", "Restaurants whose bowl is missing", "Merged copies are recorded as merged".
-- [ ] 1.6 Run the cleanup at launch, when the app comes back from the background, and when iCloud finishes a download (A2). Spec: storage-sync "Cleanup soon after a download".
-- [ ] 1.7 Deleting a bowl writes one deleted-bowl record (with its starting key, if any) and deletes its restaurants (data only; the screens come in Milestone 4). Specs: bowls "Delete a bowl with a warning" (deletion part); storage-sync "Restaurants whose bowl is missing".
-- [ ] 1.8 Build a debug screen (debug builds only): list bowls and restaurants; add, rename and delete bowls; add a restaurant by typing a place ID with a status and bowl; show sync and cleanup events with times.
-- [ ] 1.9 Check, SwiftData sync (D5): on two iPhones signed in to one Apple ID, add restaurants on both, add the same place on each, rename a starting bowl on one, set up one device from scratch (delete and reinstall), and sign out of iCloud and back in. Confirm data syncs, duplicates and starting bowls merge as storage-sync says, and nothing is lost on sign-out. Note anything that bears on the storage-sync open questions about iCloud becoming available later and signing out or switching Apple IDs.
-- [ ] 1.10 Check, deleted starting bowl on a new device (storage-sync): delete drinks on one device, set up the other from scratch, and note how long drinks shows before it's removed. Add a restaurant to it during that window and confirm it's deleted with the bowl.
-- [ ] 1.11 Gate: write the results of 1.9 and 1.10 below. If either failed, stop and decide with Smrithi between fixing, working around, or moving to Core Data, and record the decision in design.md D5 before any Milestone 2 work.
+- [ ] 1.1 [agent] Set up the Xcode project: iOS 18, SwiftUI, iCloud with a private CloudKit container, and the four layers in design.md's Architecture overview (screens, feature models, rules, services). Rules live in a package with no Apple frameworks so their tests run in seconds. You: set the signing team and create the iCloud container in your Apple Developer account.
+- [ ] 1.2 [agent] Set up testing (D2): fast tests run before each commit, added to the local pre-commit hook without replacing what it already does; GitHub Actions runs the full suite, UI tests included, on every pull request into `main`, and a pull request merges only when it passes. You: turn on that required check in the repo's GitHub settings.
+- [ ] 1.3 [agent] Build the store service behind a small interface (A1) on SwiftData with CloudKit (D5), with an in-memory stand-in for tests. Store the restaurant, bowl and deleted-bowl records with the fields in design.md "What is stored": every field defaulted or optional, links optional with inverses, status as text, bowl order as a number, and a restaurant's bowl link and bowl ID set together (A3). Specs: storage-sync "Stored on the phone, synced through private iCloud", "One bowl stored per restaurant", "A restaurant also stores its bowl's ID"; restaurant-entries "What is stored for each restaurant".
+- [ ] 1.4 [agent] Keep phone-only values out of sync (whether the iCloud notice was dismissed; whether this device created the starting bowls). Create the six starting bowls with their fixed keys on this device's first launch, without waiting for iCloud, and never again on this device. Specs: bowls "Starting bowls"; storage-sync "Phone only when iCloud is unavailable".
+- [ ] 1.5 [agent] Write the sync cleanup decisions as plain Swift rules, in the order in design.md "Sync cleanup": remove deleted bowls; merge starting-bowl copies into the most recently renamed; merge restaurants that share a place ID; settle restaurants whose bowl is missing; break ties by oldest copy, then lowest ID; record merged copies as merged. Specs: storage-sync "Merge duplicate restaurants created by sync", "Merge duplicate starting bowls", "Breaking ties in merges", "Deleted starting bowls stay deleted", "Restaurants whose bowl is missing", "Merged copies are recorded as merged".
+- [ ] 1.6 [agent] Run the cleanup at launch, when the app comes back from the background, and when iCloud finishes a download (A2). Spec: storage-sync "Cleanup soon after a download".
+- [ ] 1.7 [agent] Deleting a bowl writes one deleted-bowl record (with its starting key, if any) and deletes its restaurants (data only; the screens come in Milestone 4). Specs: bowls "Delete a bowl with a warning" (deletion part); storage-sync "Restaurants whose bowl is missing".
+- [ ] 1.8 [agent] Build a debug screen (debug builds only): list bowls and restaurants; add, rename and delete bowls; add a restaurant by typing a place ID with a status and bowl; show sync and cleanup events with times.
+- [ ] 1.9 [agent] Write the agent instructions file (D8) once the project exists: folder layout, build and test commands, the [agent] and [you] tags, and the pull-request flow. Product content only, since the repo is public.
+- [ ] 1.10 [you] Check, SwiftData sync (D5): on two iPhones signed in to one Apple ID, add restaurants on both, add the same place on each, rename a starting bowl on one, set up one device from scratch (delete and reinstall), and sign out of iCloud and back in. Confirm data syncs, duplicates and starting bowls merge as storage-sync says, and nothing is lost on sign-out. Note anything that bears on the storage-sync open questions about iCloud becoming available later and signing out or switching Apple IDs.
+- [ ] 1.11 [you] Check, deleted starting bowl on a new device (storage-sync): delete drinks on one device, set up the other from scratch, and note how long drinks shows before it's removed. Add a restaurant to it during that window and confirm it's deleted with the bowl.
+- [ ] 1.12 [you] Gate: write the results of 1.10 and 1.11 below. If either failed, stop and decide with Smrithi between fixing, working around, or moving to Core Data, and record the decision in design.md D5 before any Milestone 2 work.
 
 Check results: not run yet.
 
@@ -33,14 +35,14 @@ Check results: not run yet.
 Runs on a device: the debug list fills in real names, categories and positions from stored place IDs; the debug tuning screen runs.
 Design needed: none. The no-connection message is a plain system message until the no-connection state is drawn (Milestone 7).
 
-- [ ] 2.1 Build the place service around MapKit behind an interface: look up by place ID (returning the current ID and alternate IDs), type-ahead suggestions and full search, walking and driving routes, and a searched city's area. Its test stand-in can return any result, including no place ID, "not found", throttling, server errors and no connection (D2).
-- [ ] 2.2 Build the lookup queue (D6): every lookup and route request goes through it; 3 at a time to start; on throttling the whole queue waits 2, 4, 8, then 16 seconds, capped at 60; server errors retried twice; a "not found" isn't retried that day; the screen in view moves to the front. Type-ahead search goes straight to the place service. Specs: place-lookup "Lookups start at launch, on-screen first", "Recover from throttling without the user", "Search requests skip the lookup queue".
-- [ ] 2.3 Queue a lookup for every saved restaurant at launch; keep details in memory only; look every place up again after 24 hours in the background or on a new calendar day. Specs: place-lookup "Look up places by stored place ID", "Every saved place is looked up", "Details refresh after a long break".
-- [ ] 2.4 Write lookup outcomes as rules (D3): a success clears "not found" days and stores Apple's new ID if it returns one, without changing last-edited; a definite "not found" records today's calendar day once; the third separate day deletes the restaurant with no notice; no other error counts. Specs: place-lookup "Keep the stored place ID current", "Only a definite "not found" counts toward removal", "A day the app is used"; restaurant-entries "Remove restaurants whose place no longer exists"; storage-sync ""Not found" days shared through iCloud".
-- [ ] 2.5 With no connection, show a simple error with a retry; retry looks up only what hasn't loaded. Spec: place-lookup "No connection".
-- [ ] 2.6 Build the debug tuning screen (D6): load test collections of 50, 200 and 500 restaurants from a cold start and record the time until every lookup finishes and the number of throttling errors, at 1, 2, 3, 5 and 8 requests at once. Add a debug switch that makes chosen restaurants return "not found" on a real device, for 2.8.
-- [ ] 2.7 Check, lookup pacing (D6): run the tuning screen on Wi-Fi and on cellular, on two different days. Pick the highest number with no throttling errors at 200 restaurants, step down one for margin, set it in code, and note the numbers.
-- [ ] 2.8 Check, "not found" days shared through iCloud (storage-sync, D3): with the debug switch, record "not found" on two devices at about the same time and confirm the count never removes a restaurant early.
+- [ ] 2.1 [agent] Build the place service around MapKit behind an interface: look up by place ID (returning the current ID and alternate IDs), type-ahead suggestions and full search, walking and driving routes, and a searched city's area. Its test stand-in can return any result, including no place ID, "not found", throttling, server errors and no connection (D2).
+- [ ] 2.2 [agent] Build the lookup queue (D6): every lookup and route request goes through it; 3 at a time to start; on throttling the whole queue waits 2, 4, 8, then 16 seconds, capped at 60; server errors retried twice; a "not found" isn't retried that day; the screen in view moves to the front. Type-ahead search goes straight to the place service. Specs: place-lookup "Lookups start at launch, on-screen first", "Recover from throttling without the user", "Search requests skip the lookup queue".
+- [ ] 2.3 [agent] Queue a lookup for every saved restaurant at launch; keep details in memory only; look every place up again after 24 hours in the background or on a new calendar day. Specs: place-lookup "Look up places by stored place ID", "Every saved place is looked up", "Details refresh after a long break".
+- [ ] 2.4 [agent] Write lookup outcomes as rules (D3): a success clears "not found" days and stores Apple's new ID if it returns one, without changing last-edited; a definite "not found" records today's calendar day once; the third separate day deletes the restaurant with no notice; no other error counts. Specs: place-lookup "Keep the stored place ID current", "Only a definite "not found" counts toward removal", "A day the app is used"; restaurant-entries "Remove restaurants whose place no longer exists"; storage-sync ""Not found" days shared through iCloud".
+- [ ] 2.5 [agent] With no connection, show a simple error with a retry; retry looks up only what hasn't loaded. Spec: place-lookup "No connection".
+- [ ] 2.6 [agent] Build the debug tuning screen (D6): load test collections of 50, 200 and 500 restaurants from a cold start and record the time until every lookup finishes and the number of throttling errors, at 1, 2, 3, 5 and 8 requests at once. Add a debug switch that makes chosen restaurants return "not found" on a real device, for 2.8.
+- [ ] 2.7 [you] Check, lookup pacing (D6): run the tuning screen on Wi-Fi and on cellular, on two different days. Pick the highest number with no throttling errors at 200 restaurants, step down one for margin, set it in code, and note the numbers.
+- [ ] 2.8 [you] Check, "not found" days shared through iCloud (storage-sync, D3): with the debug switch, record "not found" on two devices at about the same time and confirm the count never removes a restaurant early.
 
 Check results: not run yet.
 
@@ -50,41 +52,41 @@ Runs on a device: the real Bowls tab. Add a real place through Add a place and w
 Design needed: first launch with nothing saved; a new bowl from the add flow ("New bowl" pill); Add search finding nothing (copy is set); the one-time iCloud notice (not on the design checklist yet).
 Waiting on: restaurant-entries open question on the after-save behavior.
 
-- [ ] 3.1 Build the Bowls home: bowls two to a shelf in their stored order, the six starting vessels, the plain bowl in its color for bowls the user makes, fill levels that count only restaurants showing, and decorative matchbooks. The order itself is a bowls open question. Specs: bowls "Starting bowls", "A vessel per bowl", "Vessels for user-created bowls", "Fill levels", "Drawn matchbooks are decoration", "Fill level counts only shown restaurants".
-- [ ] 3.2 Build Add a place search: Apple Maps type-ahead, results with no place ID hidden, already-logged places shown as "Already added / in <bowl>" (place ID and alternate IDs), each chain location its own entry, no manual entry. Specs: restaurant-entries "Add only by place search", "Hide results without an Apple place ID", "Block duplicate entries".
-- [ ] 3.3 Build Have you been? (one tap sets the status) and Which bowl? (pre-picked bowl on a clear category match, any bowl selectable, optional note of up to 25 words, required fields enforced by the app). Specs: restaurant-entries "Save starts with the status question", "Suggest a bowl only on a clear category match", "Suggested bowl is pre-selected", "Required and optional fields", "Exactly one status", "Exactly one bowl", "Optional short note", "No ratings or rankings", "Added and last-edited times".
-- [ ] 3.4 Pick and store the matchbook color on save: the palette entry used least in the bowl, skipping the bowl's own color, ties to the earliest entry. Specs: matchbook-display "Matchbook color is a palette entry", "Picking a matchbook's color".
-- [ ] 3.5 Add bowls, from Bowls and from the "New bowl" pill once drawn, with the next plain-bowl color. Spec: bowls "Add and rename bowls" (adding). Design needed.
-- [ ] 3.6 Show the one-time iCloud notice on first launch when data is phone-only. Spec: storage-sync "One-time iCloud notice". Design needed.
-- [ ] 3.7 Build what happens right after saving, once the after-save open question is answered.
-- [ ] 3.8 UI test for adding a restaurant (one of D2's key flows), timing the whole add from tapping add to saving. Spec: restaurant-entries "Log in under a minute".
+- [ ] 3.1 [agent] Build the Bowls home: bowls two to a shelf in their stored order, the six starting vessels, the plain bowl in its color for bowls the user makes, fill levels that count only restaurants showing, and decorative matchbooks. The order itself is a bowls open question. Specs: bowls "Starting bowls", "A vessel per bowl", "Vessels for user-created bowls", "Fill levels", "Drawn matchbooks are decoration", "Fill level counts only shown restaurants".
+- [ ] 3.2 [agent] Build Add a place search: Apple Maps type-ahead, results with no place ID hidden, already-logged places shown as "Already added / in <bowl>" (place ID and alternate IDs), each chain location its own entry, no manual entry. Specs: restaurant-entries "Add only by place search", "Hide results without an Apple place ID", "Block duplicate entries".
+- [ ] 3.3 [agent] Build Have you been? (one tap sets the status) and Which bowl? (pre-picked bowl on a clear category match, any bowl selectable, optional note of up to 25 words, required fields enforced by the app). Specs: restaurant-entries "Save starts with the status question", "Suggest a bowl only on a clear category match", "Suggested bowl is pre-selected", "Required and optional fields", "Exactly one status", "Exactly one bowl", "Optional short note", "No ratings or rankings", "Added and last-edited times".
+- [ ] 3.4 [agent] Pick and store the matchbook color on save: the palette entry used least in the bowl, skipping the bowl's own color, ties to the earliest entry. Specs: matchbook-display "Matchbook color is a palette entry", "Picking a matchbook's color".
+- [ ] 3.5 [agent] Add bowls, from Bowls and from the "New bowl" pill once drawn, with the next plain-bowl color. Spec: bowls "Add and rename bowls" (adding). Design needed.
+- [ ] 3.6 [agent] Show the one-time iCloud notice on first launch when data is phone-only. Spec: storage-sync "One-time iCloud notice". Design needed.
+- [ ] 3.7 [agent] Build what happens right after saving, once the after-save open question is answered.
+- [ ] 3.8 [agent] UI test for adding a restaurant (one of D2's key flows), timing the whole add from tapping add to saving. Spec: restaurant-entries "Log in under a minute".
 
 ## 4. Restaurant detail and inside a bowl
 
 Runs on a device: the whole Bowls tab. Open a bowl, open a matchbook, change its status, edit its note, move it, delete it; rename and delete bowls.
 Design needed: edit or add a note; move to another bowl; delete a restaurant (copy is set). Still open on the design side: where you land after adding from inside a bowl.
 
-- [ ] 4.1 Build inside a bowl: the vessel and name, matchbooks two to a row newest added first, hidden until looked up with the loading note, the empty-bowl message, and the ••• menu with Rename bowl and Delete bowl (with the warning). Specs: bowls "Bowl contents newest first", "Rename and delete from inside a bowl", "Add and rename bowls" (renaming), "Delete a bowl with a warning"; matchbook-display "Matchbook appears only after its place is looked up", "Loading note and empty-bowl message", "Matchbook face".
-- [ ] 4.2 Build the match filter inside a bowl: list rows once a filter is on, Clear, the no-matches message, filters that start fresh. The location bubble joins in Milestone 5. Specs: filtering-results "Filter inside a bowl", "Inside a bowl, a filter turns matchbooks into a list", "A bowl's filters start fresh", "No matches".
-- [ ] 4.3 Make Add a place inside a bowl pre-pick that bowl. Spec: restaurant-entries "Adding from inside a bowl picks that bowl".
-- [ ] 4.4 Build the restaurant detail screen: the open matchbook for its status, name with bowl and date added, status in words, the status picker with the crossfade, the note only when there is one, and Apple's place card below, with no address line or Open in Maps. Specs: matchbook-display "Match shows status", "Opened matchbook in the tapped view", "Status change transition", "Tapped matchbook view", "Apple's place card below the app's info", "Color is never the only signal"; restaurant-entries "Change status freely".
-- [ ] 4.5 Build edit note, move to another bowl (color kept unless it clashes; last-edited unchanged) and delete restaurant; no place change and no export. Specs: restaurant-entries "Edit and delete", "Exactly one bowl", "Added and last-edited times", "No export"; matchbook-display "Color when moving to another bowl". Design needed.
-- [ ] 4.6 UI test for changing a restaurant's status (one of D2's key flows).
+- [ ] 4.1 [agent] Build inside a bowl: the vessel and name, matchbooks two to a row newest added first, hidden until looked up with the loading note, the empty-bowl message, and the ••• menu with Rename bowl and Delete bowl (with the warning). Specs: bowls "Bowl contents newest first", "Rename and delete from inside a bowl", "Add and rename bowls" (renaming), "Delete a bowl with a warning"; matchbook-display "Matchbook appears only after its place is looked up", "Loading note and empty-bowl message", "Matchbook face".
+- [ ] 4.2 [agent] Build the match filter inside a bowl: list rows once a filter is on, Clear, the no-matches message, filters that start fresh. The location bubble joins in Milestone 5. Specs: filtering-results "Filter inside a bowl", "Inside a bowl, a filter turns matchbooks into a list", "A bowl's filters start fresh", "No matches".
+- [ ] 4.3 [agent] Make Add a place inside a bowl pre-pick that bowl. Spec: restaurant-entries "Adding from inside a bowl picks that bowl".
+- [ ] 4.4 [agent] Build the restaurant detail screen: the open matchbook for its status, name with bowl and date added, status in words, the status picker with the crossfade, the note only when there is one, and Apple's place card below, with no address line or Open in Maps. Specs: matchbook-display "Match shows status", "Opened matchbook in the tapped view", "Status change transition", "Tapped matchbook view", "Apple's place card below the app's info", "Color is never the only signal"; restaurant-entries "Change status freely".
+- [ ] 4.5 [agent] Build edit note, move to another bowl (color kept unless it clashes; last-edited unchanged) and delete restaurant; no place change and no export. Specs: restaurant-entries "Edit and delete", "Exactly one bowl", "Added and last-edited times", "No export"; matchbook-display "Color when moving to another bowl". Design needed.
+- [ ] 4.6 [agent] UI test for changing a restaurant's status (one of D2's key flows).
 
 ## 5. Find
 
 Runs on a device: the Bowls and Find tabs. Find lists every place, filters by the match, bowl and location, and searches your places and Apple Maps.
 Design needed: the bowl filter sheet; location access turned off.
 
-- [ ] 5.1 Add the bottom bar (Bowls and Find) and the Find list: every looked-up restaurant with its match icon, status words and bowl, the fixed sort, the loading note, and a tap opening the detail screen. Specs: map-view "Bottom navigation"; filtering-results "Results in a plain list", "Results show only looked-up restaurants", "Fixed sort", "Tap a result".
-- [ ] 5.2 Build the match and bowl filter sheets with several picks each, one filter state shared later with the map, Clear, applied bubbles that open their sheet, and the no-matches message. Specs: filtering-results "Filter across all bowls in Find", "Several statuses and bowls at once", "Clear filters", "No matches". Design needed: the bowl filter sheet.
-- [ ] 5.3 Build the location filter: "near me" as a snapshot with its age ("near me · 12 min ago"), refresh by ↻ or pulling down, refresh on a new day, Somewhere else with search and a draggable pin, and a searched city's area. Specs: filtering-results "Location filter", "Location sheet", "Choose a different location", "Refresh "near me" when the user asks", "How to refresh "near me"", "A searched city covers the whole city". Design needed: location access turned off.
-- [ ] 5.4 Work out "near": a straight-line check of about 1 mile first, then the walking route, the driving route when there's no walking route, and routes kept per location for the session. Specs: filtering-results "One fixed distance for "near"", "Driving route when no walking route exists"; place-lookup "Route requests only for nearby candidates", "How long routes last", "City area from Apple's search result".
-- [ ] 5.5 Add the location bubble to the filters inside a bowl. Spec: filtering-results "Filter inside a bowl".
-- [ ] 5.6 Build search: your places and Apple Maps at once, yours first, the Everywhere / My places switch, results as you type with partial names, filters not narrowing search, and Add starting at Have you been?. Specs: filtering-results "Search your places", "Search as you type".
-- [ ] 5.7 UI test for filtering (one of D2's key flows).
-- [ ] 5.8 Check, Apple's city area is approximate (D4): filter by three real cities and compare edge restaurants with what a person would call "in the city".
-- [ ] 5.9 Check, search shares Apple's throttling (place-lookup): while the tuning screen looks up 500 restaurants, type searches in Find, and note whether throttling or lookup time gets worse.
+- [ ] 5.1 [agent] Add the bottom bar (Bowls and Find) and the Find list: every looked-up restaurant with its match icon, status words and bowl, the fixed sort, the loading note, and a tap opening the detail screen. Specs: map-view "Bottom navigation"; filtering-results "Results in a plain list", "Results show only looked-up restaurants", "Fixed sort", "Tap a result".
+- [ ] 5.2 [agent] Build the match and bowl filter sheets with several picks each, one filter state shared later with the map, Clear, applied bubbles that open their sheet, and the no-matches message. Specs: filtering-results "Filter across all bowls in Find", "Several statuses and bowls at once", "Clear filters", "No matches". Design needed: the bowl filter sheet.
+- [ ] 5.3 [agent] Build the location filter: "near me" as a snapshot with its age ("near me · 12 min ago"), refresh by ↻ or pulling down, refresh on a new day, Somewhere else with search and a draggable pin, and a searched city's area. Specs: filtering-results "Location filter", "Location sheet", "Choose a different location", "Refresh "near me" when the user asks", "How to refresh "near me"", "A searched city covers the whole city". Design needed: location access turned off.
+- [ ] 5.4 [agent] Work out "near": a straight-line check of about 1 mile first, then the walking route, the driving route when there's no walking route, and routes kept per location for the session. Specs: filtering-results "One fixed distance for "near"", "Driving route when no walking route exists"; place-lookup "Route requests only for nearby candidates", "How long routes last", "City area from Apple's search result".
+- [ ] 5.5 [agent] Add the location bubble to the filters inside a bowl. Spec: filtering-results "Filter inside a bowl".
+- [ ] 5.6 [agent] Build search: your places and Apple Maps at once, yours first, the Everywhere / My places switch, results as you type with partial names, filters not narrowing search, and Add starting at Have you been?. Specs: filtering-results "Search your places", "Search as you type".
+- [ ] 5.7 [agent] UI test for filtering (one of D2's key flows).
+- [ ] 5.8 [you] Check, Apple's city area is approximate (D4): filter by three real cities and compare edge restaurants with what a person would call "in the city".
+- [ ] 5.9 [you] Check, search shares Apple's throttling (place-lookup): while the tuning screen looks up 500 restaurants, type searches in Find, and note whether throttling or lookup time gets worse.
 
 Check results: not run yet.
 
@@ -94,11 +96,11 @@ Runs on a device: the map from Find, with tinted pins, the pin sheet, shared fil
 Design needed: the white pin's card; location access turned off; places that fit the filters but sit outside the map's view.
 Waiting on: map-view open question on where the map opens with location access off.
 
-- [ ] 6.1 Build the map: the Map and List button, an Apple map with a standard pin per looked-up restaurant tinted by status, and the legend. Specs: map-view "Map of logged restaurants", "Open the map from Find", "Pins appear after lookup", "Pin color shows status".
-- [ ] 6.2 Build the pin sheet: the restaurant's row, Open matchbook, and Apple's place card below. Spec: map-view "Tap a pin to open the place".
-- [ ] 6.3 Share Find's match and bowl filters, open centered on Find's location filter or the user's location, and show the no-pins card. Specs: map-view "Filter the map by status and type", "Map and Find share filters", "Map centers on Find's location filter", "Map opens on the user's location", "No matching pins".
-- [ ] 6.4 Show search results on the map: white pins with "+", Add from Apple's place card, My places hiding them. Spec: map-view "Search results on the map". Design needed: the white pin's card.
-- [ ] 6.5 Open the map with location access off, once the map-view open question is answered. Design needed.
+- [ ] 6.1 [agent] Build the map: the Map and List button, an Apple map with a standard pin per looked-up restaurant tinted by status, and the legend. Specs: map-view "Map of logged restaurants", "Open the map from Find", "Pins appear after lookup", "Pin color shows status".
+- [ ] 6.2 [agent] Build the pin sheet: the restaurant's row, Open matchbook, and Apple's place card below. Spec: map-view "Tap a pin to open the place".
+- [ ] 6.3 [agent] Share Find's match and bowl filters, open centered on Find's location filter or the user's location, and show the no-pins card. Specs: map-view "Filter the map by status and type", "Map and Find share filters", "Map centers on Find's location filter", "Map opens on the user's location", "No matching pins".
+- [ ] 6.4 [agent] Show search results on the map: white pins with "+", Add from Apple's place card, My places hiding them. Spec: map-view "Search results on the map". Design needed: the white pin's card.
+- [ ] 6.5 [agent] Open the map with location access off, once the map-view open question is answered. Design needed.
 
 ## 7. Analytics, edge states and TestFlight
 
@@ -106,14 +108,14 @@ Runs on a device: a TestFlight build that testers install.
 Design needed: no connection.
 Waiting on: analytics open questions on which counts measure hidden restaurants and how filter use is counted.
 
-- [ ] 7.1 Build the analytics service on TelemetryDeck behind an interface, with a test stand-in. Each count is a fixed type that can only hold the allowed fields; the anonymous per-phone ID stays on the phone. Specs: analytics "Anonymous counting through TelemetryDeck", "Anonymous per-phone ID", "What a count may carry".
-- [ ] 7.2 Send the success-metric and tuning counts. Specs: analytics "Counts for the PRD's success metrics", "Counts for tuning lookups".
-- [ ] 7.3 Send the hidden-restaurant counts chosen in the analytics open question, so 8.1 has data.
-- [ ] 7.4 Build the no-connection states on Bowls, Find and the map. Specs: place-lookup "No connection"; matchbook-display "Matchbook appears only after its place is looked up" (No connection scenario). Design needed; see the matchbook-display open question on what shows at launch.
-- [ ] 7.5 Fill in the App Store privacy label: usage data, not linked to the user, not used for tracking. Spec: analytics "Anonymous counting through TelemetryDeck".
-- [ ] 7.6 Set up Xcode Cloud release builds to TestFlight (D2), kept within the included compute hours.
-- [ ] 7.7 Check before release (D2): on two devices on one Apple ID, add the same place on both, rename a starting bowl, and sign out of iCloud and back in.
-- [ ] 7.8 Ship the first TestFlight build and note the date; Milestone 8's month starts then.
+- [ ] 7.1 [agent] Build the analytics service on TelemetryDeck behind an interface, with a test stand-in. Each count is a fixed type that can only hold the allowed fields; the anonymous per-phone ID stays on the phone. Specs: analytics "Anonymous counting through TelemetryDeck", "Anonymous per-phone ID", "What a count may carry".
+- [ ] 7.2 [agent] Send the success-metric and tuning counts. Specs: analytics "Counts for the PRD's success metrics", "Counts for tuning lookups".
+- [ ] 7.3 [agent] Send the hidden-restaurant counts chosen in the analytics open question, so 8.1 has data.
+- [ ] 7.4 [agent] Build the no-connection states on Bowls, Find and the map. Specs: place-lookup "No connection"; matchbook-display "Matchbook appears only after its place is looked up" (No connection scenario). Design needed; see the matchbook-display open question on what shows at launch.
+- [ ] 7.5 [you] Fill in the App Store privacy label: usage data, not linked to the user, not used for tracking. Spec: analytics "Anonymous counting through TelemetryDeck".
+- [ ] 7.6 [you] Set up Xcode Cloud release builds to TestFlight (D2), kept within the included compute hours.
+- [ ] 7.7 [you] Check before release (D2): on two devices on one Apple ID, add the same place on both, rename a starting bowl, and sign out of iCloud and back in.
+- [ ] 7.8 [you] Ship the first TestFlight build and note the date; Milestone 8's month starts then.
 
 Check results: not run yet.
 
@@ -121,8 +123,8 @@ Check results: not run yet.
 
 Runs on a device: the Milestone 7 TestFlight build, in testers' hands. No build work; this milestone holds the checks that need a month of real use.
 
-- [ ] 8.1 Check, hiding restaurants until loaded can look like data loss (matchbook-display): review the first month's hidden and found-again counts against the bar set in the analytics open question, and decide whether to revisit hiding.
-- [ ] 8.2 Check, TelemetryDeck's free allowance could shrink (D7): compare the month's event volume with the current free allowance.
-- [ ] 8.3 Write the results below, with what they mean for the next release.
+- [ ] 8.1 [you] Check, hiding restaurants until loaded can look like data loss (matchbook-display): review the first month's hidden and found-again counts against the bar set in the analytics open question, and decide whether to revisit hiding.
+- [ ] 8.2 [you] Check, TelemetryDeck's free allowance could shrink (D7): compare the month's event volume with the current free allowance.
+- [ ] 8.3 [you] Write the results below, with what they mean for the next release.
 
 Check results: not run yet.

@@ -242,6 +242,22 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 - Counts go through a small interface so tests use a stand-in, the same as lookups (D2).
 - If volume ever nears the free allowance, data past it isn't shown; at launch size this isn't a concern.
 
+### D8. How agents help build — Decided (Smrithi, Dec 12, 2026)
+
+**Chosen: both.** The rules that change the plan are set now; the detailed instructions for agents are written in Milestone 1, once the Xcode project exists (`tasks.md` 1.9).
+
+- Each task in `tasks.md` is tagged **[agent]** or **[you]**. [you] tasks need Smrithi: checks on real devices signed in to her Apple ID, the stop-and-decide gate, and anything done in her Apple or App Store Connect accounts. An [agent] task can include a "You:" step for something only her accounts can do.
+- Agent work comes back as a pull request into `main`. GitHub Actions must pass, then Smrithi reviews and merges. Agents never push; pushing stays with Smrithi.
+- Agents follow the apply guidance in `openspec/config.yaml`: a task is complete only when all tests pass, and no code is committed unless they do.
+- The agent instructions file is part of the public repo, so it covers only the product: folder layout, build and test commands, the tags and the pull-request flow.
+- Still open (Doesn't block; decide in Milestone 1): which agent tools to use, and whether more than one agent works on tasks at the same time.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| Now, in the spec | The plan shows who does what before building starts | Folder names and commands would be guesses until the project exists |
+| Later, at the start of building | Instructions describe real folders and commands, so nothing goes stale | Who does what is decided mid-build, and `tasks.md` never shows it |
+| **Both** (chosen) | Who does what is in the plan now; the practical instructions are written against the real project | Two places to keep in step: D8 here and the instructions file |
+
 ## Risks / Trade-offs
 
 - [MapKit throttling during launch lookups] → Paced queue with back-off (D6).
