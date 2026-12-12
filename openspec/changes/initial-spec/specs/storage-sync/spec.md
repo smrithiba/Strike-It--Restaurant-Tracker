@@ -21,7 +21,7 @@ If iCloud isn't available (not signed in, storage full, or turned off for the ap
 - **THEN** the restaurant is saved on the phone and the app works as usual
 
 ### Requirement: One-time iCloud notice
-On first launch, if data is being stored on the phone only, the app SHALL show a one-time notice suggesting the user turn on iCloud to keep their matchbooks safe. Once dismissed, it SHALL NOT appear again. (PRD Req 11)
+The first time the app finds data is being stored on the phone only, on first launch or on a later launch after iCloud is turned off, it SHALL show a notice suggesting the user turn on iCloud to keep their matchbooks safe. It SHALL show at most once on a phone; once dismissed, it SHALL NOT appear again. (PRD Req 11; when it shows decided by Smrithi, Dec 12, 2026, following the design: someone who turns iCloud off later still learns their places aren't backed up)
 
 #### Scenario: First launch without iCloud
 - **WHEN** the user opens the app for the first time and iCloud isn't available
@@ -34,6 +34,14 @@ On first launch, if data is being stored on the phone only, the app SHALL show a
 #### Scenario: First launch with iCloud
 - **WHEN** the user opens the app for the first time with iCloud available
 - **THEN** no iCloud notice appears
+
+#### Scenario: iCloud turned off later
+- **WHEN** the user started with iCloud on, later turns iCloud off for the app, and opens the app again
+- **THEN** the iCloud notice appears
+
+#### Scenario: Never twice
+- **WHEN** the user saw the notice at first launch, later turned iCloud on, and then turned it off again
+- **THEN** the notice does not appear again
 
 ### Requirement: Merge duplicate restaurants created by sync
 iCloud-synced storage can't enforce one entry per place, so the same place saved on two devices can become two entries. When two or more entries share a place ID, the app SHALL keep the most recently edited one, meaning the later of its added and last-edited times, and delete the others. (Decided by Smrithi, Dec 8, 2026; design.md D5)
@@ -152,6 +160,5 @@ When a merge removes a starting-bowl copy, the app SHALL add a deleted-bowl reco
 ## Open questions
 
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** Doesn't block.
-- [ ] **Does the iCloud notice show only on first launch, or the first time places are kept on the phone only?** The spec and PRD Req 11 say first launch. The design (decision log, Spec conflicts, Dec 12, 2026) shows it once, the first time places are phone-only, which can be a later launch if iCloud is turned off; still never more than once. Doesn't block (needed before tasks.md 3.7).
 - [ ] **Note for the notice's steps:** iOS has no system prompt that asks people to turn on iCloud for an app, so the notice explains the steps itself, as the design draws it. Apple's CloudKit setup guide also has iCloud Drive turned on, and developers report sync is unavailable without it, so the steps may need to cover iCloud Drive. To confirm in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).

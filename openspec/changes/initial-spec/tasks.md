@@ -61,7 +61,7 @@ Waiting on: restaurant-entries open question on the after-save behavior.
 - [ ] 3.4 [agent] Build Which bowl?: the pre-picked bowl on a clear category match, any bowl selectable, an optional note of up to 25 words, required fields enforced by the app, and saving with added and last-edited times. Specs: restaurant-entries "Suggest a bowl only on a clear category match", "Suggested bowl is pre-selected", "Required and optional fields", "Exactly one bowl", "Optional short note", "Added and last-edited times".
 - [ ] 3.5 [agent] [independent tests] Pick and store the matchbook color on save: the palette entry used least in the bowl, skipping the bowl's own color, ties to the earliest entry. Specs: matchbook-display "Matchbook color is a palette entry", "Picking a matchbook's color".
 - [ ] 3.6 [agent] Add bowls, from Bowls and from the "New bowl" pill once drawn, with the next plain-bowl color. Spec: bowls "Add and rename bowls" (adding). Design needed.
-- [ ] 3.7 [agent] Show the one-time iCloud notice on first launch when data is phone-only. Spec: storage-sync "One-time iCloud notice". Design needed.
+- [ ] 3.7 [agent] Show the one-time iCloud notice the first time data is phone-only, on first launch or a later launch after iCloud is turned off. Spec: storage-sync "One-time iCloud notice". Design needed.
 - [ ] 3.8 [agent] Build what happens right after saving, once the after-save open question is answered.
 - [ ] 3.9 [agent] [independent tests] UI test for adding a restaurant (one of D2's key flows), timing the whole add from tapping add to saving. Spec: restaurant-entries "Log in under a minute".
 
