@@ -12,6 +12,104 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 **Non-Goals:**
 - To be added as capabilities are specced.
 
+## Architecture overview — Draft for Smrithi's review (Dec 11, 2026)
+
+The app is one SwiftUI app with no server. It has four layers: screens, feature models, rules, and services. Screens show data and pass taps down to feature models. Feature models hold each screen's state and call the rules and services. Rules are plain Swift with no Apple frameworks, so most tests run in seconds on the Mac (D2). Services wrap everything outside the app's own code: storage and iCloud, Apple Maps, and analytics. Each service has a stand-in for tests.
+
+```mermaid
+flowchart TB
+  subgraph Screens["Screens (SwiftUI)"]
+    Bowls["Bowls tab: shelves, bowl, empty bowl"]
+    Find["Find tab: list, search, map, filter sheets"]
+    Detail["Restaurant detail (open matchbook, Apple's place card)"]
+    Add["Add flow: status, bowl, note"]
+  end
+  subgraph Models["Feature models"]
+    BowlsModel
+    FindModel["FindModel (one shared filter state for list and map)"]
+    DetailModel
+    AddModel
+  end
+  subgraph Rules["Rules (plain Swift, fast tests)"]
+    Filter["Filters, search matching, fixed sort"]
+    Fill["Fill levels"]
+    Color["Matchbook color picker"]
+    Suggest["Bowl suggestion from Apple category"]
+    Dup["Duplicate check"]
+    Gone["'Not found' days (D3)"]
+    Cleanup["Sync cleanup decisions"]
+  end
+  subgraph Services["Services (each with a test stand-in)"]
+    Store["Store: SwiftData + iCloud (D5)"]
+    Queue["Lookup queue (D6)"]
+    Places["Place service: Apple MapKit"]
+    Caches["In-memory details and routes (D1)"]
+    Analytics["Analytics: TelemetryDeck (D7)"]
+  end
+  Screens --> Models
+  Models --> Rules
+  Models --> Services
+  Queue --> Places
+  Queue --> Caches
+  Store -. "iCloud changes" .-> Cleanup
+```
+
+### What is stored (SwiftData, synced through private iCloud)
+
+Every field has a default or may be empty, and links are optional with an inverse, as iCloud sync requires (D5). After the first release, fields can only be added.
+
+| Record | Fields | Notes |
+| --- | --- | --- |
+| Restaurant | Apple place ID; status (text); link to its bowl; note; matchbook palette entry (number); added time; last-edited time; "not found" days (calendar days) | No name, address or coordinates (D1). The place ID can be updated when Apple issues a new one (`place-lookup`). |
+| Bowl | Its own ID; name; starting-bowl key (empty for bowls the user creates); vessel color number (bowls the user creates); order on the home page; last-renamed time | The starting-bowl key matches copies made on different devices (`storage-sync`). |
+| Deleted bowl | The deleted bowl's ID; its starting-bowl key, if any; deleted time | One record per deleted bowl (D5). See open question A4 for merged copies. |
+
+Kept on the phone only, not synced: the anonymous per-phone ID for analytics, whether the one-time iCloud notice was dismissed, and whether this device has already created the starting bowls (so deleting all bowls never brings them back).
+
+### What lives in memory only
+
+- **Place details** (name, category, address, coordinates) from the latest lookup, by place ID. They are cleared and looked up again after 24 hours in the background or on a new calendar day (`place-lookup`).
+- **Routes** for the location filter, by chosen location. They are requested again after about a quarter mile of movement or on a new day.
+- **Filter state** shared by the Find list and the map, including the location filter, so switching between them keeps the same filters (`map-view`).
+
+### Services
+
+- **Store.** It wraps SwiftData so screens and rules never depend on it directly. It reads and writes restaurants, bowls and deleted-bowl records, and runs the sync cleanup when iCloud delivers changes. Keeping it behind a small interface limits the work if the milestone 1 sync test forces a move to Core Data (D5, Accepted risks).
+- **Place service.** It wraps MapKit: look up by place ID; type-ahead suggestions and full search; walking and driving routes; a city's area. The test stand-in can return any result, including missing IDs, "not found", throttling and no connection (D2).
+- **Lookup queue.** It owns all lookups and route requests (D6): a few requests at once, the screen in view first, back-off when throttled, and the 24-hour and new-day refresh. Type-ahead search goes straight to the place service and skips the queue (`place-lookup`). Each result is passed to the "not found" rules and the stored-ID update.
+- **Analytics.** It wraps TelemetryDeck. Each count is a fixed type that can only hold the allowed fields (`analytics`), so a name, place ID or note can't be sent by mistake.
+
+### Sync cleanup
+
+iCloud can deliver records in any order and can't enforce uniqueness, so a cleanup pass runs after changes arrive. The decisions are rules, tested without iCloud. The store applies them in this order:
+
+1. Remove starting bowls whose key is on the deleted list, and bowls whose ID is on it.
+2. Merge copies of each starting bowl into the most recently renamed copy, moving their restaurants.
+3. Merge restaurants that share a place ID into the most recently added or edited one.
+4. Restaurants whose bowl is missing: delete them if the bowl is on the deleted list, otherwise keep them hidden until the bowl arrives.
+
+Every device applies the same rules, so all devices end in the same state. A tie-breaker is still needed when two copies have exactly the same time (`storage-sync` open question).
+
+### Main flows
+
+- **Launch.** Open the store. On this device's first launch, create the six starting bowls at once, without waiting for iCloud. Run the sync cleanup. Queue a lookup for every saved restaurant, the screen in view first. Matchbooks, list rows and pins appear as lookups succeed.
+- **Add a place.** Search, using type-ahead outside the queue. Block duplicates by place ID and alternate IDs. Ask the status question, then pick a bowl (suggested from Apple's category) and an optional note. Pick a palette entry with the color rule, then save. The new record syncs.
+- **Find.** The feature model joins stored restaurants with in-memory details, then applies filters, search and the fixed sort. The list and the map read the same results and the same filter state.
+- **A lookup result.** Success: keep the details in memory, clear "not found" days, and update the stored ID if Apple returns a new one. "Not found": record today's day; on the third day, delete the restaurant. Throttling or no connection: the queue backs off or shows the retry message; nothing is counted.
+
+### Open questions (architecture)
+
+- [ ] **A1. How do screens read stored data?** Blocks build (milestone 1).
+  - *Through the store only* (lean): screens get data from feature models, which ask the store. Pros: one place to test, and a move to Core Data touches only the store. Cons: more code, and live updates need wiring.
+  - *SwiftData queries in screens*: screens query SwiftData directly. Pros: least code, and screens update by themselves when data changes. Cons: screens depend on SwiftData, so tests and a Core Data move both get harder.
+- [ ] **A2. When does the sync cleanup run?** Doesn't block (it can start simple and change).
+  - *After each batch of iCloud changes, plus at launch* (lean): duplicates disappear soon after they arrive. Cons: needs SwiftData's change history and a short pause so it doesn't run on every single record.
+  - *At launch and when the app comes back only*: simplest. Cons: duplicates can show until the next launch or return.
+- [ ] **A3. How does a restaurant point to its bowl?** Blocks build (it's a stored field).
+  - *A link plus the bowl's ID as a plain field* (lean): when a restaurant arrives before its bowl, iCloud can leave the link empty, and the ID still says which bowl it was. That's what the "bowl missing" rule needs to check the deleted list. Cons: two fields to keep in step, set together by the store.
+  - *A link only*: one field. Cons: a restaurant whose bowl hasn't arrived or was deleted can't tell which bowl it belonged to, so the "bowl missing" rule can't work as specced.
+- [ ] **A4. What does the deleted list record when a merge removes a starting-bowl copy?** Doesn't block (`storage-sync` open question). For example, a "merged into" bowl ID, so a late restaurant moves to the surviving copy instead of being deleted.
+
 ## Decisions
 
 ### D1. What the app stores about each place — Decided (Smrithi, Nov 17, 2026)
