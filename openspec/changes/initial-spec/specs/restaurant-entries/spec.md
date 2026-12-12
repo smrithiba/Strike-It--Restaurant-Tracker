@@ -55,6 +55,21 @@ Clear matches: Cafe -> café; Bakery -> bakery; Nightlife, Brewery, Winery, Dist
 - **WHEN** the user saves a place whose Apple Maps category is Restaurant, or that has no category
 - **THEN** the bowl step suggests no bowl and the user picks one
 
+### Requirement: Suggested bowl is pre-selected
+When the app suggests a bowl, the bowl step SHALL open with that bowl already picked and a short note saying why, for example "Apple Maps says café, so it's picked for you." The user can tap another bowl to change it, or save right away. With no suggestion, no bowl is picked. (New (not in PRD), decided by Smrithi, Dec 12, 2026: saves a tap toward logging in under a minute, PRD Req 8; follows the design)
+
+#### Scenario: Save with the suggestion
+- **WHEN** the user saves a place whose Apple Maps category is Cafe and reaches the bowl step
+- **THEN** the café bowl is already picked, and they can save without tapping a bowl
+
+#### Scenario: Change the suggestion
+- **WHEN** the café bowl is pre-picked and the user taps the dessert bowl
+- **THEN** the dessert bowl is picked instead, and the restaurant saves to dessert
+
+#### Scenario: No suggestion
+- **WHEN** the user saves a place whose Apple Maps category is Restaurant
+- **THEN** no bowl is picked, and Save waits until they pick one
+
 ### Requirement: What is stored for each restaurant
 The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color as a palette entry (`matchbook-display`), added and last-edited times, and a record of days its lookup returned "not found"). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)
 
@@ -177,6 +192,5 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 ## Open questions
 
-- [ ] **Is the suggested bowl pre-selected, or only highlighted for the user to tap?** Pre-selecting saves a tap toward the under-a-minute goal. Doesn't block (set in design).
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. Doesn't block.
