@@ -28,6 +28,17 @@ A user SHALL add a restaurant only by searching by name in Apple Maps and saving
 - **WHEN** a restaurant the user wants does not appear in search results
 - **THEN** the app offers no way to enter it by hand
 
+### Requirement: Add search shows its progress
+While the user types in Add a place, the search SHALL show "Searching Apple Maps…". Only after a short pause with no results SHALL it show "Couldn't find that spot. Try the street or neighborhood.", so the message doesn't flash while typing. The pause is a constant tuned on a device; the design assumes about a second. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Typing
+- **WHEN** the user is typing a restaurant name
+- **THEN** "Searching Apple Maps…" shows until results arrive
+
+#### Scenario: Nothing found
+- **WHEN** the user stops typing and no results come back after the pause
+- **THEN** the nothing-found message shows
+
 ### Requirement: Hide results without an Apple place ID
 Search results that have no Apple place ID SHALL NOT be shown, so a place with no ID can't be added; the app couldn't look it up again or check it for duplicates. (PRD Req 9; design.md D1)
 

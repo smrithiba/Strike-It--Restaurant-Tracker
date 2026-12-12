@@ -43,6 +43,20 @@ Each time the app finds data has switched to being stored on the phone only, on 
 - **WHEN** the user saw the notice at first launch, later turned iCloud on, and then turned it off again
 - **THEN** the notice appears once more
 
+### Requirement: iCloud notice explains how to turn it on
+The iCloud notice SHALL say that the user's places are only on this phone, give the steps to turn on iCloud for the app, and close with a single "Got it". iOS has no system prompt for turning on iCloud, so the app explains the steps itself. (decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Read the notice
+- **WHEN** the iCloud notice shows
+- **THEN** it explains that places are only on this phone and lists the steps to turn on iCloud, with "Got it" to close it
+
+### Requirement: New-device download note
+While a device's first iCloud download of the user's places is running, Bowls SHALL show "Bringing your places from iCloud…" under the title, and bowls fill as places arrive. If the app can't tell when that download finishes, the note is left out. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design: someone who already has places shouldn't be alarmed by empty bowls)
+
+#### Scenario: Set up a new phone
+- **WHEN** the user opens the app on a new phone while their places are still downloading from iCloud
+- **THEN** the note shows under the title until the download finishes, and places appear in their bowls as they arrive
+
 ### Requirement: Merge duplicate restaurants created by sync
 iCloud-synced storage can't enforce one entry per place, so the same place saved on two devices can become two entries. When two or more entries share a place ID, the app SHALL keep the most recently edited one, meaning the later of its added and last-edited times, and delete the others. (Decided by Smrithi, Dec 8, 2026; design.md D5)
 
@@ -160,5 +174,6 @@ When a merge removes a starting-bowl copy, the app SHALL add a deleted-bowl reco
 ## Open questions
 
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** Doesn't block.
-- [ ] **Note for the notice's steps:** iOS has no system prompt that asks people to turn on iCloud for an app, so the notice explains the steps itself, as the design draws it. Older iOS versions turned off app syncing when iCloud Drive was off, but from iOS 17 the two are separate, so on iOS 18 the steps likely don't need iCloud Drive. To confirm in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
+- [ ] **Do the notice's steps need to cover iCloud Drive?** From iOS 17, app syncing no longer depends on iCloud Drive, so on iOS 18 the steps likely don't. To confirm in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
+- [ ] **Can the app tell when an iCloud download starts and finishes?** The new-device note needs it, and so does running the cleanup when a download finishes (design.md A2). To confirm in the Milestone 1 sync test (tasks.md 1.12); if it can't, the note is dropped and A2 is revisited. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).

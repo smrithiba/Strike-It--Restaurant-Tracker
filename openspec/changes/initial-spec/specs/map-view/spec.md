@@ -130,6 +130,13 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 - **WHEN** the user taps Clear filters on that card
 - **THEN** the status and bowl filters turn off in both the map and Find, and every pin shows
 
+### Requirement: Map with nothing saved
+With no places saved, the map SHALL open with no pins and no "Nothing here fits these filters." card. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Open the map with nothing saved
+- **WHEN** a new user taps Map in Find
+- **THEN** the map shows with no pins and no card
+
 ## Open questions
 
 - [ ] **Where does the map open when location access is off and no location filter is on?** For example, the last place the map showed, or zoomed to fit the pins. The design leans towards where the user last left the map and, the first time, the area with the most matching pins (or the city with the most saved places, if simpler); how to find that area is the spec's call. Doesn't block (design).

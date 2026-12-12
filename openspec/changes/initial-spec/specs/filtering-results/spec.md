@@ -226,6 +226,24 @@ Results SHALL be sorted most recently added or edited first, by the later of eac
 - **WHEN** the user moves a restaurant to another bowl
 - **THEN** its place in the sort doesn't change
 
+### Requirement: Find with nothing saved
+With no places saved, Find SHALL keep its usual layout (search, filter bubbles and the Map button) and show "Nothing saved yet. Search above to find your first place.", even with a filter on. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Nothing saved
+- **WHEN** a new user opens Find
+- **THEN** the search, filter bubbles and Map button show, with the nothing-saved message
+
+#### Scenario: Filter on with nothing saved
+- **WHEN** a user with nothing saved turns on the Would go back filter
+- **THEN** the nothing-saved message still shows, not the no-matches message
+
+### Requirement: Empty Apple Maps group in search
+When a Find search finds nothing on Apple Maps, its Apple Maps group SHALL show "Nothing on Apple Maps for that." (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Only your places match
+- **WHEN** the user searches a name that matches one of their places and nothing on Apple Maps
+- **THEN** their place shows, and the Apple Maps group says "Nothing on Apple Maps for that."
+
 ### Requirement: No matches
 When no restaurants match the applied filters, the list SHALL show a message such as "No restaurants match these filters." Final wording is set in design. (PRD Req 10)
 

@@ -24,6 +24,47 @@ A user SHALL be able to add new bowls and rename any bowl, including the startin
 - **WHEN** the user renames the drinks bowl to "bars"
 - **THEN** the bowl shows as "bars" and keeps all its restaurants
 
+### Requirement: Make a bowl from Bowls or the add flow
+The New bowl button on Bowls and the New bowl pill in Which bowl? SHALL open the same sheet, which shows the new bowl in its color. A bowl made from Which bowl? SHALL be picked for the place being added, with the status and note kept. Cancel changes nothing. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Make a bowl while adding
+- **WHEN** the user picks Would go back, types a note, taps New bowl, names it "brunch" and taps Make bowl
+- **THEN** Which bowl? shows brunch picked, with Would go back and the note still there
+
+#### Scenario: Cancel
+- **WHEN** the user opens New bowl and taps Cancel
+- **THEN** no bowl is made and Which bowl? is unchanged
+
+### Requirement: Bowl names
+A bowl name SHALL keep the case it's typed in and be at most 20 characters. An empty name, or one already used by any bowl ignoring case, SHALL NOT be accepted: Make bowl stays unavailable, and a used name shows a message as it's typed. Renaming a bowl follows the same rules. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Case kept
+- **WHEN** the user makes a bowl named "Late Night"
+- **THEN** the bowl is named "Late Night"
+
+#### Scenario: Name already used
+- **WHEN** the user types "Café" while a café bowl exists
+- **THEN** a message says the name is used, and Make bowl can't be tapped
+
+#### Scenario: Empty name
+- **WHEN** the name field is empty
+- **THEN** Make bowl can't be tapped
+
+#### Scenario: Rename to a used name
+- **WHEN** the user renames the dessert bowl to "dinner" while a dinner bowl exists
+- **THEN** the rename isn't accepted and the same message shows
+
+### Requirement: First-launch caption
+Until the first place is saved, on any device, the Bowls home SHALL show "Add a place you love, or one you want to try." above Add a place. On a new device that is downloading the user's places from iCloud, the download note shows instead. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design)
+
+#### Scenario: Nothing saved yet
+- **WHEN** a new user opens Bowls
+- **THEN** the caption shows above Add a place
+
+#### Scenario: First place saved
+- **WHEN** the user saves their first place
+- **THEN** the caption no longer shows
+
 ### Requirement: Delete a bowl with a warning
 Deleting a bowl SHALL delete all its matchbooks. Before deleting, the app SHALL warn the user and suggest moving any matchbooks they want to keep to another bowl. (PRD Req 3)
 
@@ -102,6 +143,7 @@ A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assi
 
 ## Open questions
 
+- [ ] **Are disabled buttons read out by VoiceOver, and is the used-name message announced as it appears?** The design asks for both; the PRD lists VoiceOver work under Post-MVP. Doesn't block.
 - [ ] **When lookups return after launch and a bowl moves up a level, does it change instantly or with a short animation?** Doesn't block (design).
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.
