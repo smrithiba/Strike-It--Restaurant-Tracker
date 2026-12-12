@@ -143,3 +143,7 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 #### Scenario: Status without color
 - **WHEN** a user who can't tell the matchbook colors apart taps a matchbook
 - **THEN** they can still tell its status from the words in the tapped view and from the match's look
+
+## Open questions
+
+- [ ] **What shows at launch with no connection?** The design system's "Flows and states" checklist says names, matches and notes still show with no connection. Under the specs, names aren't stored (design.md D1) and a matchbook stays hidden until its lookup succeeds, so a launch with no connection shows no matchbooks, list rows or pins, only the error with a retry. Places already looked up earlier in the same session keep showing. Doesn't block (design not drawn yet).
