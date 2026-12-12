@@ -10,15 +10,26 @@ Shows the user's logged restaurants on a map, so they can see at a glance where 
 The app SHALL include a map, on an Apple map, that shows each of the user's logged restaurants as a standard Apple Maps pin at its location. (PRD Req 13)
 
 #### Scenario: Open the map
-- **WHEN** the user opens the map
+- **WHEN** the user taps Map in Find
 - **THEN** the map opens and each logged restaurant whose place has been looked up appears as a pin at its location
 
 ### Requirement: Bottom navigation
-The bottom navigation SHALL have two tabs: Bowls (the home page) and Find (`filtering-results`). The map is not a tab; how the user opens it is an open question. (PRD Req 13; tabs decided by Smrithi, Dec 11, 2026, following the design)
+The bottom navigation SHALL have two tabs: Bowls (the home page) and Find (`filtering-results`). The map is not a tab; it opens from Find. (PRD Req 13; tabs decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Switch views
 - **WHEN** the user taps Bowls or Find
 - **THEN** the home page with the bowls, or the Find list, opens
+
+### Requirement: Open the map from Find
+Find SHALL show a Map button over its list, its search results and its empty state. On the map, the button becomes List and returns to the list. The map's header keeps "Find" and the shared filter bubbles for the match and bowl. (PRD Req 13; decided by Smrithi, Dec 11, 2026, following the design)
+
+#### Scenario: List to map
+- **WHEN** the user taps Map in Find
+- **THEN** the map opens with Find's filters still applied, and the button now reads List
+
+#### Scenario: Map to list
+- **WHEN** the user taps List on the map
+- **THEN** the Find list returns with the same filters
 
 ### Requirement: Pins appear after lookup
 A restaurant's pin SHALL appear only after its place has been looked up, using the same lookup the location filter uses. (PRD Req 13; design.md D1)
@@ -28,7 +39,7 @@ A restaurant's pin SHALL appear only after its place has been looked up, using t
 - **THEN** that restaurant has no pin until its lookup returns, and then its pin appears
 
 ### Requirement: Pin color shows status
-Each pin SHALL use one of three distinct colors, one per status: Want to go, Would go back, Wouldn't go back. Color alone may show status on pins; this is the one exception to "color is never the only signal". A custom status symbol is post-MVP. (PRD Req 13, Req 9)
+Each pin SHALL be tinted by status: match-head red for Want to go, flame yellow for Would go back and charred brown-grey for Wouldn't go back, which also differ in lightness. A small legend on the map names them. Color alone may show status on pins; this is the one exception to "color is never the only signal". A custom status symbol is post-MVP. (PRD Req 13, Req 9; colors and legend decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Status colors
 - **WHEN** the map shows restaurants with each of the three statuses
@@ -39,15 +50,30 @@ Each pin SHALL use one of three distinct colors, one per status: Want to go, Wou
 - **THEN** its pin changes to the new status's color
 
 ### Requirement: Tap a pin to open the place
-Tapping a pin SHALL open Apple's place card for that restaurant, with a button that opens the restaurant's matchbook view (the app's own info, as when tapping its matchbook). (PRD Req 13)
+Tapping a pin SHALL open a sheet with the restaurant's row (match icon, name, status and bowl) and an "Open matchbook" button, with Apple's place card below them. The button opens the restaurant's matchbook view. (PRD Req 13; sheet layout decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Tap a pin
 - **WHEN** the user taps a restaurant's pin
-- **THEN** Apple's place card for that restaurant opens, with a button to open its matchbook view
+- **THEN** a sheet opens with its name, status and bowl, an "Open matchbook" button, and Apple's place card below
 
 #### Scenario: Open the matchbook from a pin
 - **WHEN** the user taps that button
 - **THEN** the restaurant's matchbook view opens, the same as tapping its matchbook in a bowl
+
+### Requirement: Search results on the map
+When the user has searched in Find and switches to the map, their matching restaurants SHALL show as status-tinted pins, and Apple Maps places they haven't saved SHALL show as white pins with a "+". Tapping a white pin opens Apple's place card with an Add button that starts the add flow (`restaurant-entries`). My places hides the white pins. (PRD Req 13; decided by Smrithi, Dec 11, 2026, following the design)
+
+#### Scenario: Search, then the map
+- **WHEN** the user searches "juniper" and taps Map
+- **THEN** Juniper & Rye shows as a status-tinted pin, and unsaved Apple Maps matches show as white pins with a "+"
+
+#### Scenario: Add from the map
+- **WHEN** the user taps a white pin and then Add
+- **THEN** the add flow starts with the status question, as when adding from search
+
+#### Scenario: My places on the map
+- **WHEN** the user switches the search to My places on the map
+- **THEN** the white pins disappear
 
 ### Requirement: Filter the map by status and type
 A user SHALL be able to filter the map's pins by status, type (bowl), or both, selecting more than one status and more than one bowl if they want, as in the Find list; only matching restaurants show as pins. The map has no location filter, since panning and zooming cover location. (PRD Req 13; same status and type filters as PRD Req 10; several at once decided by Smrithi, Dec 6, 2026)
@@ -96,5 +122,3 @@ When the map's filters match no restaurants, the map SHALL still show, with no p
 ## Open questions
 
 - [ ] **Where does the map open:** on the user's current location, or zoomed to fit all their pins? Doesn't block.
-- [ ] **Which three colors?** Doesn't block (design).
-- [ ] **How does the user open the map?** The bottom bar is Bowls and Find, and the design doesn't show a way to the map yet. Doesn't block (design).

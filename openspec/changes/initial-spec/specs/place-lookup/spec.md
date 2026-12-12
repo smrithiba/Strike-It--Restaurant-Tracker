@@ -120,14 +120,14 @@ For the location filter, the app SHALL request a walking route only for restaura
 - **THEN** a walking route is requested, and it matches if the route is about 1 mile or less
 
 ### Requirement: How long routes last
-Routes SHALL be kept in memory for the session, for each chosen location. They SHALL be requested again when the chosen location moves noticeably or a new calendar day starts. (Decided by Smrithi, Dec 11, 2026)
+Routes SHALL be kept in memory for the session, for each chosen location. They SHALL be requested again when the chosen location moves about a quarter mile or more, or a new calendar day starts. The distance is a starting value, tuned with the D6 debug screen. (Decided by Smrithi, Dec 11, 2026: results shouldn't keep changing while the user is looking at them)
 
 #### Scenario: Same spot
 - **WHEN** the user turns the location filter off and on again without moving
 - **THEN** the routes already requested are reused
 
 #### Scenario: Walked across town
-- **WHEN** the user's current location moves noticeably while "near me" is on
+- **WHEN** the user walks about a quarter mile while "near me" is on
 - **THEN** routes are requested again for the new location
 
 ### Requirement: City area from Apple's search result
@@ -136,7 +136,3 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 #### Scenario: Searched city
 - **WHEN** the user filters by a city they searched for
 - **THEN** restaurants whose looked-up position is inside Apple's area for that city match, with no route requests
-
-## Open questions
-
-- [ ] **How far must the chosen location move before routes are requested again?** For example, a quarter mile. Doesn't block (technical; tune with the D6 debug screen).

@@ -54,7 +54,7 @@ A restaurant SHALL appear in the Find list only after a lookup of its place succ
 - **THEN** the loading note doesn't show
 
 ### Requirement: Location filter
-The location filter SHALL use the user's current location by default. The user SHALL be able to choose a different location instead, for example when location access isn't allowed or when planning for a trip. The MVP has no other travel features. (PRD Req 10)
+The location filter SHALL use the user's current location by default. The user SHALL be able to choose a different location instead, for example when location access isn't allowed or when planning for a trip. The MVP has no other travel features. In Find, location is the third filter bubble, after the match and bowl. (PRD Req 10; bubble decided by Smrithi, Dec 11, 2026, following the design)
 
 #### Scenario: Default location
 - **WHEN** the user turns on the location filter with location access allowed
@@ -165,4 +165,4 @@ When no restaurants match the applied filters, the list SHALL show a message suc
 - [ ] **If the user searches for a city and then drags the pin, does the filter switch to about 1 mile of walking around the pin, or keep the city's area?** Doesn't block.
 - [ ] **Clear-filters button, tapping an applied filter again, or both?** The PRD says "and/or." Doesn't block.
 - [ ] **Do filters stay applied when the user leaves Find and comes back?** Doesn't block.
-- [ ] **Where does the location filter go in Find?** The design shows only the match and bowl filter bubbles; the location filter (this spec) still needs a place. Smrithi is taking this to the design chat. Doesn't block (design).
+- [ ] **What does the location filter's sheet look like?** For example, current location versus searching another place, and the pin to drag. Not drawn yet. Doesn't block (design).
