@@ -19,6 +19,7 @@ Check every pull request against the spec before Smrithi reviews it, as someone 
   - Read the change; rerun the full test suite.
   - For each spec scenario the task names, check there is a test that would fail if the scenario's THEN were broken, not just a test with a matching name.
   - Check the change stays inside the task: no extra features, no undecided product choices made in code, and the docs the change affects updated.
+  - Flag, right under your verdict line, any code that reads environment variables or files outside the project, or makes network calls the specs don't call for. Any such code means "Changes needed".
 - On tasks tagged [independent tests], before reading the builder's code or tests: write your own tests from the task's spec scenarios, then run them against the change alongside the builder's.
 - One comment on the pull request. Its first line is exactly `Verdict: Passes` or `Verdict: Changes needed`, then:
   - What you checked, scenario by scenario: passed, failed, or not tested.
