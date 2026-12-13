@@ -294,6 +294,8 @@ To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its 
 - Reason: what matters is that `main` never holds untested work, and the ruleset guarantees that; a task branch being public before review is acceptable.
 - Not chosen: Smrithi pushes every branch (a human check before anything is public, but one extra step per task and each pull request waits on her).
 
+**Models — Decided (Smrithi, Dec 13, 2026): Sonnet builds, Opus tests.** Builders use Claude Sonnet and the testing agent uses Claude Opus (5.5 at the time). Reason: start there and adjust; the stronger model sits where a miss is costly. After Milestone 1, count pull requests the testing agent sent back and anything it missed that reached Smrithi's review; if Sonnet's work on [independent tests] tasks keeps coming back, move those tasks to Opus builders. Not chosen for now: Opus builders on the riskiest tasks; Opus everywhere.
+
 **Still open:**
 
 - Which tool builders use: Claude Code in Terminal or Xcode's built-in Claude Agent (Xcode 26.3 or later). Doesn't block; decide in task 1.1.
