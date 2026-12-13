@@ -193,7 +193,7 @@ PRD Req 9: a restaurant whose place can no longer be found is removed without te
 
 | Option | Pros | Cons |
 | --- | --- | --- |
-| **A. SwiftData with CloudKit** (chosen) | Least code: the model is plain Swift classes and screens read data directly. iOS 18 change history supports a duplicate-merge step. Easy in-memory store for tests. | Newer, with reported sync and query bugs; some queries can't be expressed (for example on enums). Little visibility into sync events; no Apple sample for merging duplicates. |
+| **A. SwiftData with CloudKit** (chosen) | Least code: the model is plain Swift classes and screens read data directly. iOS 18+ change history supports a duplicate-merge step. Easy in-memory store for tests. | Newer, with reported sync and query bugs; some queries can't be expressed (for example on enums). Little visibility into sync events; no Apple sample for merging duplicates. |
 | B. Core Data with CloudKit | Mature and well documented; Apple's sample merges duplicates using change history; sync events and debug logging are exposed. | More setup (model editor, generated classes); less natural in SwiftUI. |
 | C. Local store plus CloudKit directly (CKSyncEngine) | Naming each iCloud record by its place ID prevents most duplicates; full control over conflicts. | Most code; sync state, conflicts and account changes are the app's job. |
 
@@ -201,7 +201,7 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 
 **Consequences carried into other capabilities:**
 - iCloud sync requires every stored field to have a default or be allowed to be empty, every link between records to be optional with an inverse, no unique fields, no "deny" delete rule, and no ordered links. Required fields (place ID, status, bowl; `restaurant-entries`) are enforced by the app, not the store. Status is stored as text so an unknown value doesn't crash an older app version. Bowl order on the home page is a stored number.
-- Duplicates are merged by app code (`storage-sync`), using SwiftData change history; iOS 18 is already the minimum (PRD Constraints).
+- Duplicates are merged by app code (`storage-sync`), using SwiftData change history; iOS 26 is the minimum (PRD Constraints; D9).
 - Starting bowls store a fixed internal key and the time they were last renamed, so copies from different devices can be matched and the most recently renamed copy kept (`storage-sync`).
 - Deleted bowls are stored as one record per deleted bowl, not one shared list, so deletes made on two devices at about the same time both survive and the list needs no merge rule of its own (Smrithi, Dec 11, 2026; `storage-sync`).
 - After the first App Store release the iCloud schema can only gain fields; no renames, removals or type changes. Each restaurant stores a one-bowl link (Smrithi, Dec 8, 2026); post-MVP multi-bowl is accepted as a larger rework.
@@ -332,6 +332,7 @@ How the build was split between now and later:
 - **Devices: iPhone only.** iPad support can be added in a later update, but an update can never remove a device family once shipped, so starting universal would be permanent. The app still runs on iPads in iPhone mode. Not chosen: iPhone and iPad.
 - **The project** (`strikeit/`) was created by Smrithi from Xcode's SwiftUI template with SwiftData and Host in CloudKit, then given her team and the container. It uses Xcode 27's project format, so GitHub Actions needs a runner with Xcode 27 (to confirm in task 1.2). Product name: StrikeIt.
 - **Names** (Smrithi, Dec 13, 2026): "Strike It" on the home screen; "Strike It: Restaurant Tracker" on the App Store, where the longer name helps it stand out.
+- **Minimum iOS 26** (Smrithi, Dec 13, 2026; changed from iOS 18). iOS 26 and 27 run on the same iPhones (iPhone 11 and later, SE 2nd generation and later); iOS 18 only adds the 2018 iPhones XS, XS Max and XR. Most people on iOS 18 can update but haven't. iOS 26 is a version the Mac's simulator can test, and a minimum can be lowered later but raising one strands existing users. The project still says iOS 18.0 until a builder changes it (task 1.3's brief). Not chosen: keeping iOS 18 with manual iOS 18 simulator runs at milestone gates; keeping iOS 18 with an iOS 18 download on every GitHub Actions run.
 - **Swift 6 language mode** in every target (Smrithi, Dec 13, 2026). The compiler refuses code where two parts of the app could change the same data at once, which matters for the lookup queue and sync cleanup running beside the screens; switching was free with no code yet, and would mean fixing every file later. Not chosen: Swift 5 mode (the template's default).
 
 ## Risks / Trade-offs

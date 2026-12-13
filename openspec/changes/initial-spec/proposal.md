@@ -6,7 +6,7 @@ Foodies eat out several times a week and lose track of where they went and wheth
 
 ## What Changes
 
-- New iOS 18+ app (greenfield; no existing code or specs).
+- New iOS 26+ app (greenfield; no existing code or specs).
 - Restaurants are added only by searching Apple MapKit; the app stores each restaurant's Apple place ID plus its own fields and looks place details up again from MapKit.
 - Each restaurant has one of three statuses and sits in one category (bowl); each is shown as a matchbook whose match reflects its status.
 - Filtering across all bowls or inside a bowl by location, status and type, with results in a plain list.
@@ -31,6 +31,6 @@ Foodies eat out several times a week and lose track of where they went and wheth
 
 ## Impact
 
-- Platform: iPhone only, iOS 18+, SwiftUI, App Store distribution (Apple Developer Program).
+- Platform: iPhone only, iOS 26+, SwiftUI, App Store distribution (Apple Developer Program).
 - External dependencies: Apple MapKit (place search, place lookup, place card); the user's private iCloud for sync; TelemetryDeck for anonymous counts (design.md D7).
 - No server, no in-app accounts, no paid hosting for user data.

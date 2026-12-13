@@ -10,7 +10,7 @@ context: |
   they'd go back to.
   Builder: solo developer. About 20 users at launch; growth must not need a major rework.
   Decided:
-  - iPhone only, iOS 18+, SwiftUI, distributed through the App Store.
+  - iPhone only, iOS 26+, SwiftUI, distributed through the App Store.
   - Places: Apple MapKit only (free, no API key, no server). Store only each
     restaurant's Apple place ID plus app fields (status, bowl, note, timestamps);
     look place details up again from MapKit. No manual entry.

@@ -40,7 +40,7 @@ Let foodies track places they want to try and places they've been with one quest
 
 ## Constraints
 
-- **Platform:** iPhone only, on iOS 18 or later, distributed through the Apple App Store. The Apple Developer Program fee is acceptable.
+- **Platform:** iPhone only, on iOS 26 or later, distributed through the Apple App Store. The Apple Developer Program fee is acceptable.
 - **No paid hosting for user data:** data lives on the phone and syncs to the user's private iCloud. If iCloud isn't available (not signed in, storage full, or turned off for the app), data stays on the phone only. There is no in-app storage toggle.
 - **Scale:** around 20 users at launch, with room to grow. Build so that adding users doesn't require a major rework.
 - **Cost:** third-party services should cost little to nothing at launch size. The places service is Apple MapKit, which is free at any scale with the Apple Developer Program (decided Nov 17, 2026, over Google Places, Foursquare, Yelp and open data). Per Apple's terms, the app stores only each restaurant's Apple place ID plus its own fields, and looks place details up again from Apple Maps; details go in the spec.
