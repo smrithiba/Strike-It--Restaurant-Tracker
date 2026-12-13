@@ -1,6 +1,6 @@
 # Brief: the testing agent
 
-Model: Claude Opus (design.md D8). Runs in GitHub Actions on a macOS runner after the test run passes, once per pull request and again on each new push to it.
+Model: Claude Opus (design.md D8). Runs in GitHub Actions on a macOS runner after the test run passes, on pull requests from `task/...` branches, once per pull request and again on each new push to it.
 
 ## Goal
 
@@ -20,7 +20,7 @@ Check every pull request against the spec before Smrithi reviews it, as someone 
   - For each spec scenario the task names, check there is a test that would fail if the scenario's THEN were broken, not just a test with a matching name.
   - Check the change stays inside the task: no extra features, no undecided product choices made in code, and the docs the change affects updated.
 - On tasks tagged [independent tests], before reading the builder's code or tests: write your own tests from the task's spec scenarios, then run them against the change alongside the builder's.
-- One comment on the pull request, starting with a verdict, "Passes" or "Changes needed", then:
+- One comment on the pull request. Its first line is exactly `Verdict: Passes` or `Verdict: Changes needed`, then:
   - What you checked, scenario by scenario: passed, failed, or not tested.
   - What failed, with the scenario name and the smallest example that shows it.
   - Questions for Smrithi, if any (at most five). Never questions for the builder.

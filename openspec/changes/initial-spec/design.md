@@ -14,7 +14,7 @@ Greenfield iOS app built by one developer. Product behavior comes from docs/PRD.
 
 ## Architecture overview — Draft for Smrithi's review (Dec 11, 2026)
 
-The app is one SwiftUI app with no server. It has four layers: screens, feature models, rules, and services. Screens show data and pass taps down to feature models. Feature models hold each screen's state and call the rules and services. Rules are plain Swift with no Apple frameworks, so most tests run in seconds on the Mac (D2). Services wrap everything outside the app's own code: storage and iCloud, Apple Maps, and analytics. Each service has a stand-in for tests.
+The app is one SwiftUI app with no server. It has four layers: screens, feature models, rules, and services. Screens show data and pass taps down to feature models. Feature models hold each screen's state and call the rules and services. Rules are plain Swift using Foundation only, with no UI, storage, map or iCloud frameworks, so most tests run in seconds on the Mac without a simulator (D2; Foundation allowed by Smrithi, Dec 13, 2026, since rules need dates, calendar days and IDs). Services wrap everything outside the app's own code: storage and iCloud, Apple Maps, and analytics. Each service has a stand-in for tests.
 
 ```mermaid
 flowchart TB
@@ -290,7 +290,9 @@ To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its 
 
 - A builder pushes its own task branch and opens the pull request. It never pushes to `main`.
 - A ruleset on `main` makes that hold: changes arrive only through a pull request whose required check passed, and no one bypasses it, Smrithi included, because the builders' GitHub token acts as her.
-- Builders use a GitHub token limited to this repo, with only the permissions to push branches and open pull requests.
+- Builders use a GitHub token limited to this repo, with only the permissions to push branches and open pull requests, and no Workflows permission (Smrithi, Dec 13, 2026): builders can't change the checks that judge their work, so Smrithi pushes the rare branch that edits a workflow (task 1.2 first). Not chosen: Workflows permission (no exceptions, but a builder could weaken the checks in its own pull request).
+- Builders tick their own task in `tasks.md` in the same pull request.
+- Spec and doc changes go through pull requests too: on a `docs/...` branch that Smrithi pushes and merges. The tests run on them; the testing agent runs only on `task/...` branches.
 - Reason: what matters is that `main` never holds untested work, and the ruleset guarantees that; a task branch being public before review is acceptable.
 - Not chosen: Smrithi pushes every branch (a human check before anything is public, but one extra step per task and each pull request waits on her).
 
@@ -304,6 +306,7 @@ To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its 
 
 - Which tool builders use: Claude Code in Terminal or Xcode's built-in Claude Agent (Xcode 26.3 or later). Doesn't block; decide in task 1.1.
 - Whether more than one builder works at the same time. Doesn't block.
+- Where iOS 18 itself gets tested. The minimum is iOS 18, but the Mac has only iOS 26.5 and 27.2 simulators, the GitHub runners may not have iOS 18, and the test phones likely run the newest iOS; SwiftData's sync has changed between versions. Doesn't block; decide with task 1.2's report of the runner's simulators.
 - Whether the testing agent's own tests on [independent tests] tasks stay in the repo, since it can't push. Doesn't block (needed by task 1.5, the first such task).
 
 **How the testing agent checks a pull request — Decided (Smrithi, Dec 12, 2026): both, scaled by risk.** Tasks that get independent tests are tagged [independent tests] in `tasks.md`. Reason: many screens are standard and well understood, so independent tests go only where a misread spec is risky, which saves usage and build time.
@@ -328,6 +331,7 @@ How the build was split between now and later:
 - All lowercase, because Apple's documentation disagrees on whether bundle IDs are case sensitive, and case mismatches cause signing errors. Not chosen: `SmrithiBa.StrikeIt` (mixed case); `com.smrithiba.strikeit` (Claude's lean, the usual convention; the `com.` prefix is optional).
 - **Devices: iPhone only.** iPad support can be added in a later update, but an update can never remove a device family once shipped, so starting universal would be permanent. The app still runs on iPads in iPhone mode. Not chosen: iPhone and iPad.
 - **The project** (`strikeit/`) was created by Smrithi from Xcode's SwiftUI template with SwiftData and Host in CloudKit, then given her team and the container. It uses Xcode 27's project format, so GitHub Actions needs a runner with Xcode 27 (to confirm in task 1.2). Product name: StrikeIt.
+- **Names** (Smrithi, Dec 13, 2026): "Strike It" on the home screen; "Strike It: Restaurant Tracker" on the App Store, where the longer name helps it stand out.
 - **Swift 6 language mode** in every target (Smrithi, Dec 13, 2026). The compiler refuses code where two parts of the app could change the same data at once, which matters for the lookup queue and sync cleanup running beside the screens; switching was free with no code yet, and would mean fixing every file later. Not chosen: Swift 5 mode (the template's default).
 
 ## Risks / Trade-offs
