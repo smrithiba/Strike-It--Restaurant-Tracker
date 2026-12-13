@@ -256,7 +256,7 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 - The testing agent posts its results as a comment on the pull request: what it checked, what passed and what failed. That comment is the lasting record to come back to if a problem turns up later; when the same kind of problem keeps getting through, the testing standards in the agent instructions file are raised.
 - One task, one pull request. A task is one numbered line in `tasks.md`, such as 2.2 (the lookup queue), not a whole milestone such as place lookups. A task too big to check in one review is split before it starts.
 - Agents update the docs their work changes. Product decisions still follow the working rules in `openspec/config.yaml`: anything undecided becomes an open question for Smrithi, added to the Open questions section of the spec it affects, never an agent's call.
-- The flow for each task: a builder opens a pull request into `main`, GitHub Actions passes, the testing agent checks it, then Smrithi reviews and merges. Agents never push; pushing stays with Smrithi.
+- The flow for each task: a builder opens a pull request into `main`, GitHub Actions passes, the testing agent checks it, then Smrithi reviews and merges. Builders push only their own task branches, never `main` (see below).
 
 **The brief every agent gets (Smrithi, Dec 12, 2026).** Each agent task, building or testing, starts from a brief in this format:
 
@@ -270,9 +270,33 @@ Before starting, the agent asks Smrithi up to five questions, only about what th
 
 The agent instructions file is part of the public repo, so it covers only the product: folder layout, build and test commands, the tags, the roles, the brief format and the pull-request flow.
 
+**Where agents build and test — Decided (Smrithi, Dec 12, 2026): Mac builds, Actions checks.**
+
+- Builders work in Claude Code on Smrithi's Mac, building and running tests with Xcode and the iOS simulator there.
+- GitHub Actions runs the full suite on a standard macOS runner on every pull request into `main` (D2).
+- The testing agent runs as Claude Code's GitHub Action on a standard macOS runner, after that test run passes. It starts on a new machine with its brief, the spec and the change; the builder's session and anything left uncommitted on the Mac never reach it, though commit messages and code comments come with the change. It posts its comment with the workflow's own GitHub permission, so it never needs push access. It signs in with a token from Smrithi's Claude plan, kept as a repo secret, and runs only on pull requests from branches in this repo, never from forks.
+- Reason: the testing agent starts fresh by design rather than by care, and standard runners cost nothing on a public repo.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| **Mac builds, Actions checks** (chosen) | Builders get Xcode and the simulator; the testing agent gets a new machine every time and needs no push access; no cost | The Mac must be awake while builders work; a Claude token stored as a repo secret; each check takes several minutes on a small runner |
+| All on the Mac (builder and testing agent as separate sessions) | Simplest setup; fastest reruns | A fresh start depends on care, since both share one machine and its files; the testing session is started by hand; the Mac needs GitHub write access to post the comment |
+| All in GitHub Actions (builders as @claude on issues) | The Mac can be off | Every try-and-fix round waits on a CI run; the action pushes commits by default; no simulator to look at |
+
+To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its examples use Linux).
+
+**How task branches reach GitHub — Decided (Smrithi, Dec 12, 2026): agents push task branches only.**
+
+- A builder pushes its own task branch and opens the pull request. It never pushes to `main`.
+- A ruleset on `main` makes that hold: changes arrive only through a pull request whose required check passed, and no one bypasses it, Smrithi included, because the builders' GitHub token acts as her.
+- Builders use a GitHub token limited to this repo, with only the permissions to push branches and open pull requests.
+- Reason: what matters is that `main` never holds untested work, and the ruleset guarantees that; a task branch being public before review is acceptable.
+- Not chosen: Smrithi pushes every branch (a human check before anything is public, but one extra step per task and each pull request waits on her).
+
 **Still open:**
 
-- Which agent tools to use, and whether more than one builder works at the same time. Doesn't block; decide in Milestone 1.
+- Which tool builders use: Claude Code in Terminal or Xcode's built-in Claude Agent (Xcode 26.3 or later). Doesn't block; decide in task 1.1.
+- Whether more than one builder works at the same time. Doesn't block.
 
 **How the testing agent checks a pull request — Decided (Smrithi, Dec 12, 2026): both, scaled by risk.** Tasks that get independent tests are tagged [independent tests] in `tasks.md`. Reason: many screens are standard and well understood, so independent tests go only where a misread spec is risky, which saves usage and build time.
 
@@ -310,4 +334,6 @@ Each risk Smrithi accepted gets a check, placed in the first build milestone whe
 | A deleted starting bowl can show briefly on a new device until sync arrives | `storage-sync` | In the two-device spike: delete drinks on one device, set up the other from scratch, and note how long drinks shows before it's removed. Also add a restaurant to it during that window and confirm it's deleted with the bowl (accepted as rare). | 1 |
 | Search-as-you-type requests share Apple's throttling with place lookups | `place-lookup` | During the debug tuning runs, type searches in Find while 500 restaurants are being looked up, and note whether throttling or lookup time gets worse. | 5 |
 | Multi-bowl later means a larger rework | `storage-sync` | None; accepted. Revisit only if multi-bowl moves into a release plan. | n/a |
+| A Claude token kept as a secret in a public repo | D8 | In task 1.2, confirm the testing workflow skips pull requests from forks and never prints the token in its logs. | 1 |
+| Task branches are public before Smrithi reviews them | D8 | In task 1.2, confirm a direct push to `main` with the builders' token is refused, and that a pull request can't merge before its required check passes. | 1 |
 | TelemetryDeck's free allowance could shrink again | D7 | Check monthly event volume against the allowance after the first TestFlight month. | 8 |

@@ -92,6 +92,17 @@ When the user starts adding from inside a bowl, the bowl step SHALL open with th
 - **WHEN** the user adds a place from Find's search or a map pin
 - **THEN** no starting bowl applies, and the Apple Maps suggestion rule decides what's picked
 
+### Requirement: After adding from inside a bowl
+When the user adds from inside a bowl, the add sheet SHALL stay open after each save so they can add more. On Done, they SHALL be back in that bowl with the new matchbooks first, and nothing drops into the bowl. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design: adding several places to one bowl stays easy, and the bowl's vessel is too small at the top of the screen for a drop)
+
+#### Scenario: Keep adding
+- **WHEN** the user saves a place after tapping Add a place inside the dessert bowl
+- **THEN** the add sheet stays open for another add
+
+#### Scenario: Done
+- **WHEN** the user has saved two places from inside the dessert bowl and taps Done
+- **THEN** they are back in the dessert bowl with those two matchbooks first, and no drop animation plays
+
 ### Requirement: What is stored for each restaurant
 The app SHALL store only the restaurant's Apple place ID plus the app's own fields (status, bowl, note, matchbook color as a palette entry (`matchbook-display`), added and last-edited times, and a record of days its lookup returned "not found"). Name, address, coordinates and other place details SHALL NOT be stored; they are looked up again from Apple Maps. (PRD Constraints; design.md D1; matchbook color stored: New (not in PRD), decided by Smrithi Nov 21, 2026)
 
@@ -216,4 +227,4 @@ Data SHALL NOT be exportable. (PRD Req 12)
 
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. The design system's Voice table has confirmation copy for it ("Delete The Long Table? Its note goes with it."), though the screen isn't drawn yet. Doesn't block.
-- [ ] **Does the spec take on the design's after-save behavior?** The design (decided Dec 2026) keeps the user where they started. From Bowls, the add sheet stays open on the same search with an "Added to café." note and Undo, and new matchbooks drop into their bowls when the sheet closes. From Find, a quiet confirm shows the same note. No spec covers staying on the search, Undo or the drop. Doesn't block.
+- [ ] **Does the spec take on the design's after-save behavior?** The design (decided Dec 2026) keeps the user where they started. From Bowls, the add sheet stays open on the same search with an "Added to café." note and Undo, and new matchbooks drop into their bowls when the sheet closes. From Find, a quiet confirm shows the same note. No spec covers staying on the search, Undo or the drop. Adding from inside a bowl is now decided ("After adding from inside a bowl"); the Bowls home and Find are still open. Doesn't block.

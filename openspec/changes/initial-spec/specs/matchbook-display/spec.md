@@ -97,6 +97,17 @@ Tapping a matchbook, in a bowl or the Find list, SHALL show the restaurant's nam
 - **WHEN** the user taps a restaurant in the Find list
 - **THEN** the same view opens as when tapping its matchbook in a bowl
 
+### Requirement: Restaurant actions in a menu
+In the tapped matchbook view, a ••• button in the top bar SHALL open a menu with Edit note (Add a note when there is none), Move to another bowl and Delete restaurant. (New (not in PRD), decided by Smrithi, Dec 12, 2026, following the design: they aren't needed often, so a little out of the way is fine, as with the bowl's ••• menu)
+
+#### Scenario: Open the restaurant menu
+- **WHEN** the user taps ••• on a restaurant that has a note
+- **THEN** a menu offers Edit note, Move to another bowl and Delete restaurant
+
+#### Scenario: Menu without a note
+- **WHEN** the user taps ••• on a restaurant with no note
+- **THEN** the menu offers Add a note in place of Edit note
+
 ### Requirement: Apple's place card below the app's info
 The tapped matchbook view SHALL show Apple's place card (photo, cuisine, rating, hours, directions) below the user's own info. It is Apple's view, so the app does not store or restyle its contents. The app adds no price level of its own; if Apple's card shows one, it stays. (PRD Req 9; price clarified by Smrithi, Dec 11, 2026)
 
