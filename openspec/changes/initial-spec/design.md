@@ -296,10 +296,13 @@ To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its 
 
 **Models — Decided (Smrithi, Dec 13, 2026): Sonnet builds, Opus tests.** Builders use Claude Sonnet and the testing agent uses Claude Opus (5.5 at the time). Reason: start there and adjust; the stronger model sits where a miss is costly. After Milestone 1, count pull requests the testing agent sent back and anything it missed that reached Smrithi's review; if Sonnet's work on [independent tests] tasks keeps coming back, move those tasks to Opus builders. Not chosen for now: Opus builders on the riskiest tasks; Opus everywhere.
 
+**Where briefs live — Decided (Smrithi, Dec 13, 2026): in the repo,** one file per task in `docs/briefs/` (for example `1.1.md`) plus `testing-agent.md`. Reason: the testing agent in GitHub Actions can only read its brief from the repo, and a builder starts from a file instead of a pasted brief. Briefs cover only the product, since the repo is public. Not chosen: kept outside the repo and pasted in.
+
 **Still open:**
 
 - Which tool builders use: Claude Code in Terminal or Xcode's built-in Claude Agent (Xcode 26.3 or later). Doesn't block; decide in task 1.1.
 - Whether more than one builder works at the same time. Doesn't block.
+- Whether the testing agent's own tests on [independent tests] tasks stay in the repo, since it can't push. Doesn't block (needed by task 1.5, the first such task).
 
 **How the testing agent checks a pull request — Decided (Smrithi, Dec 12, 2026): both, scaled by risk.** Tasks that get independent tests are tagged [independent tests] in `tasks.md`. Reason: many screens are standard and well understood, so independent tests go only where a misread spec is risky, which saves usage and build time.
 
