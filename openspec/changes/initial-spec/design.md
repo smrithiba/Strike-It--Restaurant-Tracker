@@ -284,7 +284,7 @@ The agent instructions file is part of the public repo, so it covers only the pr
 | All on the Mac (builder and testing agent as separate sessions) | Simplest setup; fastest reruns | A fresh start depends on care, since both share one machine and its files; the testing session is started by hand; the Mac needs GitHub write access to post the comment |
 | All in GitHub Actions (builders as @claude on issues) | The Mac can be off | Every try-and-fix round waits on a CI run; the action pushes commits by default; no simulator to look at |
 
-To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its examples use Linux).
+Confirmed in task 1.2: Claude Code's GitHub Action runs on the macOS xcode-27 runner (its examples use Linux).
 
 **How task branches reach GitHub — Decided (Smrithi, Dec 12, 2026): agents push task branches only.**
 
@@ -306,7 +306,7 @@ To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its 
 
 - Which tool builders use: Claude Code in Terminal or Xcode's built-in Claude Agent (Xcode 26.3 or later). Doesn't block; decide in task 1.1.
 - Whether more than one builder works at the same time. Doesn't block.
-- Where iOS 18 itself gets tested. The minimum is iOS 18, but the Mac has only iOS 26.5 and 27.2 simulators, the GitHub runners may not have iOS 18, and the test phones likely run the newest iOS; SwiftData's sync has changed between versions. Task 1.2 found that the GitHub xcode-27 runner has iOS 27.0, 27.1 and 27.2 simulators only, so no iOS 18. Doesn't block.
+- Where the minimum iOS version gets tested. Settled for iOS 18 by raising the minimum to iOS 26 (D9). Task 1.2 found that the GitHub xcode-27 runner has iOS 27 simulators only, so GitHub Actions does not test iOS 26; the Mac's simulator can.
 - Whether the testing agent's own tests on [independent tests] tasks stay in the repo, since it can't push. Doesn't block (needed by task 1.5, the first such task).
 
 **How the testing agent checks a pull request — Decided (Smrithi, Dec 12, 2026): both, scaled by risk.** Tasks that get independent tests are tagged [independent tests] in `tasks.md`. Reason: many screens are standard and well understood, so independent tests go only where a misread spec is risky, which saves usage and build time.
@@ -330,7 +330,7 @@ How the build was split between now and later:
 - **Bundle ID:** `smrithiba.strikeit`. **iCloud container:** `iCloud.smrithiba.strikeit`, created Dec 13, 2026. Apple never lets a container be deleted or renamed, and a bundle ID can't change after the first upload to App Store Connect, so both are permanent.
 - All lowercase, because Apple's documentation disagrees on whether bundle IDs are case sensitive, and case mismatches cause signing errors. Not chosen: `SmrithiBa.StrikeIt` (mixed case); `com.smrithiba.strikeit` (Claude's lean, the usual convention; the `com.` prefix is optional).
 - **Devices: iPhone only.** iPad support can be added in a later update, but an update can never remove a device family once shipped, so starting universal would be permanent. The app still runs on iPads in iPhone mode. Not chosen: iPhone and iPad.
-- **The project** (`strikeit/`) was created by Smrithi from Xcode's SwiftUI template with SwiftData and Host in CloudKit, then given her team and the container. It uses Xcode 27's project format, so GitHub Actions needs a runner with Xcode 27 (to confirm in task 1.2). Product name: StrikeIt.
+- **The project** (`strikeit/`) was created by Smrithi from Xcode's SwiftUI template with SwiftData and Host in CloudKit, then given her team and the container. It uses Xcode 27's project format, so GitHub Actions uses the xcode-27 runner (confirmed in task 1.2). Product name: StrikeIt.
 - **Names** (Smrithi, Dec 13, 2026): "Strike It" on the home screen; "Strike It: Restaurant Tracker" on the App Store, where the longer name helps it stand out.
 - **Swift 6 language mode** in every target (Smrithi, Dec 13, 2026). The compiler refuses code where two parts of the app could change the same data at once, which matters for the lookup queue and sync cleanup running beside the screens; switching was free with no code yet, and would mean fixing every file later. Not chosen: Swift 5 mode (the template's default).
 
