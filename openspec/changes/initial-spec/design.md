@@ -296,6 +296,8 @@ To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its 
 
 **Models — Decided (Smrithi, Dec 13, 2026): Sonnet builds, Opus tests.** Builders use Claude Sonnet and the testing agent uses Claude Opus (5.5 at the time). Reason: start there and adjust; the stronger model sits where a miss is costly. After Milestone 1, count pull requests the testing agent sent back and anything it missed that reached Smrithi's review; if Sonnet's work on [independent tests] tasks keeps coming back, move those tasks to Opus builders. Not chosen for now: Opus builders on the riskiest tasks; Opus everywhere.
 
+**Task 1.1's pull request — Decided (Smrithi, Dec 13, 2026): a one-off local tester.** GitHub Actions, the testing workflow, the ruleset and the builders' token only arrive in task 1.2. For 1.1 only, Smrithi pushes the branch, and the testing agent runs once as a new Claude Code session on Opus in a separate clone of the repo with no builder files, posting its comment as usual. From 1.2 on, GitHub Actions runs it. Reason: every pull request is checked, the first included. Not chosen: Smrithi reviews 1.1 alone.
+
 **Where briefs live — Decided (Smrithi, Dec 13, 2026): in the repo,** one file per task in `docs/briefs/` (for example `1.1.md`) plus `testing-agent.md`. Reason: the testing agent in GitHub Actions can only read its brief from the repo, and a builder starts from a file instead of a pasted brief. Briefs cover only the product, since the repo is public. Not chosen: kept outside the repo and pasted in.
 
 **Still open:**
