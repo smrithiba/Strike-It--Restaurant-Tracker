@@ -9,6 +9,6 @@ final class strikeitUITests: XCTestCase {
     func testLaunchShowsPlaceholderScreen() throws {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.staticTexts["placeholderTitle"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["deliberatelyMissing"].waitForExistence(timeout: 10))
     }
 }
