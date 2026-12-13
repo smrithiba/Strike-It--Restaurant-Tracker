@@ -306,7 +306,7 @@ To confirm in task 1.2: Claude Code's GitHub Action runs on a macOS runner (its 
 
 - Which tool builders use: Claude Code in Terminal or Xcode's built-in Claude Agent (Xcode 26.3 or later). Doesn't block; decide in task 1.1.
 - Whether more than one builder works at the same time. Doesn't block.
-- Where iOS 18 itself gets tested. The minimum is iOS 18, but the Mac has only iOS 26.5 and 27.2 simulators, the GitHub runners may not have iOS 18, and the test phones likely run the newest iOS; SwiftData's sync has changed between versions. Doesn't block; decide with task 1.2's report of the runner's simulators.
+- Where iOS 18 itself gets tested. The minimum is iOS 18, but the Mac has only iOS 26.5 and 27.2 simulators, the GitHub runners may not have iOS 18, and the test phones likely run the newest iOS; SwiftData's sync has changed between versions. Task 1.2 found that the GitHub xcode-27 runner has iOS 27.0, 27.1 and 27.2 simulators only, so no iOS 18. Doesn't block.
 - Whether the testing agent's own tests on [independent tests] tasks stay in the repo, since it can't push. Doesn't block (needed by task 1.5, the first such task).
 
 **How the testing agent checks a pull request — Decided (Smrithi, Dec 12, 2026): both, scaled by risk.** Tasks that get independent tests are tagged [independent tests] in `tasks.md`. Reason: many screens are standard and well understood, so independent tests go only where a misread spec is risky, which saves usage and build time.
