@@ -321,6 +321,7 @@ How the build was split between now and later:
 - All lowercase, because Apple's documentation disagrees on whether bundle IDs are case sensitive, and case mismatches cause signing errors. Not chosen: `SmrithiBa.StrikeIt` (mixed case); `com.smrithiba.strikeit` (Claude's lean, the usual convention; the `com.` prefix is optional).
 - **Devices: iPhone only.** iPad support can be added in a later update, but an update can never remove a device family once shipped, so starting universal would be permanent. The app still runs on iPads in iPhone mode. Not chosen: iPhone and iPad.
 - **The project** (`strikeit/`) was created by Smrithi from Xcode's SwiftUI template with SwiftData and Host in CloudKit, then given her team and the container. It uses Xcode 27's project format, so GitHub Actions needs a runner with Xcode 27 (to confirm in task 1.2). Product name: StrikeIt.
+- **Swift 6 language mode** in every target (Smrithi, Dec 13, 2026). The compiler refuses code where two parts of the app could change the same data at once, which matters for the lookup queue and sync cleanup running beside the screens; switching was free with no code yet, and would mean fixing every file later. Not chosen: Swift 5 mode (the template's default).
 
 ## Risks / Trade-offs
 
