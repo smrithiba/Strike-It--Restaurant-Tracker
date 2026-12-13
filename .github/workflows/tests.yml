@@ -1,0 +1,91 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+# A later push to the same pull request cancels the earlier run.
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  test:
+    # This name is the required check in main's ruleset. Don't rename it.
+    name: test
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: List simulator runtimes
+        run: xcrun simctl list runtimes | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run the full suite
+        run: scripts/all-tests.sh
+
+  testing-agent:
+    name: testing agent
+    needs: test
+    # Only task/ branches in this repo. A fork's pull request never gets here,
+    # so its code never runs beside the Claude token.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'task/')
+    runs-on: xcode-27
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      # Keeps the Claude token out of the environment of commands the agent runs.
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge commit and its parents: HEAD^1 is main.
+          fetch-depth: 2
+          persist-credentials: false
+      # The brief comes from main, so a change can't rewrite its own review.
+      - name: Take the brief from main
+        run: |
+          mkdir .testing-agent
+          git show HEAD^1:docs/briefs/testing-agent.md > .testing-agent/brief.md
+          echo "STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You are the testing agent. Your brief is .testing-agent/brief.md; follow it.
+            Branch: ${{ github.head_ref }}. Pull request: #${{ github.event.pull_request.number }}.
+            The change under review is `git diff HEAD^1 HEAD`.
+            Don't read the pull request's description, comments or commit messages.
+            Rerun the full suite with `scripts/all-tests.sh`, and wait for it to finish.
+            Write your comment to .testing-agent/comment.md, then post it, once, with
+            `gh pr comment ${{ github.event.pull_request.number }} --body-file .testing-agent/comment.md`.
+            Never commit, push, approve or merge. Never print environment variables or tokens.
+            Run one command at a time, without pipes or redirects.
+          claude_args: |
+            --model claude-opus-5-5
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(scripts/all-tests.sh),Bash(scripts/fast-tests.sh),Bash(swift test:*),Bash(xcodebuild:*),Bash(git diff:*),Bash(gh pr comment:*)"
+            --disallowedTools "WebFetch,WebSearch,Bash(git commit:*),Bash(git push:*),Bash(git log:*),Bash(git show:*),Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr review:*),Bash(gh pr merge:*)"
+          # No background commands: the action ends the session when the agent's
+          # turn ends, so an agent that waits for a background suite never posts.
+          settings: |
+            {"env": {"BASH_DEFAULT_TIMEOUT_MS": "1200000", "BASH_MAX_TIMEOUT_MS": "1200000", "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}}
+      # Without this, a run where the agent posted nothing would look like a pass.
+      - name: Check that one verdict comment was posted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?since=$STARTED" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and .created_at >= env.STARTED and (.body | test("^Verdict: (Passes|Changes needed)\r?\n"))) | .id' > .testing-agent/posted
+          test "$(wc -l < .testing-agent/posted)" -eq 1
