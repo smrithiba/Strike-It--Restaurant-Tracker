@@ -31,6 +31,6 @@ Foodies eat out several times a week and lose track of where they went and wheth
 
 ## Impact
 
-- Platform: iOS 18+, SwiftUI, App Store distribution (Apple Developer Program).
+- Platform: iPhone only, iOS 18+, SwiftUI, App Store distribution (Apple Developer Program).
 - External dependencies: Apple MapKit (place search, place lookup, place card); the user's private iCloud for sync; TelemetryDeck for anonymous counts (design.md D7).
 - No server, no in-app accounts, no paid hosting for user data.

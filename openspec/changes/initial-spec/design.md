@@ -150,6 +150,7 @@ Every device applies the same rules, so all devices end in the same state. Ties 
 - At least one automated test per spec scenario.
 - Mostly fast tests on app logic, run on the Mac before each commit; a few UI tests for the most important flows (adding a restaurant, changing status, filtering), run on GitHub Actions for each pull request.
 - Place lookups and route requests replaced by a stand-in during tests, so tests need no network and can simulate missing IDs, "not found", throttling and no connection.
+- Test frameworks (Smrithi, Dec 13, 2026): Swift Testing for fast tests and unit tests, XCTest for UI tests.
 - iCloud sync checked by hand on two devices signed in to the same Apple ID before each release, including adding the same place on both, renaming a starting bowl, and signing out of iCloud and back in.
 
 ### D3. Telling "gone from Apple Maps" apart from a failed lookup — Decided (Smrithi, Dec 3, 2026)
@@ -313,6 +314,13 @@ How the build was split between now and later:
 | Now, in the spec | The plan shows who does what before building starts | Folder names and commands would be guesses until the project exists |
 | Later, at the start of building | Instructions describe real folders and commands, so nothing goes stale | Who does what is decided mid-build, and `tasks.md` never shows it |
 | **Both** (chosen) | Who does what is in the plan now; the practical instructions are written against the real project | Two places to keep in step: D8 here and the instructions file |
+
+### D9. App identity, devices and the Xcode project — Decided (Smrithi, Dec 13, 2026)
+
+- **Bundle ID:** `smrithiba.strikeit`. **iCloud container:** `iCloud.smrithiba.strikeit`, created Dec 13, 2026. Apple never lets a container be deleted or renamed, and a bundle ID can't change after the first upload to App Store Connect, so both are permanent.
+- All lowercase, because Apple's documentation disagrees on whether bundle IDs are case sensitive, and case mismatches cause signing errors. Not chosen: `SmrithiBa.StrikeIt` (mixed case); `com.smrithiba.strikeit` (Claude's lean, the usual convention; the `com.` prefix is optional).
+- **Devices: iPhone only.** iPad support can be added in a later update, but an update can never remove a device family once shipped, so starting universal would be permanent. The app still runs on iPads in iPhone mode. Not chosen: iPhone and iPad.
+- **The project** (`strikeit/`) was created by Smrithi from Xcode's SwiftUI template with SwiftData and Host in CloudKit, then given her team and the container. It uses Xcode 27's project format, so GitHub Actions needs a runner with Xcode 27 (to confirm in task 1.2). Product name: StrikeIt.
 
 ## Risks / Trade-offs
 
