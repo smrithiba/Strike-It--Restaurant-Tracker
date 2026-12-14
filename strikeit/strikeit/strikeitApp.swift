@@ -7,10 +7,20 @@ struct strikeitApp: App {
 
     init() {
         do {
-            store = try SwiftDataStore.cloudKit()
+            store = try Self.openStore()
         } catch {
             fatalError("Could not open the store: \(error)")
         }
+    }
+
+    private static func openStore() throws -> SwiftDataStore {
+        #if DEBUG
+        // UI tests pass this, so they never open the iCloud store (design.md D5).
+        if ProcessInfo.processInfo.arguments.contains("-inMemoryStore") {
+            return try .inMemory()
+        }
+        #endif
+        return try .cloudKit()
     }
 
     var body: some Scene {
