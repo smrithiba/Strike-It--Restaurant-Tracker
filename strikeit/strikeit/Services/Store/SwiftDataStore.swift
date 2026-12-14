@@ -1,0 +1,207 @@
+import Foundation
+import StrikeItRules
+import SwiftData
+
+/// The store on SwiftData, synced through the user's private iCloud (design.md D5).
+final class SwiftDataStore: Store {
+    static let cloudContainerIdentifier = "iCloud.smrithiba.strikeit"
+
+    private static let schema = Schema([StoredRestaurant.self, StoredBowl.self, StoredDeletedBowl.self])
+
+    private let container: ModelContainer
+    private var context: ModelContext { container.mainContext }
+
+    private init(configuration: ModelConfiguration) throws {
+        container = try ModelContainer(for: Self.schema, configurations: [configuration])
+        context.autosaveEnabled = false
+    }
+
+    /// How the app's real store is set up. Separate so a test can check it without opening a store
+    /// that could reach iCloud.
+    static var cloudKitConfiguration: ModelConfiguration {
+        ModelConfiguration(schema: schema, cloudKitDatabase: .private(cloudContainerIdentifier))
+    }
+
+    /// The app's real store. Without iCloud, the data stays on the phone.
+    static func cloudKit() throws -> SwiftDataStore {
+        try SwiftDataStore(configuration: cloudKitConfiguration)
+    }
+
+    /// The stand-in for tests: nothing on disk, nothing synced.
+    static func inMemory() throws -> SwiftDataStore {
+        try SwiftDataStore(configuration: ModelConfiguration(
+            schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+    }
+
+    /// A file on the phone that doesn't sync, for tests that read back what another store wrote.
+    static func localFile(url: URL) throws -> SwiftDataStore {
+        try SwiftDataStore(configuration: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+    }
+
+    // MARK: Reading
+
+    func bowls() throws -> [BowlRecord] {
+        try context.fetch(FetchDescriptor<StoredBowl>(sortBy: [SortDescriptor(\.order), SortDescriptor(\.createdAt)]))
+            .map { bowl in
+                BowlRecord(
+                    id: bowl.id,
+                    createdAt: bowl.createdAt,
+                    name: bowl.name,
+                    startingKey: bowl.startingKey,
+                    vesselColor: bowl.vesselColor,
+                    order: bowl.order,
+                    lastRenamedAt: bowl.lastRenamedAt
+                )
+            }
+    }
+
+    func restaurants() throws -> [RestaurantRecord] {
+        try context.fetch(FetchDescriptor<StoredRestaurant>(sortBy: [SortDescriptor(\.addedAt, order: .reverse)]))
+            .map { restaurant in
+                RestaurantRecord(
+                    id: restaurant.id,
+                    placeID: restaurant.placeID,
+                    status: RestaurantStatus(storedText: restaurant.status),
+                    bowlID: restaurant.bowlID,
+                    note: restaurant.note,
+                    paletteEntry: restaurant.paletteEntry,
+                    addedAt: restaurant.addedAt,
+                    lastEditedAt: restaurant.lastEditedAt,
+                    notFoundDays: restaurant.notFoundDays
+                )
+            }
+    }
+
+    func deletedBowls() throws -> [DeletedBowlRecord] {
+        try context.fetch(FetchDescriptor<StoredDeletedBowl>(sortBy: [SortDescriptor(\.time)]))
+            .compactMap { deleted in
+                // A reason this version doesn't know is skipped, so it can't cause a removal.
+                DeletedBowlRecord.Reason(rawValue: deleted.reason).map { reason in
+                    DeletedBowlRecord(
+                        bowlID: deleted.bowlID, startingKey: deleted.startingKey, reason: reason, time: deleted.time)
+                }
+            }
+    }
+
+    // MARK: Writing
+
+    func save(_ bowl: BowlRecord) throws {
+        let existing = try storedBowl(id: bowl.id)
+        let stored = existing ?? StoredBowl(id: bowl.id)
+        stored.createdAt = bowl.createdAt
+        stored.name = bowl.name
+        stored.startingKey = bowl.startingKey
+        stored.vesselColor = bowl.vesselColor
+        stored.order = bowl.order
+        stored.lastRenamedAt = bowl.lastRenamedAt
+        if existing == nil {
+            context.insert(stored)
+            // Restaurants saved before their bowl get their link now.
+            let id: UUID? = bowl.id
+            let waiting = try context.fetch(FetchDescriptor<StoredRestaurant>(predicate: #Predicate { $0.bowlID == id }))
+            for restaurant in waiting {
+                restaurant.bowl = stored
+            }
+        }
+        try commit()
+    }
+
+    func save(_ restaurant: RestaurantRecord) throws {
+        let existing = try storedRestaurant(id: restaurant.id)
+        let stored = existing ?? StoredRestaurant(id: restaurant.id)
+        if existing == nil {
+            context.insert(stored)
+        }
+        stored.placeID = restaurant.placeID
+        stored.status = restaurant.status.storedText
+        stored.note = restaurant.note
+        stored.paletteEntry = restaurant.paletteEntry
+        stored.addedAt = restaurant.addedAt
+        stored.lastEditedAt = restaurant.lastEditedAt
+        stored.notFoundDays = restaurant.notFoundDays
+        try link(stored, toBowl: restaurant.bowlID)
+        try commit()
+    }
+
+    func add(_ deletedBowl: DeletedBowlRecord) throws {
+        let stored = StoredDeletedBowl(bowlID: deletedBowl.bowlID)
+        stored.startingKey = deletedBowl.startingKey
+        stored.reason = deletedBowl.reason.rawValue
+        stored.time = deletedBowl.time
+        context.insert(stored)
+        try commit()
+    }
+
+    func setBowl(_ bowlID: UUID, forRestaurant restaurantID: UUID) throws {
+        guard let restaurant = try storedRestaurant(id: restaurantID) else { return }
+        try link(restaurant, toBowl: bowlID)
+        try commit()
+    }
+
+    func deleteBowl(id: UUID) throws {
+        guard let bowl = try storedBowl(id: id) else { return }
+        context.delete(bowl)
+        try commit()
+    }
+
+    func deleteRestaurant(id: UUID) throws {
+        guard let restaurant = try storedRestaurant(id: id) else { return }
+        context.delete(restaurant)
+        try commit()
+    }
+
+    // MARK: Inspection, for tests
+
+    /// The bowl the restaurant's stored link points to, which can be empty while `bowlID` isn't.
+    func linkedBowlID(ofRestaurant id: UUID) throws -> UUID? {
+        try storedRestaurant(id: id)?.bowl?.id
+    }
+
+    /// The restaurants the bowl's side of the link holds.
+    func linkedRestaurantIDs(ofBowl id: UUID) throws -> Set<UUID> {
+        Set((try storedBowl(id: id)?.restaurants ?? []).map(\.id))
+    }
+
+    /// The iCloud container the app's real store is set up to sync with.
+    static var configuredCloudKitContainer: String? {
+        cloudKitConfiguration.cloudKitContainerIdentifier
+    }
+
+    /// Stores a deleted-bowl record with any reason text, as a later app version might.
+    func insertDeletedBowl(bowlID: UUID, storedReason: String) throws {
+        let stored = StoredDeletedBowl(bowlID: bowlID)
+        stored.reason = storedReason
+        context.insert(stored)
+        try commit()
+    }
+
+    /// The names of every field and link a stored restaurant has.
+    static var storedRestaurantFields: Set<String> {
+        Set(schema.entitiesByName["StoredRestaurant"]?.storedProperties.map(\.name) ?? [])
+    }
+
+    // MARK: Helpers
+
+    /// The one place a restaurant's bowl is set, so the link and the ID stay together (A3).
+    private func link(_ restaurant: StoredRestaurant, toBowl bowlID: UUID?) throws {
+        restaurant.bowlID = bowlID
+        restaurant.bowl = try bowlID.flatMap { try storedBowl(id: $0) }
+    }
+
+    private func storedBowl(id: UUID) throws -> StoredBowl? {
+        try context.fetch(FetchDescriptor<StoredBowl>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    private func storedRestaurant(id: UUID) throws -> StoredRestaurant? {
+        try context.fetch(FetchDescriptor<StoredRestaurant>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    private func commit() throws {
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+}

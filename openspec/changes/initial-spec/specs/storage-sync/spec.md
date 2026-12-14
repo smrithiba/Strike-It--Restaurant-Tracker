@@ -139,6 +139,13 @@ The synced list of deleted bowls SHALL cover every bowl, starting or user-create
 - **WHEN** on a new device, before sync arrives, the user adds a restaurant to the fresh copy of a starting bowl they had deleted
 - **THEN** once sync arrives, the bowl is removed and that restaurant is deleted with it; this is accepted as rare
 
+### Requirement: Unrecognised deleted-bowl reasons are ignored
+A deleted-bowl record whose reason this version doesn't recognise SHALL be ignored: the bowl stays as it is until the app is updated. (Decided by Smrithi, Dec 13, 2026: the app only acts on what it understands, so an older version never deletes a bowl and its restaurants on a guess.) New (not in PRD).
+
+#### Scenario: Reason from a later version
+- **WHEN** a deleted-bowl record for a bowl on the device has a reason this version doesn't recognise
+- **THEN** the record is ignored, and the bowl and its restaurants stay
+
 ### Requirement: One bowl stored per restaurant
 Each restaurant SHALL store a link to exactly one bowl. A restaurant in more than one bowl stays post-MVP; because the stored model can only gain fields after the first App Store release, adding it later is accepted as a larger rework of storage and sync. (PRD Req 3, Post-MVP; decided by Smrithi, Dec 8, 2026)
 
@@ -177,3 +184,4 @@ When a merge removes a starting-bowl copy, the app SHALL add a deleted-bowl reco
 - [ ] **Do the notice's steps need to cover iCloud Drive?** From iOS 17, app syncing no longer depends on iCloud Drive, so on iOS 18 the steps likely don't. To confirm in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
 - [ ] **Can the app tell when an iCloud download starts and finishes?** The new-device note needs it, and so does running the cleanup when a download finishes (design.md A2). To confirm in the Milestone 1 sync test (tasks.md 1.12); if it can't, the note is dropped and A2 is revisited. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
+- [ ] **What should the app do when the store can't open?** It currently stops with an error (a crash, `fatalError`) at launch. Doesn't block.

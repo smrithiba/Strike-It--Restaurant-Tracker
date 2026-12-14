@@ -8,6 +8,7 @@ final class strikeitUITests: XCTestCase {
     @MainActor
     func testLaunchShowsPlaceholderScreen() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-inMemoryStore"]
         app.launch()
         XCTAssertTrue(app.staticTexts["placeholderTitle"].waitForExistence(timeout: 10))
     }
