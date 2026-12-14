@@ -122,6 +122,28 @@ struct StoreTests {
         #expect(try store.linkedBowlID(ofRestaurant: saved.id) == nil)
     }
 
+    /// storage-sync, "Reason from a later version".
+    @Test func reasonFromALaterVersion_recordIsIgnoredAndBowlStays() throws {
+        let store = try SwiftDataStore.inMemory()
+        let dinner = bowl("dinner")
+        try store.save(dinner)
+        let saved = restaurant(in: dinner.id)
+        try store.save(saved)
+        let known = DeletedBowlRecord(bowlID: UUID(), startingKey: nil, reason: .deleted, time: day)
+
+        try store.insertDeletedBowl(bowlID: dinner.id, storedReason: "archived")
+        try store.add(known)
+
+        #expect(try store.deletedBowls() == [known])
+        #expect(try store.bowls() == [dinner])
+        #expect(try store.restaurants() == [saved])
+    }
+
+    /// design.md D5: the app these tests run inside must not have opened the iCloud store.
+    @Test func hostAppUsesTheInMemoryStoreDuringTests() {
+        #expect(strikeitApp.usesInMemoryStore)
+    }
+
     @Test func deletedBowlRecordsAreKeptOnePerBowl() throws {
         let store = try SwiftDataStore.inMemory()
         let deleted = DeletedBowlRecord(bowlID: UUID(), startingKey: "drinks", reason: .deleted, time: day)

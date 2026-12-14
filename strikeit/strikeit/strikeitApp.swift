@@ -13,14 +13,19 @@ struct strikeitApp: App {
         }
     }
 
-    private static func openStore() throws -> SwiftDataStore {
+    /// True in any test run, which must never open the iCloud store (design.md D5).
+    static var usesInMemoryStore: Bool {
         #if DEBUG
-        // UI tests pass this, so they never open the iCloud store (design.md D5).
-        if ProcessInfo.processInfo.arguments.contains("-inMemoryStore") {
-            return try .inMemory()
-        }
+        // Unit tests run inside the app, with XCTest loaded into it. UI tests run the app as its
+        // own process, so they pass the argument instead.
+        NSClassFromString("XCTestCase") != nil || ProcessInfo.processInfo.arguments.contains("-inMemoryStore")
+        #else
+        false
         #endif
-        return try .cloudKit()
+    }
+
+    private static func openStore() throws -> SwiftDataStore {
+        usesInMemoryStore ? try .inMemory() : try .cloudKit()
     }
 
     var body: some Scene {

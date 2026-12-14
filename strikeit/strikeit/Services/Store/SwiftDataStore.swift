@@ -167,6 +167,14 @@ final class SwiftDataStore: Store {
         cloudKitConfiguration.cloudKitContainerIdentifier
     }
 
+    /// Stores a deleted-bowl record with any reason text, as a later app version might.
+    func insertDeletedBowl(bowlID: UUID, storedReason: String) throws {
+        let stored = StoredDeletedBowl(bowlID: bowlID)
+        stored.reason = storedReason
+        context.insert(stored)
+        try commit()
+    }
+
     /// The names of every field and link a stored restaurant has.
     static var storedRestaurantFields: Set<String> {
         Set(schema.entitiesByName["StoredRestaurant"]?.storedProperties.map(\.name) ?? [])
