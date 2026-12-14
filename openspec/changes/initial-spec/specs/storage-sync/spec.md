@@ -58,7 +58,7 @@ While a device's first iCloud download of the user's places is running, Bowls SH
 - **THEN** the note shows under the title until the download finishes, and places appear in their bowls as they arrive
 
 ### Requirement: Merge duplicate restaurants created by sync
-iCloud-synced storage can't enforce one entry per place, so the same place saved on two devices can become two entries. When two or more entries share a place ID, the app SHALL keep the most recently edited one, meaning the later of its added and last-edited times, and delete the others. (Decided by Smrithi, Dec 8, 2026; design.md D5)
+iCloud-synced storage can't enforce one entry per place, so the same place saved on two devices can become two entries. When two or more entries share a place ID, the app SHALL keep the most recently edited one, meaning the later of its added and last-edited times, and delete the others. Restaurants whose bowl was deleted SHALL be removed before duplicates are compared. (Decided by Smrithi, Dec 8, 2026; order: Dec 14, 2026; design.md D5, "Sync cleanup")
 
 #### Scenario: Same place added on two devices
 - **WHEN** the user adds a place as Want to go on their phone, then adds the same place as Would go back on another device, and the devices sync
@@ -67,6 +67,10 @@ iCloud-synced storage can't enforce one entry per place, so the same place saved
 #### Scenario: Older entry edited later
 - **WHEN** two entries share a place ID and the earlier-added one had its status changed after the other was added
 - **THEN** the earlier-added entry is kept, because its last-edited time is the latest
+
+#### Scenario: Newer copy is in a deleted bowl
+- **WHEN** the user has a place in dinner on their phone, adds the same place to brunch on their iPad, and deletes brunch on the phone, all before the devices sync
+- **THEN** after sync, the entry in dinner remains on both devices
 
 ### Requirement: Merge duplicate starting bowls
 Each starting bowl SHALL carry a fixed internal key, so copies created on different devices can be matched. When two copies of a starting bowl meet after sync, the app SHALL keep the copy renamed most recently, move every restaurant from the other copies into it, and delete those copies. Bowls the user creates SHALL never be merged, even with the same name. (Decided by Smrithi, Dec 8, 2026)
