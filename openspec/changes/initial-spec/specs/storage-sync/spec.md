@@ -58,11 +58,11 @@ While a device's first iCloud download of the user's places is running, Bowls SH
 - **THEN** the note shows under the title until the download finishes, and places appear in their bowls as they arrive
 
 ### Requirement: Merge duplicate restaurants created by sync
-iCloud-synced storage can't enforce one entry per place, so the same place saved on two devices can become two entries. When two or more entries share a place ID, the app SHALL keep the most recently edited one, meaning the later of its added and last-edited times, and delete the others. Restaurants whose bowl was deleted SHALL be removed before duplicates are compared. (Decided by Smrithi, Dec 8, 2026; order: Dec 14, 2026; design.md D5, "Sync cleanup")
+iCloud-synced storage can't enforce one entry per place, so the same place saved on two devices can become two entries. When entries share a place ID, the app SHALL keep the one added first, give it every field except ID and added time from the most recently edited one (the later of its added and last-edited times), and delete the others. Restaurants whose bowl was deleted SHALL be removed before duplicates are compared. (Smrithi, Dec 8, 2026; Dec 14, 2026: order, which entry is kept)
 
 #### Scenario: Same place added on two devices
 - **WHEN** the user adds a place as Want to go on their phone, then adds the same place as Would go back on another device, and the devices sync
-- **THEN** one entry remains, the Would go back one, with its bowl and note
+- **THEN** one entry remains, with the Would go back status, bowl and note from the other device
 
 #### Scenario: Older entry edited later
 - **WHEN** two entries share a place ID and the earlier-added one had its status changed after the other was added
@@ -72,8 +72,12 @@ iCloud-synced storage can't enforce one entry per place, so the same place saved
 - **WHEN** the user has a place in dinner on their phone, adds the same place to brunch on their iPad, and deletes brunch on the phone, all before the devices sync
 - **THEN** after sync, the entry in dinner remains on both devices
 
+#### Scenario: Restaurant merged on two devices before they sync
+- **WHEN** the user changes a place's status on their phone, and before the iPad receives that edit, both devices merge the place's two entries
+- **THEN** after sync, one entry remains on both devices, the one added first, with the status from the phone's edit
+
 ### Requirement: Merge duplicate starting bowls
-Each starting bowl SHALL carry a fixed internal key, so copies created on different devices can be matched. When two copies of a starting bowl meet after sync, the app SHALL keep the copy renamed most recently, move every restaurant from the other copies into it, and delete those copies. Bowls the user creates SHALL never be merged, even with the same name. (Decided by Smrithi, Dec 8, 2026)
+Each starting bowl SHALL carry a fixed internal key, so copies created on different devices can be matched. When copies of a starting bowl meet after sync, the app SHALL keep the copy created first, give it every field except ID and created time from the copy renamed most recently, move every restaurant from the other copies into it, and delete them. Bowls the user creates SHALL never be merged, even with the same name. (Smrithi, Dec 8, 2026; which copy is kept: Dec 14, 2026)
 
 #### Scenario: Two café bowls after sync
 - **WHEN** a second device creates the starting bowls on first launch and syncs with a device that already has them
@@ -91,8 +95,12 @@ Each starting bowl SHALL carry a fixed internal key, so copies created on differ
 - **WHEN** the user creates a bowl named "brunch" on two devices and they sync
 - **THEN** both "brunch" bowls remain, each with its own restaurants
 
+#### Scenario: Bowl merged on two devices before they sync
+- **WHEN** the user renames the café bowl to "coffee" on their phone, and before the iPad receives the rename, both devices merge their café copies
+- **THEN** after sync, one café bowl remains on both devices, the copy created first, named "coffee" and holding every café restaurant
+
 ### Requirement: Breaking ties in merges
-Every restaurant and bowl SHALL store its own ID, and each bowl its created time. When the rules above leave a tie, such as two starting-bowl copies never renamed or two duplicates with exactly the same time, the app SHALL keep the oldest copy (earliest created bowl or earliest added restaurant), then the one with the lowest ID. Every device applies the same rule. (Decided by Smrithi, Dec 11, 2026: the original copy usually holds most restaurants, so fewer move)
+Every restaurant and bowl SHALL store its own ID, and each bowl its created time. A merge SHALL keep the oldest copy (earliest created bowl or earliest added restaurant), then the one with the lowest ID; when copies were renamed or edited at exactly the same time, the kept copy's own fields win. Every device applies the same rule. (Smrithi, Dec 11, 2026: the original copy usually holds most restaurants, so fewer move; Dec 14, 2026: it decides which copy is kept)
 
 #### Scenario: Two café copies never renamed
 - **WHEN** a new device's café copy, created today, meets the original café copy, created last month, and neither was renamed
@@ -196,4 +204,3 @@ When a restaurant arrives pointing at a merged copy, and the deleted list has a 
 - [ ] **Can the app tell when an iCloud download starts and finishes?** The new-device note needs it, and so does running the cleanup when a download finishes (design.md A2). To confirm in the Milestone 1 sync test (tasks.md 1.12); if it can't, the note is dropped and A2 is revisited. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
 - [ ] **What should the app do when the store can't open?** It currently stops with an error (a crash, `fatalError`) at launch. Doesn't block.
-- [ ] **What if two devices merge the same starting bowl differently before they sync?** For example, one device merges while the other has a rename it hasn't sent yet, so each keeps the copy the other removes. Both copies could then be deleted, leaving no café bowl and its restaurants hidden. To check how iCloud settles this in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
