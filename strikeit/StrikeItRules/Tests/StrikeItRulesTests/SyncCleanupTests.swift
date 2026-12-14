@@ -130,6 +130,44 @@ struct SyncCleanupTests {
         }
     }
 
+    // MARK: Hidden restaurants wait to be merged
+
+    @Test func newestEntrysBowlTurnsOutToBeDeleted() {
+        let dinner = bowl("dinner")
+        let brunch = bowl("brunch")
+        let phone = restaurant("p", in: dinner)
+        let pad = restaurant("p", in: brunch, status: .wouldGoBack, added: 100)
+        var device = Device(bowls: [dinner], restaurants: [phone])
+
+        // The iPad's entry arrives first; nothing says yet that brunch was deleted.
+        device.restaurants.append(pad)
+        device = clean(device)
+        #expect(device.restaurants == [phone, pad])
+
+        device.deletedBowls.append(record(of: brunch))
+        device = clean(device)
+        #expect(device.restaurants == [phone])
+    }
+
+    @Test func newestEntrysBowlArrives() {
+        let dinner = bowl("dinner")
+        let brunch = bowl("brunch")
+        let phone = restaurant("p", in: dinner)
+        let pad = restaurant("p", in: brunch, status: .wouldGoBack, added: 100)
+        var device = Device(bowls: [dinner], restaurants: [phone])
+
+        // The iPad's entry arrives before its bowl.
+        device.restaurants.append(pad)
+        device = clean(device)
+        #expect(device.restaurants == [phone, pad])
+
+        device.bowls.append(brunch)
+        device = clean(device)
+        #expect(device.restaurants == [merged(phone, taking: pad)])
+        #expect(device.restaurants.map(\.bowlID) == [brunch.id])
+        #expect(device.restaurants.map(\.status) == [.wouldGoBack])
+    }
+
     // MARK: Merge duplicate starting bowls
 
     @Test func twoCafeBowlsAfterSync() {
