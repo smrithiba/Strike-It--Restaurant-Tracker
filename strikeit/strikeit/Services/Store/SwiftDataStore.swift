@@ -9,6 +9,12 @@ final class SwiftDataStore: Store {
     private static let schema = Schema([StoredRestaurant.self, StoredBowl.self, StoredDeletedBowl.self])
 
     private let container: ModelContainer
+    #if DEBUG
+    /// For tests: writing or removing the record with this ID throws `InjectedFailure`. A
+    /// deleted-bowl record goes by its bowl's ID.
+    var failingRecordID: UUID?
+    struct InjectedFailure: Error {}
+    #endif
     private var context: ModelContext { container.mainContext }
 
     private init(configuration: ModelConfiguration) throws {
@@ -92,19 +98,16 @@ final class SwiftDataStore: Store {
     }
 
     func save(_ bowls: [BowlRecord]) throws {
-        do {
+        try commitTogether {
             for bowl in bowls {
                 try apply(bowl)
             }
-        } catch {
-            context.rollback()
-            throw error
         }
-        try commit()
     }
 
     /// Makes the change for one bowl without committing it.
     private func apply(_ bowl: BowlRecord) throws {
+        try failIfAskedTo(bowl.id)
         let existing = try storedBowl(id: bowl.id)
         let stored = existing ?? StoredBowl(id: bowl.id)
         stored.createdAt = bowl.createdAt
@@ -125,6 +128,11 @@ final class SwiftDataStore: Store {
     }
 
     func save(_ restaurant: RestaurantRecord) throws {
+        try commitTogether { try apply(restaurant) }
+    }
+
+    private func apply(_ restaurant: RestaurantRecord) throws {
+        try failIfAskedTo(restaurant.id)
         let existing = try storedRestaurant(id: restaurant.id)
         let stored = existing ?? StoredRestaurant(id: restaurant.id)
         if existing == nil {
@@ -138,16 +146,19 @@ final class SwiftDataStore: Store {
         stored.lastEditedAt = restaurant.lastEditedAt
         stored.notFoundDays = restaurant.notFoundDays
         try link(stored, toBowl: restaurant.bowlID)
-        try commit()
     }
 
     func add(_ deletedBowl: DeletedBowlRecord) throws {
+        try commitTogether { try insert(deletedBowl) }
+    }
+
+    private func insert(_ deletedBowl: DeletedBowlRecord) throws {
+        try failIfAskedTo(deletedBowl.bowlID)
         let stored = StoredDeletedBowl(bowlID: deletedBowl.bowlID)
         stored.startingKey = deletedBowl.startingKey
         stored.reason = deletedBowl.reason.rawValue
         stored.time = deletedBowl.time
         context.insert(stored)
-        try commit()
     }
 
     func setBowl(_ bowlID: UUID, forRestaurant restaurantID: UUID) throws {
@@ -166,6 +177,35 @@ final class SwiftDataStore: Store {
         guard let restaurant = try storedRestaurant(id: id) else { return }
         context.delete(restaurant)
         try commit()
+    }
+
+    // MARK: Sync cleanup
+
+    func apply(_ cleanup: SyncCleanup.Decisions) throws {
+        try commitTogether {
+            // Restaurants are moved before any bowl goes.
+            for bowl in cleanup.updatedBowls {
+                try apply(bowl)
+            }
+            for restaurant in cleanup.updatedRestaurants {
+                try apply(restaurant)
+            }
+            for id in cleanup.deletedRestaurants {
+                try failIfAskedTo(id)
+                if let restaurant = try storedRestaurant(id: id) {
+                    context.delete(restaurant)
+                }
+            }
+            for id in cleanup.removedBowls {
+                try failIfAskedTo(id)
+                if let bowl = try storedBowl(id: id) {
+                    context.delete(bowl)
+                }
+            }
+            for record in cleanup.mergedRecords {
+                try insert(record)
+            }
+        }
     }
 
     // MARK: Inspection, for tests
@@ -201,6 +241,26 @@ final class SwiftDataStore: Store {
     #endif
 
     // MARK: Helpers
+
+    /// Makes the changes and saves them together; if any of it fails, none of it is kept.
+    private func commitTogether(_ changes: () throws -> Void) throws {
+        do {
+            try changes()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        try commit()
+    }
+
+    /// Lets a test make the change to one record fail, partway through a save.
+    private func failIfAskedTo(_ recordID: UUID) throws {
+        #if DEBUG
+        if recordID == failingRecordID {
+            throw InjectedFailure()
+        }
+        #endif
+    }
 
     /// The one place a restaurant's bowl is set, so the link and the ID stay together (A3).
     private func link(_ restaurant: StoredRestaurant, toBowl bowlID: UUID?) throws {

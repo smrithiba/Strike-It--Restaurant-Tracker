@@ -8,10 +8,11 @@ on:
     workflows: [Tests]
     types: [completed]
 
-# Reading runs and re-running jobs. The repo is public, so pull requests and job annotations
-# can be read without any further permission.
+# Reading runs and re-running jobs, and reading pull requests and job annotations.
 permissions:
   actions: write
+  pull-requests: read
+  checks: read
 
 jobs:
   rerun:

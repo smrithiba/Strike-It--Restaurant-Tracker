@@ -25,4 +25,7 @@ protocol Store {
     /// Removes the bowl only. Its restaurants keep their bowl ID.
     func deleteBowl(id: UUID) throws
     func deleteRestaurant(id: UUID) throws
+
+    /// Applies one pass of the sync cleanup, saved together: all of it or none.
+    func apply(_ cleanup: SyncCleanup.Decisions) throws
 }

@@ -54,22 +54,30 @@ struct StartingBowlMergeRulesTests {
     }
 
     @Test func renamedOnOneDevice() {
-        // The renamed copy wins though it is newer and has the higher ID.
+        // The name comes from the renamed copy, though the older one is kept.
         let plain = bowl("dessert", key: "dessert", id: lowID)
         let sweets = bowl("sweets", key: "dessert", id: highID, created: 100, renamed: 200)
 
         for bowls in [[plain, sweets], [sweets, plain]] {
             let decisions = merge(bowls)
-            #expect(decisions.kept == ["dessert": sweets.id])
-            #expect(decisions.removed == [plain.id])
+            var merged = sweets
+            merged.id = plain.id
+            merged.createdAt = plain.createdAt
+            #expect(decisions.kept == ["dessert": plain.id])
+            #expect(decisions.updated == [merged])
+            #expect(decisions.removed == [sweets.id])
         }
     }
 
-    @Test func mostRecentlyRenamedCopyWins() {
+    @Test func mostRecentlyRenamedCopysNameWins() {
         let earlier = bowl("sweets", key: "dessert", id: lowID, renamed: 100)
         let later = bowl("puddings", key: "dessert", id: highID, created: 50, renamed: 200)
-        #expect(merge([earlier, later]).kept == ["dessert": later.id])
-        #expect(merge([later, earlier]).kept == ["dessert": later.id])
+        for bowls in [[earlier, later], [later, earlier]] {
+            let decisions = merge(bowls)
+            #expect(decisions.kept == ["dessert": earlier.id])
+            #expect(decisions.updated.map(\.name) == ["puddings"])
+            #expect(decisions.updated.map(\.lastRenamedAt) == [later.lastRenamedAt])
+        }
     }
 
     @Test func restaurantsMovedByAMerge() {
@@ -121,7 +129,10 @@ struct StartingBowlMergeRulesTests {
     @Test func sameRenameTimeFallsBackToTheTieBreak() {
         let older = bowl("coffee", key: "cafe", id: highID, renamed: 200)
         let newer = bowl("beans", key: "cafe", id: lowID, created: 100, renamed: 200)
-        #expect(merge([newer, older]).kept == ["cafe": older.id])
+        let decisions = merge([newer, older])
+        #expect(decisions.kept == ["cafe": older.id])
+        // The kept copy's own name wins the tie, so it isn't rewritten.
+        #expect(decisions.updated == [])
     }
 
     // MARK: Merged copies are recorded as merged
@@ -146,12 +157,14 @@ struct StartingBowlMergeRulesTests {
 
         let decisions = merge(all, restaurants)
 
-        #expect(decisions.kept == ["cafe": renamed.id])
-        #expect(decisions.removed == Set(copies.map(\.id)))
+        #expect(decisions.kept == ["cafe": copies[0].id])
+        #expect(decisions.updated.map(\.id) == [copies[0].id])
+        #expect(decisions.updated.map(\.name) == ["coffee"])
+        #expect(decisions.removed == Set(all.dropFirst().map(\.id)))
         #expect(Set(decisions.mergedRecords.map(\.bowlID)) == decisions.removed)
         #expect(decisions.mergedRecords.count == 4)
         #expect(decisions.moved.count == 4)
-        #expect(bowlIDs(of: restaurants, after: decisions) == Array(repeating: renamed.id, count: 5))
+        #expect(bowlIDs(of: restaurants, after: decisions) == Array(repeating: copies[0].id, count: 5))
     }
 
     @Test func inputOrderNeverChangesTheResult() {
