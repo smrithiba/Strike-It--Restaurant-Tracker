@@ -24,11 +24,44 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # The merge commit and its parents: HEAD^1 is main.
+          fetch-depth: 2
           persist-credentials: false
+      # Docs can't change the app (design.md D8). The job still runs and passes, since it's
+      # the required check. --no-renames lists both ends of a move, so moving a file into
+      # docs/ isn't docs-only.
+      - name: Check for a docs-only change
+        id: changes
+        run: |
+          changed=$(git diff --no-renames --name-only HEAD^1 HEAD)
+          if [ -n "$changed" ] && ! grep -qvE '^(docs|openspec)/|\.md$' <<< "$changed"; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Only docs changed: the suite is skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: List simulator runtimes
+        if: steps.changes.outputs.docs_only != 'true'
         run: xcrun simctl list runtimes | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build for testing
+        if: steps.changes.outputs.docs_only != 'true'
+        run: scripts/all-tests.sh build
+      # Packed before the tests run, so they can't change what the testing agent gets.
+      # A tar file keeps the executable permissions, which an artifact alone drops.
+      - name: Pack the build
+        if: steps.changes.outputs.docs_only != 'true'
+        run: tar -czf build/test-build.tar.gz -C build/DerivedData/Build Products
       - name: Run the full suite
+        if: steps.changes.outputs.docs_only != 'true'
         run: scripts/all-tests.sh
+      - name: Keep the build for the testing agent
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-build
+          path: build/test-build.tar.gz
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: error
 
   testing-agent:
     name: testing agent
@@ -52,6 +85,19 @@ jobs:
           # The merge commit and its parents: HEAD^1 is main.
           fetch-depth: 2
           persist-credentials: false
+      # With no build to take (docs-only change, or expired), the suite builds it again.
+      - name: Get the test job's build
+        id: build
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: test-build
+          path: build
+      - name: Unpack the build
+        if: steps.build.outcome == 'success'
+        run: |
+          mkdir -p build/DerivedData/Build
+          tar -xzf build/test-build.tar.gz -C build/DerivedData/Build
       # The brief comes from main, so a change can't rewrite its own review.
       - name: Take the brief from main
         run: |
