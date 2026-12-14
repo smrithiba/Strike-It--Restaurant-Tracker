@@ -66,11 +66,11 @@ Until the first place is saved, on any device, the Bowls home SHALL show "Add a 
 - **THEN** the caption no longer shows
 
 ### Requirement: Delete a bowl with a warning
-Deleting a bowl SHALL delete all its matchbooks. Before deleting, the app SHALL warn the user and suggest moving any matchbooks they want to keep to another bowl. (PRD Req 3)
+Deleting a bowl SHALL delete all its matchbooks. Before deleting, the app SHALL show a pop-up warning that all the bowl's restaurants will be deleted, with a button to move restaurants to another bowl first. (PRD Req 3; the move button decided by Smrithi, Dec 14, 2026)
 
 #### Scenario: Delete a bowl with restaurants
 - **WHEN** the user deletes a bowl that holds restaurants
-- **THEN** the app first warns that its matchbooks will be deleted and suggests moving any to keep
+- **THEN** a pop-up first warns that all its restaurants will be deleted, and offers a button to move restaurants to another bowl
 
 #### Scenario: Confirm delete
 - **WHEN** the user confirms the delete
@@ -146,6 +146,6 @@ A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assi
 - [ ] **Are disabled buttons read out by VoiceOver, and is the used-name message announced as it appears?** The design asks for both; the PRD lists VoiceOver work under Post-MVP. Doesn't block.
 - [ ] **When lookups return after launch and a bowl moves up a level, does it change instantly or with a short animation?** Doesn't block (design).
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
-- [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.
+- [ ] **What does the delete warning's move button do?** The pop-up has one (Smrithi, Dec 14, 2026); still open: whether it moves all the bowl's restaurants or lets the user pick some, and whether the destination can be a new bowl as well as an existing one. The screens need design. Doesn't block (needed by task 4.2).
 - [ ] **Which bowl gets the Apple-category suggestion after a starting bowl is renamed or deleted?** For example, if "drinks" is renamed "bars", do Nightlife places still suggest it? Doesn't block.
 - [ ] **What should the app do if the starting bowls can't be saved at first launch?** It currently goes on without them and tries again at the next launch. Doesn't block; decide before task 3.1 (Smrithi, Dec 14, 2026).
