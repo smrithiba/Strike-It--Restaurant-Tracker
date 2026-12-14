@@ -33,10 +33,12 @@ final class SwiftDataStore: Store {
             schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 
+    #if DEBUG
     /// A file on the phone that doesn't sync, for tests that read back what another store wrote.
     static func localFile(url: URL) throws -> SwiftDataStore {
         try SwiftDataStore(configuration: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
     }
+    #endif
 
     // MARK: Reading
 
@@ -86,6 +88,23 @@ final class SwiftDataStore: Store {
     // MARK: Writing
 
     func save(_ bowl: BowlRecord) throws {
+        try save([bowl])
+    }
+
+    func save(_ bowls: [BowlRecord]) throws {
+        do {
+            for bowl in bowls {
+                try apply(bowl)
+            }
+        } catch {
+            context.rollback()
+            throw error
+        }
+        try commit()
+    }
+
+    /// Makes the change for one bowl without committing it.
+    private func apply(_ bowl: BowlRecord) throws {
         let existing = try storedBowl(id: bowl.id)
         let stored = existing ?? StoredBowl(id: bowl.id)
         stored.createdAt = bowl.createdAt
@@ -103,7 +122,6 @@ final class SwiftDataStore: Store {
                 restaurant.bowl = stored
             }
         }
-        try commit()
     }
 
     func save(_ restaurant: RestaurantRecord) throws {
@@ -152,6 +170,12 @@ final class SwiftDataStore: Store {
 
     // MARK: Inspection, for tests
 
+    #if DEBUG
+    /// The iCloud container the app's real store is set up to sync with.
+    static var configuredCloudKitContainer: String? {
+        cloudKitConfiguration.cloudKitContainerIdentifier
+    }
+
     /// The bowl the restaurant's stored link points to, which can be empty while `bowlID` isn't.
     func linkedBowlID(ofRestaurant id: UUID) throws -> UUID? {
         try storedRestaurant(id: id)?.bowl?.id
@@ -160,11 +184,6 @@ final class SwiftDataStore: Store {
     /// The restaurants the bowl's side of the link holds.
     func linkedRestaurantIDs(ofBowl id: UUID) throws -> Set<UUID> {
         Set((try storedBowl(id: id)?.restaurants ?? []).map(\.id))
-    }
-
-    /// The iCloud container the app's real store is set up to sync with.
-    static var configuredCloudKitContainer: String? {
-        cloudKitConfiguration.cloudKitContainerIdentifier
     }
 
     /// Stores a deleted-bowl record with any reason text, as a later app version might.
@@ -179,6 +198,7 @@ final class SwiftDataStore: Store {
     static var storedRestaurantFields: Set<String> {
         Set(schema.entitiesByName["StoredRestaurant"]?.storedProperties.map(\.name) ?? [])
     }
+    #endif
 
     // MARK: Helpers
 

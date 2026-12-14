@@ -12,6 +12,8 @@ protocol Store {
 
     /// Adds the bowl, or updates the one with the same ID.
     func save(_ bowl: BowlRecord) throws
+    /// The same for several bowls, saved together: all of them or none.
+    func save(_ bowls: [BowlRecord]) throws
     /// Adds the restaurant, or updates the one with the same ID. Sets its bowl link to match `bowlID`.
     func save(_ restaurant: RestaurantRecord) throws
     func add(_ deletedBowl: DeletedBowlRecord) throws

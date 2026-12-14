@@ -20,24 +20,22 @@ struct StoreTests {
     /// storage-sync, "Two devices on one Apple ID": the app's store is set up to sync, and a saved
     /// restaurant is written to disk. Nothing here reaches iCloud (design.md D5); the two-device
     /// part is checked by hand (task 1.12).
-    @Test func twoDevicesOnOneAppleID_storeIsSetUpForCloudKit() throws {
+    @Test func twoDevicesOnOneAppleID_storeIsSetUpForCloudKit() async throws {
         #expect(SwiftDataStore.configuredCloudKitContainer == "iCloud.smrithiba.strikeit")
 
-        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let url = folder.appending(path: "local.store")
         let dinner = bowl("dinner")
         let saved = restaurant(in: dinner.id)
 
-        // Each store is released at the end of its block, which closes its file before the folder goes.
-        try autoreleasepool {
-            let store = try SwiftDataStore.localFile(url: url)
-            try store.save(dinner)
-            try store.save(saved)
+        try await withTemporaryStore { url in
+            // Each store is released at the end of its block, before the file is opened again.
+            try autoreleasepool {
+                let store = try SwiftDataStore.localFile(url: url)
+                try store.save(dinner)
+                try store.save(saved)
+            }
+            let readBack = try autoreleasepool { try SwiftDataStore.localFile(url: url).restaurants() }
+            #expect(readBack == [saved])
         }
-        let readBack = try autoreleasepool { try SwiftDataStore.localFile(url: url).restaurants() }
-        #expect(readBack == [saved])
     }
 
     /// storage-sync, "Move to another bowl".
