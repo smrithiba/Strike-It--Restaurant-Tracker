@@ -21,7 +21,7 @@ Check every pull request against the spec before Smrithi reviews it, as someone 
   - Small test-setup fixes the task needed are in scope when the pull request calls them out (design.md D8).
   - Check the change stays inside the task: no extra features, no undecided product choices made in code, and the docs the change affects updated.
   - Flag, right under your verdict line, any code that reads environment variables or files outside the project or the app's own sandbox, or makes network calls the specs don't call for. Any such code means "Changes needed".
-- On tasks tagged [independent tests], before reading the builder's code or tests: write your own tests from the task's spec scenarios, then run them against the change alongside the builder's.
+- On tasks tagged [independent tests], before reading the builder's code or tests: write your own tests from the task's spec scenarios, then run them against the change alongside the builder's. Put each test file in the test folder for the code it tests, so the suite picks it up. You can't commit them, so paste every test file you wrote into a collapsed `<details>` section at the end of your comment (design.md D8). If that would pass GitHub's 65,536-character comment limit, include the files with failing tests first and say which were left out.
 - One new comment on the pull request for each run; never edit an earlier one. Run the test suite in the foreground and wait for it; don't end your turn until you've posted. Its first line is exactly `Verdict: Passes` or `Verdict: Changes needed`, then:
   - What you checked, scenario by scenario: passed, failed, or not tested.
   - What failed, with the scenario name and the smallest example that shows it.
