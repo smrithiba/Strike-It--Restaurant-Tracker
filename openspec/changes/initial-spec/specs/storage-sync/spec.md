@@ -178,6 +178,13 @@ When a merge removes a starting-bowl copy, the app SHALL add a deleted-bowl reco
 - **WHEN** a merge records the iPad's café copy as merged
 - **THEN** no device removes the surviving café bowl
 
+### Requirement: Merged into a bowl that was later deleted
+When a restaurant arrives pointing at a merged copy, and the deleted list has a deleted (not merged) record with that copy's starting key, the restaurant SHALL be deleted, as if it had been in that bowl when it was deleted. (Decided by Smrithi, Dec 13, 2026: it matches what the user did; kept hidden, it would stay hidden forever, since a deleted starting bowl never comes back.) New (not in PRD).
+
+#### Scenario: Café merged, then deleted
+- **WHEN** the user adds a restaurant to a new iPad's café copy, the phone merges that copy away, the user deletes the café bowl, and only then the restaurant syncs
+- **THEN** the restaurant is deleted on every device
+
 ## Open questions
 
 - [ ] **When iCloud becomes available later, does phone-only data start syncing?** Doesn't block.

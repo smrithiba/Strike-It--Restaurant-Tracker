@@ -86,7 +86,7 @@ iCloud can deliver records in any order and can't enforce uniqueness, so a clean
 1. Remove starting bowls whose key is on the deleted list, and bowls whose ID is on it.
 2. Merge copies of each starting bowl into the most recently renamed copy, moving their restaurants.
 3. Merge restaurants that share a place ID into the most recently added or edited one.
-4. Restaurants whose bowl is missing: if the bowl was merged, move them to the bowl with its starting key; if it was deleted, delete them; otherwise keep them hidden until the bowl arrives.
+4. Restaurants whose bowl is missing: if the bowl was merged, move them to the bowl with its starting key, or delete them if that key has since been deleted (Smrithi, Dec 13, 2026); if it was deleted, delete them; otherwise keep them hidden until the bowl arrives.
 
 Every device applies the same rules, so all devices end in the same state. Ties go to the oldest copy, then the lowest ID (`storage-sync`, Smrithi, Dec 11, 2026).
 
@@ -313,9 +313,10 @@ Confirmed in task 1.2: Claude Code's GitHub Action runs on the macOS xcode-27 ru
 - Which tool builders use: Claude Code in Terminal or Xcode's built-in Claude Agent (Xcode 26.3 or later). Doesn't block; decide in task 1.1.
 - Whether more than one builder works at the same time. Doesn't block; revisit at the Milestone 1 gate (task 1.14), when it's clearer which tasks are independent (Smrithi, Dec 13, 2026).
 - Where iOS 26, the minimum, gets tested. GitHub Actions' xcode-27 runner has only iOS 27 simulators (task 1.2); the Mac has an iOS 26.5 simulator. Doesn't block; decide before Milestone 7 (TestFlight).
-- Whether the testing agent's own tests on [independent tests] tasks stay in the repo, since it can't push. Doesn't block (needed by task 1.5, the first such task).
 
 **How the testing agent checks a pull request — Decided (Smrithi, Dec 12, 2026): both, scaled by risk.** Tasks that get independent tests are tagged [independent tests] in `tasks.md`. Reason: many screens are standard and well understood, so independent tests go only where a misread spec is risky, which saves usage and build time.
+
+**Where the testing agent's own tests go — Decided (Smrithi, Dec 13, 2026): in its comment.** On [independent tests] tasks, the testing agent pastes the test files it wrote into a collapsed section at the end of its verdict comment; nothing is committed. A test of its that catches a real failure is added to the branch by the builder in the fix round. Reason: saves time (no workflow change, no extra testing round) and keeps a history with the pull request. Not chosen: a download on the run page (GitHub deletes it after 90 days at most, and it needs a workflow change); added to the branch after "Passes" (one more testing round per task, and two sets of tests to keep up).
 
 | Option | Pros | Cons |
 | --- | --- | --- |
