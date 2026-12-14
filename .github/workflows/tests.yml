@@ -16,11 +16,13 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
-  test:
-    # This name is the required check in main's ruleset. Don't rename it.
-    name: test
-    runs-on: xcode-27
-    timeout-minutes: 30
+  # Decided on a Linux runner, so a docs-only change never waits for a Mac (design.md D8).
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.changes.outputs.docs_only }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,22 +40,33 @@ jobs:
             echo "docs_only=true" >> "$GITHUB_OUTPUT"
             echo "Only docs changed: the suite is skipped." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+  test:
+    # This name is the required check in main's ruleset. Don't rename it.
+    name: test
+    needs: changes
+    # Skipped only when `changes` succeeded and said docs-only; GitHub counts that as passed.
+    # If `changes` failed or was cancelled, the full suite runs, even if the whole run was
+    # cancelled, so a skip can't pass an untested change. Otherwise a cancel still stops this job.
+    if: >-
+      always() && (needs.changes.result != 'success' ||
+      (needs.changes.outputs.docs_only != 'true' && !cancelled()))
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: List simulator runtimes
-        if: steps.changes.outputs.docs_only != 'true'
         run: xcrun simctl list runtimes | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build for testing
-        if: steps.changes.outputs.docs_only != 'true'
         run: scripts/all-tests.sh build
       # Packed before the tests run, so they can't change what the testing agent gets.
       # A tar file keeps the executable permissions, which an artifact alone drops.
       - name: Pack the build
-        if: steps.changes.outputs.docs_only != 'true'
         run: tar -czf build/test-build.tar.gz -C build/DerivedData/Build Products
       - name: Run the full suite
-        if: steps.changes.outputs.docs_only != 'true'
         run: scripts/all-tests.sh
       - name: Keep the build for the testing agent
-        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: test-build
@@ -65,12 +78,16 @@ jobs:
 
   testing-agent:
     name: testing agent
-    needs: test
+    needs: [changes, test]
     # Only task/ branches in this repo. A fork's pull request never gets here,
-    # so its code never runs beside the Claude token.
+    # so its code never runs beside the Claude token. It runs after the suite passed, or
+    # was skipped as docs-only; without !cancelled() a skipped `test` would skip it too.
     if: >-
+      !cancelled() &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.head_ref, 'task/')
+      startsWith(github.head_ref, 'task/') &&
+      (needs.test.result == 'success' ||
+      (needs.test.result == 'skipped' && needs.changes.outputs.docs_only == 'true'))
     runs-on: xcode-27
     timeout-minutes: 60
     permissions:

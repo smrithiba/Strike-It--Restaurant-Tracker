@@ -1,0 +1,63 @@
+name: Re-run unstarted jobs
+
+# GitHub cancels a job that waits too long for a free xcode-27 Mac. This re-runs those jobs, and
+# only those (design.md D8, "Re-run jobs GitHub never started"). It runs from main, never checks
+# out the repository and never runs pull-request code.
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+
+# Reading runs and re-running jobs. The repo is public, so pull requests and job annotations
+# can be read without any further permission.
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    name: rerun unstarted jobs
+    # Fewer than four tries in all. A run with an unstarted job has ended as "failure" or "cancelled".
+    if: >-
+      github.event.workflow_run.run_attempt < 4 &&
+      (github.event.workflow_run.conclusion == 'failure' ||
+      github.event.workflow_run.conclusion == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run if a job never got a runner
+        shell: bash
+        # Branch and owner names come from the pull request, so they're passed as variables,
+        # never written into the script.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          stop() { echo "Not re-running: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100")
+
+          # Re-running failed jobs must never repeat failed tests or a failed testing agent.
+          failed=$(jq '[.jobs[] | select((.name == "test" or .name == "testing agent") and .conclusion == "failure")] | length' <<< "$jobs")
+          [ "$failed" -eq 0 ] || stop "the tests or the testing agent failed."
+
+          # Cancelled with no runner and no steps, and GitHub says no runner took it.
+          unstarted=
+          for job in $(jq -r '.jobs[] | select(.conclusion == "cancelled" and (.runner_name // "") == "" and (.steps | length) == 0) | .id' <<< "$jobs"); do
+            messages=$(gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message')
+            if grep -q "not acquired by Runner" <<< "$messages"; then unstarted=yes; fi
+          done
+          [ -n "$unstarted" ] || stop "no job was left without a runner."
+
+          # A newer push cancels the older run, which should stay cancelled. The run's own list
+          # of pull requests can be empty, so they're found by branch.
+          latest=$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="$OWNER:$BRANCH" --jq '.[].head.sha')
+          grep -qx "$SHA" <<< "$latest" || stop "$SHA is no longer the latest commit of an open pull request."
+
+          echo "Re-running the jobs of run $RUN_ID (attempt $ATTEMPT)." | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run rerun "$RUN_ID" --failed --repo "$REPO"
