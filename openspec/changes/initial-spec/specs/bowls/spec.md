@@ -148,4 +148,4 @@ A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assi
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **How does the delete warning help move matchbooks?** For example, a "move first" option that opens a list to pick from. Doesn't block.
 - [ ] **Which bowl gets the Apple-category suggestion after a starting bowl is renamed or deleted?** For example, if "drinks" is renamed "bars", do Nightlife places still suggest it? Doesn't block.
-- [ ] **What should the app do if the starting bowls can't be saved at first launch?** It currently goes on without them and tries again at the next launch. Doesn't block.
+- [ ] **What should the app do if the starting bowls can't be saved at first launch?** It currently goes on without them and tries again at the next launch. Doesn't block; decide before task 3.1 (Smrithi, Dec 14, 2026).
