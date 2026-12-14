@@ -17,25 +17,27 @@ struct StoreTests {
             paletteEntry: 2, addedAt: day, lastEditedAt: day.addingTimeInterval(60))
     }
 
-    /// storage-sync, "Two devices on one Apple ID". The two-device part is checked by hand (task 1.12).
-    @Test func twoDevicesOnOneAppleID_savedRestaurantIsWrittenToCloudKitStore() throws {
+    /// storage-sync, "Two devices on one Apple ID": the app's store is set up to sync, and a saved
+    /// restaurant is written to disk. Nothing here reaches iCloud (design.md D5); the two-device
+    /// part is checked by hand (task 1.12).
+    @Test func twoDevicesOnOneAppleID_storeIsSetUpForCloudKit() throws {
+        #expect(SwiftDataStore.configuredCloudKitContainer == "iCloud.smrithiba.strikeit")
+
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let url = folder.appending(path: "cloud.store")
-
-        let store = try SwiftDataStore.cloudKit(url: url)
-        #expect(store.cloudKitContainerIdentifierInUse == "iCloud.smrithiba.strikeit")
+        let url = folder.appending(path: "local.store")
         let dinner = bowl("dinner")
-        try store.save(dinner)
         let saved = restaurant(in: dinner.id)
-        try store.save(saved)
 
-        #expect(try SwiftDataStore.localFile(url: url).restaurants() == [saved])
-
-        // So a simulator signed in to iCloud isn't left with test data.
-        try store.deleteRestaurant(id: saved.id)
-        try store.deleteBowl(id: dinner.id)
+        // Each store is released at the end of its block, which closes its file before the folder goes.
+        try autoreleasepool {
+            let store = try SwiftDataStore.localFile(url: url)
+            try store.save(dinner)
+            try store.save(saved)
+        }
+        let readBack = try autoreleasepool { try SwiftDataStore.localFile(url: url).restaurants() }
+        #expect(readBack == [saved])
     }
 
     /// storage-sync, "Move to another bowl".

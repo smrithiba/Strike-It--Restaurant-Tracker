@@ -16,16 +16,15 @@ final class SwiftDataStore: Store {
         context.autosaveEnabled = false
     }
 
+    /// How the app's real store is set up. Separate so a test can check it without opening a store
+    /// that could reach iCloud.
+    static var cloudKitConfiguration: ModelConfiguration {
+        ModelConfiguration(schema: schema, cloudKitDatabase: .private(cloudContainerIdentifier))
+    }
+
     /// The app's real store. Without iCloud, the data stays on the phone.
-    /// Pass a URL only to keep a test's data out of the app's own file.
-    static func cloudKit(url: URL? = nil) throws -> SwiftDataStore {
-        let database = ModelConfiguration.CloudKitDatabase.private(cloudContainerIdentifier)
-        let configuration = if let url {
-            ModelConfiguration(schema: schema, url: url, cloudKitDatabase: database)
-        } else {
-            ModelConfiguration(schema: schema, cloudKitDatabase: database)
-        }
-        return try SwiftDataStore(configuration: configuration)
+    static func cloudKit() throws -> SwiftDataStore {
+        try SwiftDataStore(configuration: cloudKitConfiguration)
     }
 
     /// The stand-in for tests: nothing on disk, nothing synced.
@@ -163,8 +162,9 @@ final class SwiftDataStore: Store {
         Set((try storedBowl(id: id)?.restaurants ?? []).map(\.id))
     }
 
-    var cloudKitContainerIdentifierInUse: String? {
-        container.configurations.first?.cloudKitContainerIdentifier
+    /// The iCloud container the app's real store is set up to sync with.
+    static var configuredCloudKitContainer: String? {
+        cloudKitConfiguration.cloudKitContainerIdentifier
     }
 
     /// The names of every field and link a stored restaurant has.
