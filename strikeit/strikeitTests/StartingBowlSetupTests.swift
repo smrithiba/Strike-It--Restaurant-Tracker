@@ -75,26 +75,24 @@ struct StartingBowlSetupTests {
 
     /// storage-sync, "Not signed in to iCloud": a store that doesn't sync keeps what's saved on the
     /// phone. Signing out itself is checked by hand (task 1.12).
-    @Test func notSignedInToICloud_restaurantIsSavedOnThePhone() throws {
-        try withPhoneValues { phone, _ in
-            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            defer { try? FileManager.default.removeItem(at: folder) }
-            let url = folder.appending(path: "local.store")
-            let day = Date(timeIntervalSince1970: 1_800_000_000)
+    @Test func notSignedInToICloud_restaurantIsSavedOnThePhone() async throws {
+        try await withTemporaryStore { url in
+            try withPhoneValues { phone, _ in
+                let day = Date(timeIntervalSince1970: 1_800_000_000)
 
-            let saved = try autoreleasepool {
-                let store = try SwiftDataStore.localFile(url: url)
-                try StartingBowlSetup.run(store: store, phone: phone)
-                let saved = RestaurantRecord(
-                    placeID: "test-place", status: .wantToGo, bowlID: try #require(store.bowls().first).id,
-                    paletteEntry: 0, addedAt: day, lastEditedAt: day)
-                try store.save(saved)
-                return saved
+                let saved = try autoreleasepool {
+                    let store = try SwiftDataStore.localFile(url: url)
+                    try StartingBowlSetup.run(store: store, phone: phone)
+                    let saved = RestaurantRecord(
+                        placeID: "test-place", status: .wantToGo, bowlID: try #require(store.bowls().first).id,
+                        paletteEntry: 0, addedAt: day, lastEditedAt: day)
+                    try store.save(saved)
+                    return saved
+                }
+
+                let readBack = try autoreleasepool { try SwiftDataStore.localFile(url: url).restaurants() }
+                #expect(readBack == [saved])
             }
-
-            let readBack = try autoreleasepool { try SwiftDataStore.localFile(url: url).restaurants() }
-            #expect(readBack == [saved])
         }
     }
 

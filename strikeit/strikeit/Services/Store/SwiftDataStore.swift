@@ -170,12 +170,12 @@ final class SwiftDataStore: Store {
 
     // MARK: Inspection, for tests
 
+    #if DEBUG
     /// The iCloud container the app's real store is set up to sync with.
     static var configuredCloudKitContainer: String? {
         cloudKitConfiguration.cloudKitContainerIdentifier
     }
 
-    #if DEBUG
     /// The bowl the restaurant's stored link points to, which can be empty while `bowlID` isn't.
     func linkedBowlID(ofRestaurant id: UUID) throws -> UUID? {
         try storedRestaurant(id: id)?.bowl?.id
