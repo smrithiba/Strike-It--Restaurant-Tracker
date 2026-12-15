@@ -184,7 +184,7 @@ Beside the link, each restaurant SHALL store its bowl's ID as a plain field; the
 - **THEN** its stored bowl ID still says which bowl it belongs to
 
 ### Requirement: Cleanup soon after a download
-The app SHALL apply the merge and deleted-bowl rules at launch, when it comes back from the background, and when iCloud finishes a download, so duplicates and deleted bowls disappear within seconds of arriving. (Decided by Smrithi, Dec 11, 2026; design.md A2)
+The app SHALL apply the merge and deleted-bowl rules at launch, when it comes back from the background, and when iCloud finishes a download, so duplicates and deleted bowls disappear within seconds of arriving. A download that ends in an error SHALL NOT trigger it; the next trigger catches up. (Decided by Smrithi, Dec 11, 2026; design.md A2. Errors: Dec 14, 2026, nothing is lost, and a rare partial download's duplicates show only until the next trigger)
 
 #### Scenario: New phone's first download
 - **WHEN** a new phone creates the starting bowls at launch and iCloud finishes downloading the user's data a minute later, while the app is open
