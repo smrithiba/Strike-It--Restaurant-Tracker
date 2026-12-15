@@ -37,8 +37,10 @@ public enum SyncCleanup {
             deletedBowls: deletedBowls + bowlMerge.mergedRecords, removedByStep1: removedByStep1)
         remaining = replacing(remaining.filter { !missing.deleted.contains($0.id) }, with: missing.moved)
 
-        // 4. Merge duplicate restaurants.
-        let duplicates = DuplicateRestaurantMergeRules.merge(restaurants: remaining)
+        // 4. Merge duplicate restaurants. One still hidden waits until its bowl arrives: the kept
+        // entry could otherwise take a bowl that turns out to be deleted, and be deleted with it.
+        let duplicates = DuplicateRestaurantMergeRules.merge(
+            restaurants: remaining.filter { !missing.hidden.contains($0.id) })
         remaining = replacing(remaining.filter { !duplicates.deleted.contains($0.id) }, with: duplicates.updated)
 
         let before = Dictionary(restaurants.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })

@@ -76,6 +76,17 @@ iCloud-synced storage can't enforce one entry per place, so the same place saved
 - **WHEN** the user changes a place's status on their phone, and before the iPad receives that edit, both devices merge the place's two entries
 - **THEN** after sync, one entry remains on both devices, the one added first, with the status from the phone's edit
 
+### Requirement: Hidden restaurants wait to be merged
+A restaurant hidden because its bowl hasn't arrived SHALL be left out of the duplicate merge until its bowl arrives. Then it is merged like any other entry. (Decided by Smrithi, Dec 14, 2026: otherwise the kept entry could take a bowl that turns out to be deleted, and be deleted with it, though the user kept the place in another bowl.) New (not in PRD).
+
+#### Scenario: Newest entry's bowl turns out to be deleted
+- **WHEN** a place is in dinner on the phone, the user adds it to brunch on the iPad and deletes brunch, and the phone receives the iPad's entry before it learns brunch was deleted
+- **THEN** the dinner entry stays as it is, and the iPad's entry is deleted once the phone learns brunch was deleted
+
+#### Scenario: Newest entry's bowl arrives
+- **WHEN** the phone receives the iPad's newer entry for a place before its bowl, and the bowl then arrives
+- **THEN** the two entries are merged, and the kept entry takes the newer entry's bowl and status
+
 ### Requirement: Merge duplicate starting bowls
 Each starting bowl SHALL carry a fixed internal key, so copies created on different devices can be matched. When copies of a starting bowl meet after sync, the app SHALL keep the copy created first, give it every field except ID and created time from the copy renamed most recently, move every restaurant from the other copies into it, and delete them. Bowls the user creates SHALL never be merged, even with the same name. (Smrithi, Dec 8, 2026; which copy is kept: Dec 14, 2026)
 
@@ -204,7 +215,6 @@ When a restaurant arrives pointing at a merged copy, and the deleted list has a 
 - [ ] **Can the app tell when an iCloud download starts and finishes?** The new-device note needs it, and so does running the cleanup when a download finishes (design.md A2). To confirm in the Milestone 1 sync test (tasks.md 1.12); if it can't, the note is dropped and A2 is revisited. Doesn't block.
 - [ ] **What happens to the phone's data when the user signs out of iCloud or switches Apple IDs?** To be tested on a device before release; if restaurants can disappear from the phone, the PRD's iCloud notice and phone-only behavior may need changes. Doesn't block (test, D2).
 - [ ] **What should the app do when the store can't open?** It currently stops with an error (a crash, `fatalError`) at launch. Doesn't block.
-- [ ] **What if the newest entry of a duplicated place is in a bowl that hasn't arrived?** The kept entry takes that bowl, so it stays hidden until the bowl arrives. If the bowl turns out to have been deleted, the only entry left is deleted with it, though the older one was in a bowl the user kept. Doesn't block.
 - [ ] **Which copy's fields win when two copies, neither of them the kept one, were renamed or edited at the same latest time?** For now the older of the two, then the lower ID, so every device agrees. Doesn't block.
 - [ ] **What if a device that merged without the newest change writes the kept record last?** Both devices can write the kept bowl or restaurant before they sync, and iCloud keeps one version. If it keeps the stale one, the newest name, status or note is lost, since the copy that carried it is deleted. The rules can't control this; to check in the Milestone 1 sync test (tasks.md 1.12). Doesn't block.
 - [ ] **Are restaurants with an empty place ID duplicates of each other?** The app requires a place ID, so there should be none. For now the cleanup never merges them. Doesn't block.

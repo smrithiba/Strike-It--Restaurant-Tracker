@@ -86,7 +86,7 @@ iCloud can deliver records in any order and can't enforce uniqueness, so a clean
 1. Remove starting bowls whose key is on the deleted list, and bowls whose ID is on it.
 2. Merge copies of each starting bowl into the copy created first, which takes the most recently renamed copy's name and other fields, moving their restaurants.
 3. Restaurants whose bowl is missing: if the bowl was merged, move them to the bowl with its starting key, or delete them if that key has since been deleted (Smrithi, Dec 13, 2026); if it was deleted, delete them; otherwise keep them hidden until the bowl arrives.
-4. Merge restaurants that share a place ID into the one added first, which takes the fields of the most recently added or edited one.
+4. Merge restaurants that share a place ID into the one added first, which takes the fields of the most recently added or edited one. A restaurant still hidden because its bowl hasn't arrived waits out of the merge until it does (Smrithi, Dec 14, 2026).
 
 Missing bowls are settled before duplicates are merged (Smrithi, Dec 14, 2026): restaurants in a deleted bowl are gone, and late arrivals for a merged copy are in their bowl, before any duplicate is compared. Reason: otherwise a newer duplicate in a deleted bowl could win the merge and then be deleted with its bowl, losing the older entry in a bowl the user kept. Not chosen: merging duplicates first (the order until Dec 14), with that case accepted as a rare risk.
 
