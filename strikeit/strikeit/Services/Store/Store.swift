@@ -29,8 +29,10 @@ protocol Store {
     /// Does nothing if there is no such restaurant.
     func setBowl(_ bowlID: UUID, forRestaurant restaurantID: UUID) throws
 
-    /// Removes the bowl only. Its restaurants keep their bowl ID.
-    func deleteBowl(id: UUID) throws
+    /// The user's delete: removes the bowl and every restaurant whose bowl ID is its ID, and adds a
+    /// deleted-bowl record so other devices learn of it. Saved together: all of it or none.
+    /// Does nothing if there is no such bowl. The sync cleanup's removals go through `apply`.
+    func deleteBowl(id: UUID, time: Date) throws
     func deleteRestaurant(id: UUID) throws
 
     /// Applies one pass of the sync cleanup, saved together: all of it or none.

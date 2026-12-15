@@ -106,14 +106,14 @@ struct StoreTests {
         #expect(try store.bowls() == [renamed, second])
     }
 
-    @Test func deletingABowlLeavesItsRestaurantsNamingIt() throws {
+    @Test func removingOnlyABowlLeavesItsRestaurantsNamingIt() throws {
         let store = try SwiftDataStore.inMemory()
         let dinner = bowl("dinner")
         try store.save(dinner)
         let saved = restaurant(in: dinner.id)
         try store.save(saved)
 
-        try store.deleteBowl(id: dinner.id)
+        try store.removeBowlOnly(id: dinner.id)
 
         #expect(try store.bowls().isEmpty)
         #expect(try store.restaurants() == [saved])

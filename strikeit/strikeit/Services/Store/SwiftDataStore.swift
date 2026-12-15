@@ -15,6 +15,8 @@ final class SwiftDataStore: Store {
     /// For tests: writing or removing the record with this ID throws `InjectedFailure`. A
     /// deleted-bowl record goes by its bowl's ID.
     var failingRecordID: UUID?
+    /// For tests: every save throws `InjectedFailure`, after all its changes have been made.
+    var failsSaving = false
     struct InjectedFailure: Error {}
     #endif
     private var context: ModelContext { container.mainContext }
@@ -171,10 +173,22 @@ final class SwiftDataStore: Store {
         try commit()
     }
 
-    func deleteBowl(id: UUID) throws {
+    func deleteBowl(id: UUID, time: Date) throws {
         guard let bowl = try storedBowl(id: id) else { return }
-        context.delete(bowl)
-        try commit()
+        let startingKey = bowl.startingKey
+        try commitTogether {
+            // By bowl ID, not the link, which iCloud can leave empty (A3).
+            let bowlID: UUID? = id
+            let inBowl = try context.fetch(
+                FetchDescriptor<StoredRestaurant>(predicate: #Predicate { $0.bowlID == bowlID }))
+            for restaurant in inBowl {
+                try failIfAskedTo(restaurant.id)
+                context.delete(restaurant)
+            }
+            try failIfAskedTo(id)
+            context.delete(bowl)
+            try insert(DeletedBowlRecord(bowlID: id, startingKey: startingKey, reason: .deleted, time: time))
+        }
     }
 
     func deleteRestaurant(id: UUID) throws {
@@ -248,6 +262,19 @@ final class SwiftDataStore: Store {
         Set((try storedBowl(id: id)?.restaurants ?? []).map(\.id))
     }
 
+    /// Removes a bowl and nothing else, leaving its restaurants naming a bowl that isn't there.
+    func removeBowlOnly(id: UUID) throws {
+        guard let bowl = try storedBowl(id: id) else { return }
+        context.delete(bowl)
+        try commit()
+    }
+
+    /// Empties a restaurant's link and keeps its bowl ID, as iCloud can (A3).
+    func unlinkBowl(fromRestaurant id: UUID) throws {
+        try storedRestaurant(id: id)?.bowl = nil
+        try commit()
+    }
+
     /// Stores a deleted-bowl record with any reason text, as a later app version might.
     func insertDeletedBowl(bowlID: UUID, storedReason: String) throws {
         let stored = StoredDeletedBowl(bowlID: bowlID)
@@ -300,6 +327,11 @@ final class SwiftDataStore: Store {
 
     private func commit() throws {
         do {
+            #if DEBUG
+            if failsSaving {
+                throw InjectedFailure()
+            }
+            #endif
             try context.save()
         } catch {
             context.rollback()

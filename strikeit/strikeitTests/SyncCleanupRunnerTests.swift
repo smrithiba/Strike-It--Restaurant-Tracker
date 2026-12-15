@@ -209,7 +209,7 @@ private final class SpyStore: Store {
     func setBowl(_ bowlID: UUID, forRestaurant restaurantID: UUID) throws {
         try store.setBowl(bowlID, forRestaurant: restaurantID)
     }
-    func deleteBowl(id: UUID) throws { try store.deleteBowl(id: id) }
+    func deleteBowl(id: UUID, time: Date) throws { try store.deleteBowl(id: id, time: time) }
     func deleteRestaurant(id: UUID) throws { try store.deleteRestaurant(id: id) }
     func observeDownloads(_ handler: @escaping @MainActor (DownloadEvent) -> Void) {
         store.observeDownloads(handler)

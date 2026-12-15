@@ -51,7 +51,7 @@ struct StartingBowlSetupTests {
             let store = try SwiftDataStore.inMemory()
             try StartingBowlSetup.run(store: store, phone: phone)
             for bowl in try store.bowls() {
-                try store.deleteBowl(id: bowl.id)
+                try store.deleteBowl(id: bowl.id, time: .now)
             }
 
             try StartingBowlSetup.run(store: store, phone: PhoneOnlyValues(defaults: defaults))
