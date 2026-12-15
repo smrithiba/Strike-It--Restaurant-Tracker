@@ -14,6 +14,8 @@ public enum SyncCleanup {
         public var updatedRestaurants: [RestaurantRecord] = []
         /// IDs of the restaurants to delete.
         public var deletedRestaurants: Set<UUID> = []
+        /// Those of `deletedRestaurants` that were merged into another entry for the same place.
+        public var mergedRestaurants: Set<UUID> = []
         /// Merged records to add, one for each bowl copy merged away. Ordered by bowl ID.
         public var mergedRecords: [DeletedBowlRecord] = []
     }
@@ -51,6 +53,7 @@ public enum SyncCleanup {
                 .filter { before[$0.id] != $0 }
                 .sorted { $0.id.uuidString < $1.id.uuidString },
             deletedRestaurants: missing.deleted.union(duplicates.deleted),
+            mergedRestaurants: duplicates.deleted,
             mergedRecords: bowlMerge.mergedRecords)
     }
 

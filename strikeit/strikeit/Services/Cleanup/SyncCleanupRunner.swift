@@ -15,6 +15,11 @@ final class SyncCleanupRunner {
     private var scheduled: Task<Void, Never>?
     private var wasInBackground = false
 
+    #if DEBUG
+    /// Told of each return from the background and each run, for the debug screen.
+    var debugObserver: ((DebugCleanupEvent) -> Void)?
+    #endif
+
     init(store: any Store) {
         self.store = store
         store.observeDownloads { [weak self] event in
@@ -37,11 +42,19 @@ final class SyncCleanupRunner {
     /// One pass, right away. A failed one changes nothing, and the next trigger tries again.
     func run() {
         do {
-            try store.apply(SyncCleanup.decide(
-                bowls: try store.bowls(), restaurants: try store.restaurants(),
-                deletedBowls: try store.deletedBowls(), time: .now))
+            let bowls = try store.bowls()
+            let restaurants = try store.restaurants()
+            let decisions = SyncCleanup.decide(
+                bowls: bowls, restaurants: restaurants, deletedBowls: try store.deletedBowls(), time: .now)
+            try store.apply(decisions)
+            #if DEBUG
+            debugObserver?(.ran(bowls: bowls, restaurants: restaurants, decisions: decisions))
+            #endif
         } catch {
             Self.log.error("Sync cleanup failed: \(error)")
+            #if DEBUG
+            debugObserver?(.failed("\(error)"))
+            #endif
         }
     }
 
@@ -53,6 +66,9 @@ final class SyncCleanupRunner {
             wasInBackground = true
         case .active where wasInBackground:
             wasInBackground = false
+            #if DEBUG
+            debugObserver?(.returned)
+            #endif
             request()
         default:
             break
@@ -68,3 +84,12 @@ final class SyncCleanupRunner {
     }
     #endif
 }
+
+#if DEBUG
+/// What the runner tells the debug screen. `bowls` and `restaurants` are as they were before the run.
+enum DebugCleanupEvent {
+    case returned
+    case ran(bowls: [BowlRecord], restaurants: [RestaurantRecord], decisions: SyncCleanup.Decisions)
+    case failed(String)
+}
+#endif
