@@ -55,7 +55,7 @@ See `tasks.md` "How to read this plan".
 1. Start the session from the repo folder with the builders' token, then give the task:
    `GH_TOKEN=$(security find-generic-password -s strikeit-builders -w) claude --model sonnet`
    then "Read docs/briefs/<task>.md and follow it."
-2. Check you're on `main`, with no uncommitted changes, and up to date with `origin/main`. If not, stop and tell Smrithi instead of building. Then create the task branch from `main` (`task/<number>-<name>`).
+2. Up to two builders work at once, each in its own copy of the repo (`~/Developer/strike-it` or `~/Developer/strike-it-b`; design.md D8). Check you have no uncommitted changes, run `git fetch origin`, and create the task branch from `origin/main` (`git switch -c task/<number>-<name> origin/main`). If there are uncommitted changes, stop and tell Smrithi instead of building.
 3. Read the task's brief, then ask Smrithi up to five questions, only about what's unclear. If nothing is, say so and start.
 
 ## The brief format (D8)
