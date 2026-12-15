@@ -6,9 +6,20 @@ set -e
 cd "$(dirname "$0")/.."
 [ "$1" = build ] || scripts/fast-tests.sh
 # The strikeit scheme does not run the package's tests, hence the line above.
-simulator=$(xcrun simctl list devices "iOS 27.2" available |
-  sed -n 's/^ *iPhone 17 (\([0-9A-F-]*\)).*/\1/p' | head -n 1)
-[ -n "$simulator" ] || { echo "all-tests: no iPhone 17 simulator on iOS 27.2" >&2; exit 1; }
+# Two builders work at once, so the second copy of the repo has a simulator of its own
+# (design.md D8). The first copy and GitHub use the iPhone 17.
+if [ "$(basename "$PWD")" = strike-it-b ]; then name="StrikeIt B"; else name="iPhone 17"; fi
+find_simulator() {
+  xcrun simctl list devices "iOS 27.2" available |
+    sed -n "s/^ *$name (\([0-9A-F-]*\)).*/\1/p" | head -n 1
+}
+simulator=$(find_simulator)
+if [ -z "$simulator" ] && [ "$name" = "StrikeIt B" ]; then
+  echo "all-tests: creating the $name simulator"
+  xcrun simctl create "$name" "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-27-2 >/dev/null
+  simulator=$(find_simulator)
+fi
+[ -n "$simulator" ] || { echo "all-tests: no $name simulator on iOS 27.2" >&2; exit 1; }
 
 # A build is stamped with a hash of the Xcode version and every file under strikeit/, so any
 # change, a new test included, builds again.
