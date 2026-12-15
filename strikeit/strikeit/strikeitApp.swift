@@ -4,21 +4,31 @@ import SwiftUI
 struct strikeitApp: App {
     /// Opened at launch, so iCloud sync starts with the app. No screen reads it yet.
     private let store: any Store
+    private let cleanup: SyncCleanupRunner
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         do {
-            store = try Self.launch()
+            (store, cleanup) = try Self.launch()
         } catch {
             fatalError("Could not open the store: \(error)")
         }
     }
 
-    /// Opens the store and, on this device's first launch, creates the starting bowls.
-    static func launch() throws -> SwiftDataStore {
+    /// Opens the store and starts the app on it.
+    static func launch() throws -> (store: SwiftDataStore, cleanup: SyncCleanupRunner) {
         let store = try openStore()
+        return (store, start(store: store, phone: phoneOnlyValues()))
+    }
+
+    /// Creates the starting bowls on this device's first launch, then runs the sync cleanup once.
+    /// The returned runner runs it again for as long as it is kept.
+    static func start(store: any Store, phone: PhoneOnlyValues) -> SyncCleanupRunner {
         // If saving fails, the app goes on and tries again next launch (bowls spec, Open questions).
-        try? StartingBowlSetup.run(store: store, phone: phoneOnlyValues())
-        return store
+        try? StartingBowlSetup.run(store: store, phone: phone)
+        let cleanup = SyncCleanupRunner(store: store)
+        cleanup.run()
+        return cleanup
     }
 
     /// True in any test run, which must never open the iCloud store (design.md D5).
@@ -51,6 +61,9 @@ struct strikeitApp: App {
     var body: some Scene {
         WindowGroup {
             PlaceholderScreen()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            cleanup.scenePhaseChanged(to: phase)
         }
     }
 }

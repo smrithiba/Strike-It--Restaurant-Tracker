@@ -1,6 +1,13 @@
 import Foundation
 import StrikeItRules
 
+/// An iCloud download starting or ending, as the store reports it.
+enum DownloadEvent: Equatable, Sendable {
+    case started
+    /// `succeeded` is false if the download stopped on an error, so this device hasn't caught up.
+    case finished(succeeded: Bool)
+}
+
 /// The only way the app reads and writes stored data (design.md A1).
 /// The stand-in for tests is `SwiftDataStore.inMemory()`.
 protocol Store {
@@ -28,4 +35,7 @@ protocol Store {
 
     /// Applies one pass of the sync cleanup, saved together: all of it or none.
     func apply(_ cleanup: SyncCleanup.Decisions) throws
+
+    /// Calls `handler` on every download event from now on, for as long as the store lives.
+    func observeDownloads(_ handler: @escaping @MainActor (DownloadEvent) -> Void)
 }

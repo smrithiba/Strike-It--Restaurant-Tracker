@@ -30,7 +30,7 @@ struct StartingBowlSetupTests {
 
     /// The same, through what the app runs when it opens.
     @Test func firstLaunch_appStartsWithTheStartingBowls() throws {
-        #expect(try strikeitApp.launch().bowls().map(\.startingKey) == keys)
+        #expect(try strikeitApp.launch().store.bowls().map(\.startingKey) == keys)
     }
 
     @Test func laterLaunch_addsNoMoreBowls() throws {

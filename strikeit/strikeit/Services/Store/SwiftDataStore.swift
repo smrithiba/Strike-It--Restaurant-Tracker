@@ -1,3 +1,4 @@
+import CoreData
 import Foundation
 import StrikeItRules
 import SwiftData
@@ -9,6 +10,7 @@ final class SwiftDataStore: Store {
     private static let schema = Schema([StoredRestaurant.self, StoredBowl.self, StoredDeletedBowl.self])
 
     private let container: ModelContainer
+    private let downloads: Downloads
     #if DEBUG
     /// For tests: writing or removing the record with this ID throws `InjectedFailure`. A
     /// deleted-bowl record goes by its bowl's ID.
@@ -18,6 +20,8 @@ final class SwiftDataStore: Store {
     private var context: ModelContext { container.mainContext }
 
     private init(configuration: ModelConfiguration) throws {
+        // Listening starts before the container does, so no early download is missed.
+        downloads = Downloads(listeningToICloud: configuration.cloudKitContainerIdentifier != nil)
         container = try ModelContainer(for: Self.schema, configurations: [configuration])
         context.autosaveEnabled = false
     }
@@ -208,9 +212,27 @@ final class SwiftDataStore: Store {
         }
     }
 
+    // MARK: Downloads
+
+    func observeDownloads(_ handler: @escaping @MainActor (DownloadEvent) -> Void) {
+        downloads.handlers.append(handler)
+    }
+
+    /// What an iCloud sync event means for downloads: nil unless it's an import. One with no end
+    /// date is still running.
+    nonisolated static func downloadEvent(isImport: Bool, endDate: Date?, succeeded: Bool) -> DownloadEvent? {
+        guard isImport else { return nil }
+        return endDate == nil ? .started : .finished(succeeded: succeeded)
+    }
+
     // MARK: Inspection, for tests
 
     #if DEBUG
+    /// The stand-in's way to act out a download starting or finishing.
+    func sendDownload(_ event: DownloadEvent) {
+        downloads.report(event)
+    }
+
     /// The iCloud container the app's real store is set up to sync with.
     static var configuredCloudKitContainer: String? {
         cloudKitConfiguration.cloudKitContainerIdentifier
@@ -282,6 +304,37 @@ final class SwiftDataStore: Store {
         } catch {
             context.rollback()
             throw error
+        }
+    }
+}
+
+/// Who to tell about downloads. SwiftData syncs through Core Data's CloudKit container, which posts
+/// a notification when each import or export starts and ends.
+private final class Downloads {
+    var handlers: [@MainActor (DownloadEvent) -> Void] = []
+    private var observer: (any NSObjectProtocol)?
+
+    init(listeningToICloud: Bool) {
+        guard listeningToICloud else { return }
+        observer = NotificationCenter.default.addObserver(
+            forName: NSPersistentCloudKitContainer.eventChangedNotification, object: nil, queue: nil
+        ) { [weak self] notification in
+            let key = NSPersistentCloudKitContainer.eventNotificationUserInfoKey
+            guard let cloudEvent = notification.userInfo?[key] as? NSPersistentCloudKitContainer.Event,
+                  let event = SwiftDataStore.downloadEvent(
+                    isImport: cloudEvent.type == .import, endDate: cloudEvent.endDate,
+                    succeeded: cloudEvent.succeeded)
+            else { return }
+            // Posted on a background thread. The main queue keeps the events in order.
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { self?.report(event) }
+            }
+        }
+    }
+
+    func report(_ event: DownloadEvent) {
+        for handler in handlers {
+            handler(event)
         }
     }
 }
