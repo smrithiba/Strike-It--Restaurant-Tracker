@@ -204,11 +204,13 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 **Consequences carried into other capabilities:**
 - iCloud sync requires every stored field to have a default or be allowed to be empty, every link between records to be optional with an inverse, no unique fields, no "deny" delete rule, and no ordered links. Required fields (place ID, status, bowl; `restaurant-entries`) are enforced by the app, not the store. Status is stored as text so an unknown value doesn't crash an older app version. Bowl order on the home page is a stored number.
 - Duplicates are merged by app code (`storage-sync`), using SwiftData change history; iOS 26 is the minimum (PRD Constraints; D9).
-- Starting bowls store a fixed internal key and the time they were last renamed, so copies from different devices can be matched and the most recently renamed copy kept (`storage-sync`).
+- Starting bowls store a fixed internal key and the time they were last renamed, so copies from different devices can be matched; the copy created first is kept and takes the latest rename (`storage-sync`, Smrithi, Dec 14, 2026).
 - Deleted bowls are stored as one record per deleted bowl, not one shared list, so deletes made on two devices at about the same time both survive and the list needs no merge rule of its own (Smrithi, Dec 11, 2026; `storage-sync`).
 - After the first App Store release the iCloud schema can only gain fields; no renames, removals or type changes. Each restaurant stores a one-bowl link (Smrithi, Dec 8, 2026); post-MVP multi-bowl is accepted as a larger rework.
 - A user's restaurant can't change places (`restaurant-entries`), so a stored place ID never changes through user edits. The app updates it only when Apple issues a new ID for the same place (`place-lookup`, Smrithi, Dec 11, 2026).
 - Tests use an in-memory store; sync is checked by hand on two devices before each release (D2), including signing out of iCloud.
+
+**Milestone 1 gate — SwiftData passed (Smrithi, Dec 15, 2026).** The two-device checks (tasks 1.12 and 1.13) lost nothing: merges, the deleted-bowl rules and download events all worked on real devices. Signing out of iCloud, or turning iCloud off for the app, empties the app until the user signs back in; that is Apple's sync engine, which Core Data uses too, so moving to Core Data wouldn't change it. It changes what the PRD and the iCloud notice promise, which are open questions in `storage-sync`. Building continues on SwiftData. Not chosen: fixing or working around it before Milestone 2; moving to Core Data.
 
 ### D6. Pacing place lookups and route requests — Decided (Smrithi, Dec 8, 2026)
 
