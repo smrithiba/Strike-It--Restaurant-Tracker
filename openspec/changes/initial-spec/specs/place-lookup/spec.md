@@ -76,6 +76,21 @@ Looked-up place details SHALL be kept in memory only (design.md D1). When the ap
 - **WHEN** the user returns to the app after 10 minutes in the background on the same day
 - **THEN** the app keeps the details it already has
 
+### Requirement: Places keep showing during a refresh
+When the app looks every place up again (`Details refresh after a long break`), each place SHALL keep its details until its new lookup answers. A success SHALL replace them; a "not found" SHALL remove them, so the place is hidden (`matchbook-display`); throttling, server errors and no connection SHALL leave them. (Decided by Smrithi, Dec 15, 2026: bowls don't empty and refill each new day)
+
+#### Scenario: New day refresh
+- **WHEN** the app looks every place up again on a new day
+- **THEN** places already showing keep showing until their new lookups answer
+
+#### Scenario: Gone during a refresh
+- **WHEN** a place that was showing comes back "not found" in a refresh
+- **THEN** it is hidden, and its stored fields are kept
+
+#### Scenario: Offline refresh
+- **WHEN** a refresh's lookups fail because the phone has no connection
+- **THEN** places already showing keep showing
+
 ### Requirement: A day the app is used
 A "day the app is used" (design.md D3) SHALL be a calendar day in the phone's time zone. Several "not found" results for a restaurant on one such day count as one day. (Decided by Smrithi, Dec 11, 2026)
 
