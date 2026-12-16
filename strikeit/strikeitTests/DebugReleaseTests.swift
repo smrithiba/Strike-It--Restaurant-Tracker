@@ -24,7 +24,11 @@ struct DebugReleaseTests {
                 }
             }
         }
-        #expect(debugFiles.isSuperset(of: ["DebugScreen.swift", "DebugModel.swift", "DebugEventLog.swift"]))
+        #expect(debugFiles.isSuperset(of: [
+            "DebugScreen.swift", "DebugModel.swift", "DebugEventLog.swift",
+            "DebugCheckLinks.swift", "DebugTuningScreen.swift", "DebugTuningModel.swift",
+            "DebugNotFoundScreen.swift", "DebugNotFoundModel.swift", "DebugNotFoundPlaceService.swift",
+        ]))
     }
 
     @Test func theCheckCatchesDebugCodeAReleaseBuildWouldInclude() {

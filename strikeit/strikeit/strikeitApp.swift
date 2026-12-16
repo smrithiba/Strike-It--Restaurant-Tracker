@@ -81,12 +81,14 @@ struct strikeitApp: App {
         PlaceLookups(store: store, queue: LookupQueue(places: placeService()))
     }
 
-    /// A test run never calls Apple Maps.
+    /// A test run never calls Apple Maps. A debug build can make chosen places "not found".
     private static func placeService() -> any PlaceService {
         #if DEBUG
         if usesInMemoryStore { return StandInPlaceService() }
-        #endif
+        return DebugNotFoundPlaceService(base: MapKitPlaceService())
+        #else
         return MapKitPlaceService()
+        #endif
     }
 
     /// A test run starts empty, like its in-memory store, and leaves the app's real values alone.
