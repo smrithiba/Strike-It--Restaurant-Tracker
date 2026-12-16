@@ -228,6 +228,9 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 
 **Tuning (confirmed by Smrithi, Dec 8, 2026):**
 - Starting values: 3 requests at once; throttle waits of 2, 4, 8 and 16 seconds, capped at 60; server errors retried twice.
+- Throttles from one burst count once: the wait doubles only when a request sent after the last pause is throttled (Smrithi, Dec 15, 2026).
+- Each server-error retry waits 2 seconds and goes behind what's already waiting; other requests carry on meanwhile. The 2 seconds is tuned with the other numbers in 2.7 (Smrithi, Dec 15, 2026).
+- The queue remembers a "not found" place ID only while the app runs; after a relaunch the same day it is asked once more, which still counts as one day (Smrithi, Dec 15, 2026).
 - A debug-only screen on a real phone loads test collections of 50, 200 and 500 restaurants from a cold start. It records the time until every lookup finishes and how many throttling errors occurred, trying 1, 2, 3, 5 and 8 requests at once, on Wi-Fi and cellular, on two different days.
 - Pick the highest number with no throttling errors at 200 restaurants, then step down one for margin.
 - After launch, anonymous counts of throttling errors and time to finish launch lookups (`analytics`) show whether to retune.
