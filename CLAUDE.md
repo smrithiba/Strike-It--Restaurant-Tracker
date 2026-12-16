@@ -24,7 +24,7 @@ Source of truth: `docs/PRD.md` and the specs in `openspec/changes/initial-spec/`
 ## Build and test
 
 - `scripts/fast-tests.sh`: the rules package tests. The pre-commit hook runs it before every commit. It skips itself off macOS.
-- `scripts/all-tests.sh`: the full suite (fast tests, app unit tests, UI tests on a simulator). `scripts/all-tests.sh build` only builds.
+- `scripts/all-tests.sh`: the full suite (fast tests, app unit tests, UI tests on a simulator). `scripts/all-tests.sh build` only builds. In `~/Developer/strike-it-b` it uses its own simulator, `StrikeIt B`, creating it if it's missing.
 - A task is done only when both pass. Never commit code while tests fail.
 
 ## Hard rules from the design
