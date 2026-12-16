@@ -197,6 +197,28 @@ final class SwiftDataStore: Store {
         try commit()
     }
 
+    // MARK: Lookup results
+
+    func apply(_ lookup: LookupRules.Decision) throws {
+        try commitTogether {
+            switch lookup {
+            case .unchanged:
+                break
+            case .update(let restaurant):
+                if let stored = try storedRestaurant(id: restaurant.id) {
+                    try failIfAskedTo(restaurant.id)
+                    stored.placeID = restaurant.placeID
+                    stored.notFoundDays = restaurant.notFoundDays
+                }
+            case .delete(let id):
+                if let stored = try storedRestaurant(id: id) {
+                    try failIfAskedTo(id)
+                    context.delete(stored)
+                }
+            }
+        }
+    }
+
     // MARK: Sync cleanup
 
     func apply(_ cleanup: SyncCleanup.Decisions) throws {
