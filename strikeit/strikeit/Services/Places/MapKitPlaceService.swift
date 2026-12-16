@@ -53,13 +53,7 @@ final class MapKitPlaceService: PlaceService {
         if let near { request.region = Self.region(near) }
         do {
             let response = try await MKLocalSearch(request: request).start()
-            let area = response.boundingRegion
-            return .success(PlaceSearchResults(
-                places: response.mapItems.map(Self.details),
-                area: PlaceRegion(
-                    center: Coordinate(latitude: area.center.latitude, longitude: area.center.longitude),
-                    latitudeSpan: area.span.latitudeDelta,
-                    longitudeSpan: area.span.longitudeDelta)))
+            return .success(Self.results(of: response.mapItems, in: response.boundingRegion))
         } catch {
             return Self.failure(error, of: .place)
         }
@@ -68,14 +62,10 @@ final class MapKitPlaceService: PlaceService {
     func routeDistance(
         from start: Coordinate, to end: Coordinate, by mode: TravelMode
     ) async -> PlaceResult<Double> {
-        let request = MKDirections.Request()
-        request.source = Self.mapItem(at: start)
-        request.destination = Self.mapItem(at: end)
-        request.transportType = mode == .walking ? .walking : .automobile
         do {
+            let request = Self.directionsRequest(from: start, to: end, by: mode)
             let response = try await MKDirections(request: request).calculate()
-            guard let route = response.routes.first else { return .otherFailure }
-            return .success(route.distance)
+            return Self.distance(ofRoutes: response.routes.map(\.distance))
         } catch {
             return Self.failure(error, of: .route)
         }
@@ -111,15 +101,53 @@ final class MapKitPlaceService: PlaceService {
         .restaurant, .cafe, .bakery, .foodMarket, .nightlife, .brewery, .winery, .distillery,
     ])
 
-    private static func details(of item: MKMapItem) -> PlaceDetails {
+    // MARK: Reading Apple's answers
+
+    static func details(of item: MKMapItem) -> PlaceDetails {
         let coordinate = item.location.coordinate
-        return PlaceDetails(
+        return details(
             placeID: item.identifier?.rawValue,
-            alternateIDs: item.alternateIdentifiers.map(\.rawValue).sorted(),
+            alternateIDs: item.alternateIdentifiers.map(\.rawValue),
             name: item.name,
             address: item.address?.fullAddress,
-            category: item.pointOfInterestCategory.map { PlaceCategory(rawValue: $0.rawValue) },
+            category: item.pointOfInterestCategory?.rawValue,
             coordinate: Coordinate(latitude: coordinate.latitude, longitude: coordinate.longitude))
+    }
+
+    /// Over plain values, since a test can't give an `MKMapItem` its IDs.
+    nonisolated static func details(
+        placeID: String?, alternateIDs: some Sequence<String>, name: String?, address: String?,
+        category: String?, coordinate: Coordinate
+    ) -> PlaceDetails {
+        // Apple gives the alternates as a set; sorted, two answers for one place compare equal.
+        PlaceDetails(
+            placeID: placeID, alternateIDs: alternateIDs.sorted(), name: name, address: address,
+            category: category.map { PlaceCategory(rawValue: $0) }, coordinate: coordinate)
+    }
+
+    static func results(of items: [MKMapItem], in area: MKCoordinateRegion) -> PlaceSearchResults {
+        PlaceSearchResults(
+            places: items.map(details),
+            area: PlaceRegion(
+                center: Coordinate(latitude: area.center.latitude, longitude: area.center.longitude),
+                latitudeSpan: area.span.latitudeDelta,
+                longitudeSpan: area.span.longitudeDelta))
+    }
+
+    static func directionsRequest(
+        from start: Coordinate, to end: Coordinate, by mode: TravelMode
+    ) -> MKDirections.Request {
+        let request = MKDirections.Request()
+        request.source = mapItem(at: start)
+        request.destination = mapItem(at: end)
+        request.transportType = mode == .walking ? .walking : .automobile
+        return request
+    }
+
+    /// The first route's distance. A response with no route says nothing, so it isn't "not found".
+    nonisolated static func distance(ofRoutes distances: [Double]) -> PlaceResult<Double> {
+        guard let first = distances.first else { return .otherFailure }
+        return .success(first)
     }
 
     private static func region(_ region: PlaceRegion) -> MKCoordinateRegion {

@@ -33,7 +33,7 @@ final class LookupQueue {
         /// True while a server error's retry is waiting its turn.
         var isHeldForRetry = false
         var retries = 0
-        var askers: [CheckedContinuation<Answer, Never>] = []
+        var askers: [(Answer) -> Void] = []
 
         init(rank: Int) {
             self.rank = rank
@@ -60,6 +60,9 @@ final class LookupQueue {
     /// When each place ID last came back "not found". Forgotten when the app closes.
     private var notFoundAt: [String: Date] = [:]
 
+    /// Told each time Apple throttles a request, which is never passed back as its answer.
+    var onThrottle: ((QueuedRequest) -> Void)?
+
     init(
         places: any PlaceService,
         pacing: LookupPacing = LookupPacing(),
@@ -77,13 +80,21 @@ final class LookupQueue {
     /// Never answers `throttled`: the queue waits and asks again. An ID already "not found"
     /// today answers "not found" without asking Apple.
     func lookUp(placeID: String) async -> PlaceResult<PlaceDetails> {
+        await withCheckedContinuation { continuation in
+            lookUp(placeID: placeID) { continuation.resume(returning: $0) }
+        }
+    }
+
+    /// The same, but the lookup is waiting its turn as soon as this returns, so `moveToFront`
+    /// can reorder it at once.
+    func lookUp(placeID: String, answered: @escaping (PlaceResult<PlaceDetails>) -> Void) {
         if let date = notFoundAt[placeID], calendar.isDate(date, inSameDayAs: now()) {
-            return .notFound
+            return answered(.notFound)
         }
-        guard case .place(let result) = await answer(to: .place(id: placeID)) else {
-            return .otherFailure
+        ask(.place(id: placeID)) { answer in
+            guard case .place(let result) = answer else { return answered(.otherFailure) }
+            answered(result)
         }
-        return result
     }
 
     /// The route's distance in meters. Never answers `throttled`.
@@ -105,15 +116,19 @@ final class LookupQueue {
 
     private func answer(to request: QueuedRequest) async -> Answer {
         await withCheckedContinuation { continuation in
-            if let job = jobs[request] {
-                job.askers.append(continuation)
-            } else {
-                backRank += 1
-                let job = Job(rank: backRank)
-                job.askers.append(continuation)
-                jobs[request] = job
-                sendNext()
-            }
+            ask(request) { continuation.resume(returning: $0) }
+        }
+    }
+
+    private func ask(_ request: QueuedRequest, answered: @escaping (Answer) -> Void) {
+        if let job = jobs[request] {
+            job.askers.append(answered)
+        } else {
+            backRank += 1
+            let job = Job(rank: backRank)
+            job.askers.append(answered)
+            jobs[request] = job
+            sendNext()
         }
     }
 
@@ -145,20 +160,21 @@ final class LookupQueue {
     ) {
         sending -= 1
         job.isSending = false
-        switch Self.outcome(of: answer) {
+        let outcome = Self.outcome(of: answer)
+        // Any other answer shows Apple wasn't throttling then, so the next wait starts over (D6).
+        if outcome != .throttled { throttlesInARow = 0 }
+        switch outcome {
         case .throttled:
             // It keeps its rank, so it goes again from where it was. A request sent before the
             // latest pause was part of the same burst, so it doesn't start another.
             if pausesWhenSent == pauses { pause() }
+            onThrottle?(request)
         case .serverError where job.retries < pacing.serverErrorRetries:
             retryLater(job)
-        case .success:
-            throttlesInARow = 0
-            deliver(answer, to: request)
         case .notFound:
             if case .place(let id) = request { notFoundAt[id] = now() }
             deliver(answer, to: request)
-        case .serverError, .noConnection, .otherFailure:
+        case .success, .serverError, .noConnection, .otherFailure:
             deliver(answer, to: request)
         }
         sendNext()
@@ -192,7 +208,7 @@ final class LookupQueue {
 
     private func deliver(_ answer: Answer, to request: QueuedRequest) {
         guard let job = jobs.removeValue(forKey: request) else { return }
-        for asker in job.askers { asker.resume(returning: answer) }
+        for asker in job.askers { asker(answer) }
     }
 
     /// An answer's kind, whatever its value.

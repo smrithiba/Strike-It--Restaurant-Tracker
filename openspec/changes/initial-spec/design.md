@@ -76,7 +76,8 @@ Kept on the phone only, not synced: the anonymous per-phone ID for analytics, wh
 
 - **Store.** It wraps SwiftData so screens and rules never depend on it directly. It reads and writes restaurants, bowls and deleted-bowl records, and runs the sync cleanup when iCloud delivers changes. Keeping it behind a small interface limits the work if the milestone 1 sync test forces a move to Core Data (D5, Accepted risks).
 - **Place service.** It wraps MapKit: look up by place ID; type-ahead suggestions and full search; walking and driving routes; a city's area. The test stand-in can return any result, including missing IDs, "not found", throttling and no connection (D2).
-- **Lookup queue.** It owns all lookups and route requests (D6): a few requests at once, the screen in view first, back-off when throttled, and the 24-hour and new-day refresh. Type-ahead search goes straight to the place service and skips the queue (`place-lookup`). Each result is passed to the "not found" rules and the stored-ID update.
+- **Lookup queue.** It owns all lookups and route requests (D6): a few requests at once, the screen in view first and back-off when throttled. Type-ahead search goes straight to the place service and skips the queue (`place-lookup`).
+- **Place lookups.** It keeps the in-memory details (D1), queues every saved restaurant at launch and each later arrival, runs the 24-hour and new-day refresh, and passes each result to the "not found" rules and the stored-ID update.
 - **Analytics.** It wraps TelemetryDeck. Each count is a fixed type that can only hold the allowed fields (`analytics`), so a name, place ID or note can't be sent by mistake.
 
 ### Sync cleanup
