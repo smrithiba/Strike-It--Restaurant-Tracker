@@ -14,6 +14,8 @@ final class SyncCleanupRunner {
     /// The run that requests are waiting for; nil once it has started.
     private var scheduled: Task<Void, Never>?
     private var wasInBackground = false
+    /// Called after every pass, failed ones too, since a download can have brought new records.
+    var afterRun: (() -> Void)?
 
     #if DEBUG
     /// Told of each return from the background and each run, for the debug screen.
@@ -41,6 +43,7 @@ final class SyncCleanupRunner {
 
     /// One pass, right away. A failed one changes nothing, and the next trigger tries again.
     func run() {
+        defer { afterRun?() }
         do {
             let bowls = try store.bowls()
             let restaurants = try store.restaurants()

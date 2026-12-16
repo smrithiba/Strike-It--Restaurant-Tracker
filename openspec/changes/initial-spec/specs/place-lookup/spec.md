@@ -62,7 +62,7 @@ Each lookup SHALL end as a success, a definite "not found", or another failure. 
 - **THEN** its "not found" record is cleared
 
 ### Requirement: Details refresh after a long break
-Looked-up place details SHALL be kept in memory only (design.md D1). When the app returns after 24 hours or more in the background, or a new calendar day has started, it SHALL look every saved place up again through the paced queue, screen in view first. (Decided by Smrithi, Dec 11, 2026: iOS can keep the app alive for days, and details and "not found" days must stay current)
+Looked-up place details SHALL be kept in memory only (design.md D1). When the app returns after 24 hours or more in the background, or a new calendar day has started, it SHALL look every saved place up again through the paced queue, screen in view first. (Decided by Smrithi, Dec 11, 2026: iOS can keep the app alive for days, and details and "not found" days must stay current) An app left open past midnight refreshes on its next return, however short the break, not at midnight. (Decided by Smrithi, Dec 15, 2026: no timer or day-change listener)
 
 #### Scenario: Back after a long break
 - **WHEN** the user leaves the app in the background for two days and then returns to it
@@ -151,3 +151,7 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 #### Scenario: Searched city
 - **WHEN** the user filters by a city they searched for
 - **THEN** restaurants whose looked-up position is inside Apple's area for that city match, with no route requests
+
+## Open questions
+
+- [ ] **When is a lookup that ended in a server error (after its retries) or another failure tried again?** For now not until the next refresh or relaunch, so the restaurant stays hidden until then, or keeps its earlier details. The no-connection retry is task 2.5. Doesn't block.

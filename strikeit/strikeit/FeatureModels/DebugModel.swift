@@ -17,10 +17,12 @@ final class DebugModel {
     private(set) var errorText: String?
 
     let log: DebugEventLog
+    let lookups: PlaceLookups?
     private let store: any Store
     private let phone: PhoneOnlyValues
 
-    init(store: any Store, phone: PhoneOnlyValues, log: DebugEventLog) {
+    init(store: any Store, phone: PhoneOnlyValues, log: DebugEventLog, lookups: PlaceLookups? = nil) {
+        self.lookups = lookups
         self.store = store
         self.phone = phone
         self.log = log
@@ -37,6 +39,30 @@ final class DebugModel {
 
     func reload() {
         attempt {}
+    }
+
+    /// What Apple Maps said about the restaurant's place, and how its latest lookup ended.
+    func lookupLines(for restaurant: RestaurantRecord) -> [String] {
+        guard let lookups else { return [] }
+        var lines = ["Lookup: \(lookups.outcome(forPlaceID: restaurant.placeID).map(Self.text) ?? "not asked")"]
+        if let details = lookups.details(forPlaceID: restaurant.placeID) {
+            lines.append("Name: \(details.name ?? "none")")
+            lines.append("Category: \(details.category?.rawValue ?? "none")")
+            lines.append("Position: \(details.coordinate.latitude), \(details.coordinate.longitude)")
+        }
+        return lines
+    }
+
+    private static func text(_ outcome: PlaceLookups.Outcome) -> String {
+        switch outcome {
+        case .waiting: "waiting"
+        case .found: "found"
+        case .notFound: "not found"
+        case .throttled: "throttled"
+        case .serverError: "server error"
+        case .noConnection: "no connection"
+        case .otherFailure: "other failure"
+        }
     }
 
     /// The bowl's name; nil if it isn't on this device, so its restaurants are hidden.
@@ -104,6 +130,8 @@ final class DebugModel {
     private func attempt(_ change: () throws -> Void) {
         do {
             try change()
+            // A restaurant added here is looked up, like one that arrives from iCloud.
+            lookups?.lookUpNew()
             bowls = try store.bowls()
             restaurants = try store.restaurants()
             errorText = nil

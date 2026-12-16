@@ -5,6 +5,7 @@ struct strikeitApp: App {
     /// Opened at launch, so iCloud sync starts with the app. No screen reads it yet.
     private let store: any Store
     private let cleanup: SyncCleanupRunner
+    private let lookups: PlaceLookups
     @Environment(\.scenePhase) private var scenePhase
     #if DEBUG
     private let debugModel: DebugModel
@@ -22,12 +23,16 @@ struct strikeitApp: App {
             let log = DebugEventLog(checkICloud: checkICloud)
             log.record("Launched")
             // Watching starts before the first cleanup, so the launch run is listed.
-            cleanup = Self.start(store: store, phone: phone) { log.watch(store: store, cleanup: $0) }
-            debugModel = DebugModel(store: store, phone: phone, log: log)
+            let lookups = Self.placeLookups(store: store)
+            cleanup = Self.start(store: store, phone: phone, lookups: lookups) {
+                log.watch(store: store, cleanup: $0)
+            }
+            debugModel = DebugModel(store: store, phone: phone, log: log, lookups: lookups)
+            self.lookups = lookups
             self.store = store
             log.checkICloudNow()
             #else
-            (store, cleanup) = try Self.launch()
+            (store, cleanup, lookups) = try Self.launch()
             #endif
         } catch {
             fatalError("Could not open the store: \(error)")
@@ -35,19 +40,23 @@ struct strikeitApp: App {
     }
 
     /// Opens the store and starts the app on it.
-    static func launch() throws -> (store: SwiftDataStore, cleanup: SyncCleanupRunner) {
+    static func launch() throws -> (store: SwiftDataStore, cleanup: SyncCleanupRunner, lookups: PlaceLookups) {
         let store = try openStore()
-        return (store, start(store: store, phone: phoneOnlyValues()))
+        let lookups = placeLookups(store: store)
+        return (store, start(store: store, phone: phoneOnlyValues(), lookups: lookups), lookups)
     }
 
-    /// Creates the starting bowls on this device's first launch, then runs the sync cleanup once.
-    /// The returned runner runs it again for as long as it is kept.
+    /// Creates the starting bowls on this device's first launch, then runs the sync cleanup once
+    /// and queues a lookup for every saved restaurant. The returned runner runs the cleanup again
+    /// for as long as it is kept, and each run looks up any restaurant that has arrived since.
     static func start(
-        store: any Store, phone: PhoneOnlyValues, beforeCleanup: (SyncCleanupRunner) -> Void = { _ in }
+        store: any Store, phone: PhoneOnlyValues, lookups: PlaceLookups? = nil,
+        beforeCleanup: (SyncCleanupRunner) -> Void = { _ in }
     ) -> SyncCleanupRunner {
         // If saving fails, the app goes on and tries again next launch (bowls spec, Open questions).
         try? StartingBowlSetup.run(store: store, phone: phone)
         let cleanup = SyncCleanupRunner(store: store)
+        cleanup.afterRun = { lookups?.lookUpNew() }
         beforeCleanup(cleanup)
         cleanup.run()
         return cleanup
@@ -66,6 +75,18 @@ struct strikeitApp: App {
 
     private static func openStore() throws -> SwiftDataStore {
         usesInMemoryStore ? try .inMemory() : try .cloudKit()
+    }
+
+    private static func placeLookups(store: any Store) -> PlaceLookups {
+        PlaceLookups(store: store, queue: LookupQueue(places: placeService()))
+    }
+
+    /// A test run never calls Apple Maps.
+    private static func placeService() -> any PlaceService {
+        #if DEBUG
+        if usesInMemoryStore { return StandInPlaceService() }
+        #endif
+        return MapKitPlaceService()
     }
 
     /// A test run starts empty, like its in-memory store, and leaves the app's real values alone.
@@ -90,6 +111,7 @@ struct strikeitApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             cleanup.scenePhaseChanged(to: phase)
+            lookups.scenePhaseChanged(to: phase)
         }
     }
 }

@@ -152,6 +152,23 @@ struct LookupQueueTests {
         #expect(sleeper.waits == [.seconds(2), .seconds(4), .seconds(2)])
     }
 
+    @Test(arguments: [
+        PlaceResult<PlaceDetails>.notFound, .serverError, .noConnection, .otherFailure,
+    ])
+    func anyAnswerButAThrottle_resetsTheWait(answer: PlaceResult<PlaceDetails>) async {
+        let queue = makeQueue()
+        held.isHolding = false
+        standIn.lookups["a"] = [.throttled, answer]
+        standIn.lookups["b"] = [.throttled, .success(details("b"))]
+
+        _ = await queue.lookUp(placeID: "a")
+        _ = await queue.lookUp(placeID: "b")
+
+        // A server error is retried, after its own 2-second wait.
+        let retries: [Duration] = answer == .serverError ? [.seconds(2), .seconds(2)] : []
+        #expect(sleeper.waits == [.seconds(2)] + retries + [.seconds(2)])
+    }
+
     // MARK: - Server errors
 
     @Test func serverError_isRetriedTwice_thenPassedBack() async {
@@ -305,12 +322,12 @@ private final class Answers {
     func result(for id: String) -> PlaceResult<PlaceDetails>? { results[id] }
 }
 
-private final class FakeClock {
+final class FakeClock {
     var now = Date(timeIntervalSince1970: 0)
 }
 
 /// Records each wait. It returns at once, or when the test calls `wake`.
-private final class FakeSleeper {
+final class FakeSleeper {
     var wakesAtOnce = true
     private(set) var waits: [Duration] = []
     private var sleeping: [CheckedContinuation<Void, Never>] = []
@@ -329,7 +346,7 @@ private final class FakeSleeper {
 }
 
 /// The stand-in, with its lookups held back until the test releases them.
-private final class HeldPlaces: PlaceService {
+final class HeldPlaces: PlaceService {
     var isHolding = true
     /// The most lookups ever held together.
     private(set) var most = 0

@@ -41,6 +41,8 @@ struct DebugScreen: View {
         }
         // Downloads and cleanup runs change what is stored.
         .onChange(of: model.log.events.first?.id) { model.reload() }
+        // So do lookups: a new place ID, "not found" days or a removal.
+        .onChange(of: model.lookups?.answerCount) { model.reload() }
     }
 
     private var isRenaming: Binding<Bool> {
@@ -124,6 +126,7 @@ struct DebugScreen: View {
                     }
                     Text("Added \(time(restaurant.addedAt))")
                     Text("Edited \(time(restaurant.lastEditedAt))")
+                    ForEach(model.lookupLines(for: restaurant), id: \.self) { Text($0) }
                 }
                 .font(.caption)
             }

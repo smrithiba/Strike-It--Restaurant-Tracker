@@ -47,7 +47,6 @@
   "targets": [
     {
       "name": "strikeit",
-      "package-product-members": [ { "product-name": "StrikeItRules", "build-phase": { "build-phase": "frameworks" } } ],
       "id": "C5696C7130CF015700B27107",
       "product": "Products/strikeit.app",
       "product-type": "application",
@@ -55,6 +54,12 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "StrikeItRules",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
