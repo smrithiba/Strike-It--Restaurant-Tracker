@@ -31,6 +31,14 @@ final class PlaceLookups {
     private var outcomes: [String: Outcome] = [:]
     /// Goes up with every answer, which can have changed what is stored.
     private(set) var answerCount = 0
+    /// True while the no-connection message should be up.
+    private(set) var showsNoConnection = false
+    /// Goes up each time the message shows, so a screen can tell one showing from the next.
+    private(set) var noConnectionShowings = 0
+    /// Told each time the message shows.
+    @ObservationIgnored var onNoConnectionShown: () -> Void = {}
+    /// Lookups already on their way at "Not now"; their failing doesn't bring the message back.
+    @ObservationIgnored private var dismissed: Set<String> = []
 
     @ObservationIgnored private let store: any Store
     @ObservationIgnored private let queue: LookupQueue
@@ -86,6 +94,36 @@ final class PlaceLookups {
         queue.moveToFront(first.map { .place(id: $0.placeID) })
     }
 
+    // MARK: The no-connection message
+
+    /// Looks up the restaurants with no details. Those already showing aren't asked again.
+    func retry() {
+        showsNoConnection = false
+        dismissed = []
+        guard let restaurants = saved() else { return }
+        for restaurant in inViewFirst(restaurants) where details[restaurant.placeID] == nil {
+            lookUp(restaurant.placeID)
+        }
+    }
+
+    /// "Not now": the message stays closed until a lookup asked for later fails, or the app
+    /// returns while places are still missing for want of a connection.
+    func dismissNoConnection() {
+        showsNoConnection = false
+        dismissed = pending
+    }
+
+    private func showNoConnection() {
+        guard !showsNoConnection else { return }
+        showsNoConnection = true
+        noConnectionShowings += 1
+        onNoConnectionShown()
+    }
+
+    private var isMissingPlacesForWantOfConnection: Bool {
+        outcomes.contains { $0.value == .noConnection && details[$0.key] == nil }
+    }
+
     // MARK: When to look up
 
     /// Looks up any saved restaurant not yet looked up this session, and forgets deleted ones.
@@ -121,6 +159,8 @@ final class PlaceLookups {
             if isNewDay || now().timeIntervalSince(left) >= Self.longBreak {
                 refresh()
             }
+            // Places the refresh just asked for again are waiting, so they don't count here.
+            if isMissingPlacesForWantOfConnection { showNoConnection() }
         default:
             break
         }
@@ -130,6 +170,7 @@ final class PlaceLookups {
 
     private func lookUp(_ placeID: String) {
         asked.insert(placeID)
+        dismissed.remove(placeID)
         // One already on its way will answer for this too.
         guard pending.insert(placeID).inserted else { return }
         outcomes[placeID] = .waiting
@@ -140,6 +181,7 @@ final class PlaceLookups {
 
     private func answered(_ result: PlaceResult<PlaceDetails>, forPlaceID placeID: String) {
         pending.remove(placeID)
+        let wasDismissed = dismissed.remove(placeID) != nil
         defer { answerCount += 1 }
         guard let restaurants = saved() else { return }
         // Deleted while waiting: nothing to keep.
@@ -180,10 +222,12 @@ final class PlaceLookups {
             if let found { details[id] = found }
         }
         if !storedIDs.contains(placeID) { forget(placeID) }
+        if kind == .noConnection, !wasDismissed { showNoConnection() }
     }
 
     private func forget(_ placeID: String) {
         asked.remove(placeID)
+        dismissed.remove(placeID)
         details[placeID] = nil
         outcomes[placeID] = nil
     }

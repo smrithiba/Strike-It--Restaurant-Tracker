@@ -112,9 +112,19 @@ When Apple Maps throttles requests, the app SHALL pause and resume lookups and r
 ### Requirement: No connection
 When lookups fail because the phone has no connection, the app SHALL show a simple error with a retry, and SHALL NOT count those failures as "not found" days. (PRD Constraints, Offline)
 
+The message SHALL show once for many failures, with Retry and Not now. Not now SHALL close it. It SHALL show again when a later lookup fails for no connection (not one already waiting when it was closed), or when the app returns from the background while places still haven't loaded for that reason, so Retry can be reached without relaunching. (Decided by Smrithi, Dec 15, 2026: with Retry only, a phone that stays offline could get no further)
+
 #### Scenario: Retry after reconnecting
 - **WHEN** the user taps retry after the connection comes back
 - **THEN** the app looks up the restaurants that haven't been looked up yet
+
+#### Scenario: Not now
+- **WHEN** the user taps Not now while still offline
+- **THEN** the message closes, and lookups already waiting don't bring it back
+
+#### Scenario: Back with places still missing
+- **WHEN** the user taps Not now, leaves the app and returns while places still haven't loaded for want of a connection
+- **THEN** the message shows again
 
 ### Requirement: Search requests skip the lookup queue
 Find's search-as-you-type requests to Apple Maps SHALL go straight to Apple, not through the paced lookup queue (design.md D6), so suggestions keep up with typing. They share Apple's throttling with place lookups; this is accepted. (Decided by Smrithi, Dec 11, 2026)
