@@ -134,6 +134,26 @@ struct DebugTuningTests {
         #expect(await service.lookUp(placeID: "gone") == .success(details))
     }
 
+    @Test func aSwitchedOnPlacesDayIsRecordedByTheAppsLookups() async throws {
+        let store = try SwiftDataStore.inMemory()
+        let added = Date(timeIntervalSince1970: 1_600_000_000)
+        try store.save(RestaurantRecord(
+            placeID: "gone", status: .wantToGo, bowlID: UUID(), paletteEntry: 0,
+            addedAt: added, lastEditedAt: added))
+        let storage = try storage()
+        DebugNotFoundModel(storage: storage).set(true, for: "gone")
+        let places = StandInPlaceService()
+        let queue = LookupQueue(places: DebugNotFoundPlaceService(base: places, storage: storage))
+        let lookups = PlaceLookups(store: store, queue: queue)
+
+        lookups.lookUpNew()
+        for _ in 0..<1000 where lookups.answerCount == 0 { await Task.yield() }
+
+        #expect(try store.restaurants().first?.notFoundDays.count == 1)
+        #expect(lookups.outcome(forPlaceID: "gone") == .notFound)
+        #expect(places.requests.isEmpty)
+    }
+
     @Test func theSwitchIsKeptAcrossLaunches() throws {
         let storage = try storage()
         DebugNotFoundModel(storage: storage).set(true, for: "gone")
