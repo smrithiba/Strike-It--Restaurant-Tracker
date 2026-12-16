@@ -68,7 +68,7 @@ Kept on the phone only, not synced: the anonymous per-phone ID for analytics, wh
 
 ### What lives in memory only
 
-- **Place details** (name, category, address, coordinates) from the latest lookup, by place ID. They are cleared and looked up again after 24 hours in the background or on a new calendar day (`place-lookup`).
+- **Place details** (name, category, address, coordinates) from the latest lookup, by place ID. They are looked up again after 24 hours in the background or on a new calendar day (`place-lookup`). Each place keeps its details until its new lookup answers: a success replaces them, a "not found" removes them so the place is hidden (D3), and any other failure leaves them (Smrithi, Dec 15, 2026). Not chosen: clearing every place first, which would empty every bowl each new day until lookups return, and leave nothing but the error with no connection.
 - **Routes** for the location filter, by chosen location. They are requested again only when the user refreshes "near me", picks another location, or a new day starts.
 - **Filter state** shared by the Find list and the map, including the location filter, so switching between them keeps the same filters (`map-view`).
 
@@ -97,7 +97,7 @@ Every device applies the same rules, so all devices end in the same state. A mer
 - **Launch.** Open the store. On this device's first launch, create the six starting bowls at once, without waiting for iCloud. Run the sync cleanup. Queue a lookup for every saved restaurant, the screen in view first. Matchbooks, list rows and pins appear as lookups succeed.
 - **Add a place.** Search, using type-ahead outside the queue. Block duplicates by place ID and alternate IDs. Ask the status question, then pick a bowl (suggested from Apple's category) and an optional note. Pick a palette entry with the color rule, then save. The new record syncs.
 - **Find.** The feature model joins stored restaurants with in-memory details, then applies filters, search and the fixed sort. The list and the map read the same results and the same filter state.
-- **A lookup result.** Success: keep the details in memory, clear "not found" days, and update the stored ID if Apple returns a new one. "Not found": record today's day; on the third day, delete the restaurant. Throttling or no connection: the queue backs off or shows the retry message; nothing is counted.
+- **A lookup result.** Success: keep the details in memory, clear "not found" days, and update the stored ID if Apple returns a new one. "Not found": remove any details in memory, so the place is hidden, and record today's day; on the third day, delete the restaurant. Throttling or no connection: the queue backs off or shows the retry message; nothing is counted.
 
 ### Open questions (architecture)
 
@@ -229,6 +229,7 @@ A and B use the same iCloud sync engine, so the rules below and the open questio
 **Tuning (confirmed by Smrithi, Dec 8, 2026):**
 - Starting values: 3 requests at once; throttle waits of 2, 4, 8 and 16 seconds, capped at 60; server errors retried twice.
 - Throttles from one burst count once: the wait doubles only when a request sent after the last pause is throttled (Smrithi, Dec 15, 2026).
+- Any answer other than a throttle resets the wait, since it shows Apple wasn't throttling then (Smrithi, Dec 15, 2026; task 2.3 changes the queue, which reset only on a success). Not chosen: a fix round on 2.2 (one more check round); leaving it until the 2.7 tuning.
 - Each server-error retry waits 2 seconds and goes behind what's already waiting; other requests carry on meanwhile. The 2 seconds is tuned with the other numbers in 2.7 (Smrithi, Dec 15, 2026).
 - The queue remembers a "not found" place ID only while the app runs; after a relaunch the same day it is asked once more, which still counts as one day (Smrithi, Dec 15, 2026).
 - A debug-only screen on a real phone loads test collections of 50, 200 and 500 restaurants from a cold start. It records the time until every lookup finishes and how many throttling errors occurred, trying 1, 2, 3, 5 and 8 requests at once, on Wi-Fi and cellular, on two different days.
