@@ -24,12 +24,14 @@ final class StandInPlaceService: PlaceService {
     var suggestionAnswers: [String: [PlaceResult<[PlaceSuggestion]>]] = [:]
     var searches: [String: [PlaceResult<PlaceSearchResults>]] = [:]
     var routes: [Route: [PlaceResult<Double>]] = [:]
+    /// The answer for a place ID with none set up.
+    var unsetLookup = PlaceResult<PlaceDetails>.otherFailure
     /// Every request made, in order.
     private(set) var requests: [Request] = []
 
     func lookUp(placeID: String) async -> PlaceResult<PlaceDetails> {
         requests.append(.lookUp(placeID))
-        return Self.next(&lookups, placeID)
+        return lookups[placeID] == nil ? unsetLookup : Self.next(&lookups, placeID)
     }
 
     func suggestions(

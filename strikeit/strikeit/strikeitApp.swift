@@ -6,6 +6,7 @@ struct strikeitApp: App {
     private let store: any Store
     private let cleanup: SyncCleanupRunner
     private let lookups: PlaceLookups
+    private let noConnection: NoConnectionModel
     @Environment(\.scenePhase) private var scenePhase
     #if DEBUG
     private let debugModel: DebugModel
@@ -27,6 +28,7 @@ struct strikeitApp: App {
             cleanup = Self.start(store: store, phone: phone, lookups: lookups) {
                 log.watch(store: store, cleanup: $0)
             }
+            lookups.onNoConnectionShown = { log.record("No-connection message shown") }
             debugModel = DebugModel(store: store, phone: phone, log: log, lookups: lookups)
             self.lookups = lookups
             self.store = store
@@ -34,6 +36,7 @@ struct strikeitApp: App {
             #else
             (store, cleanup, lookups) = try Self.launch()
             #endif
+            noConnection = NoConnectionModel(lookups: lookups)
         } catch {
             fatalError("Could not open the store: \(error)")
         }
@@ -84,7 +87,14 @@ struct strikeitApp: App {
     /// A test run never calls Apple Maps. A debug build can make chosen places "not found".
     private static func placeService() -> any PlaceService {
         #if DEBUG
-        if usesInMemoryStore { return StandInPlaceService() }
+        if usesInMemoryStore {
+            let standIn = StandInPlaceService()
+            // For the UI test of the no-connection message.
+            if ProcessInfo.processInfo.arguments.contains("-noConnection") {
+                standIn.unsetLookup = .noConnection
+            }
+            return standIn
+        }
         return DebugNotFoundPlaceService(base: MapKitPlaceService())
         #else
         return MapKitPlaceService()
@@ -105,11 +115,14 @@ struct strikeitApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            PlaceholderScreen(debugModel: debugModel)
-            #else
-            PlaceholderScreen()
-            #endif
+            Group {
+                #if DEBUG
+                PlaceholderScreen(debugModel: debugModel)
+                #else
+                PlaceholderScreen()
+                #endif
+            }
+            .noConnectionAlert(noConnection)
         }
         .onChange(of: scenePhase) { _, phase in
             cleanup.scenePhaseChanged(to: phase)
