@@ -35,6 +35,11 @@ protocol Store {
     func deleteBowl(id: UUID, time: Date) throws
     func deleteRestaurant(id: UUID) throws
 
+    /// Applies what one lookup result decided, all of it or none. An update saves only the place ID
+    /// and "not found" days, so it can't undo another change. Does nothing if there is no such
+    /// restaurant, so a late lookup never brings back a deleted one.
+    func apply(_ lookup: LookupRules.Decision) throws
+
     /// Applies one pass of the sync cleanup, saved together: all of it or none.
     func apply(_ cleanup: SyncCleanup.Decisions) throws
 

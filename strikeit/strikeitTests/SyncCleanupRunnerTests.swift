@@ -199,6 +199,7 @@ private final class SpyStore: Store {
         try store.apply(cleanup)
     }
 
+    func apply(_ lookup: LookupRules.Decision) throws { try store.apply(lookup) }
     func bowls() throws -> [BowlRecord] { try store.bowls() }
     func restaurants() throws -> [RestaurantRecord] { try store.restaurants() }
     func deletedBowls() throws -> [DeletedBowlRecord] { try store.deletedBowls() }
