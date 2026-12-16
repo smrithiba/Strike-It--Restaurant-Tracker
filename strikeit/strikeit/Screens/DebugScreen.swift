@@ -20,6 +20,7 @@ struct DebugScreen: View {
                 if let error = model.errorText {
                     Text(error).foregroundStyle(.red)
                 }
+                DebugCheckLinks(restaurants: model.restaurants)
                 iCloudSection
                 bowlSection
                 addRestaurantSection
