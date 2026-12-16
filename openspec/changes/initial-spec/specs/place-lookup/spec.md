@@ -62,7 +62,7 @@ Each lookup SHALL end as a success, a definite "not found", or another failure. 
 - **THEN** its "not found" record is cleared
 
 ### Requirement: Details refresh after a long break
-Looked-up place details SHALL be kept in memory only (design.md D1). When the app returns after 24 hours or more in the background, or a new calendar day has started, it SHALL look every saved place up again through the paced queue, screen in view first. (Decided by Smrithi, Dec 11, 2026: iOS can keep the app alive for days, and details and "not found" days must stay current) An app left open past midnight refreshes on its next return, however short the break, not at midnight. (Decided by Smrithi, Dec 15, 2026: no timer or day-change listener)
+Looked-up place details SHALL be kept in memory only (design.md D1). When the app returns after 24 hours or more in the background, or a new calendar day has started, it SHALL look every saved place up again through the paced queue, screen in view first. (Decided by Smrithi, Dec 11, 2026: iOS can keep the app alive for days, and details and "not found" days must stay current)
 
 #### Scenario: Back after a long break
 - **WHEN** the user leaves the app in the background for two days and then returns to it
@@ -75,6 +75,10 @@ Looked-up place details SHALL be kept in memory only (design.md D1). When the ap
 #### Scenario: Short break
 - **WHEN** the user returns to the app after 10 minutes in the background on the same day
 - **THEN** the app keeps the details it already has
+
+#### Scenario: Left open past midnight
+- **WHEN** the app stays open on screen past midnight without going to the background, and the user later leaves and returns, however briefly
+- **THEN** it looks every saved place up again on that return, not at midnight (Decided by Smrithi, Dec 15, 2026: no timer or day-change listener)
 
 ### Requirement: Places keep showing during a refresh
 When the app looks every place up again (`Details refresh after a long break`), each place SHALL keep its details until its new lookup answers. A success SHALL replace them; a "not found" SHALL remove them, so the place is hidden (`matchbook-display`); throttling, server errors and no connection SHALL leave them. (Decided by Smrithi, Dec 15, 2026: bowls don't empty and refill each new day)
@@ -112,11 +116,12 @@ When Apple Maps throttles requests, the app SHALL pause and resume lookups and r
 ### Requirement: No connection
 When lookups fail because the phone has no connection, the app SHALL show a simple error with a retry, and SHALL NOT count those failures as "not found" days. (PRD Constraints, Offline)
 
-The message SHALL show once for many failures, with Retry and Not now. Not now SHALL close it. It SHALL show again when a later lookup fails for no connection (not one already waiting when it was closed), or when the app returns from the background while places still haven't loaded for that reason, so Retry can be reached without relaunching. (Decided by Smrithi, Dec 15, 2026: with Retry only, a phone that stays offline could get no further)
-
 #### Scenario: Retry after reconnecting
 - **WHEN** the user taps retry after the connection comes back
 - **THEN** the app looks up the restaurants that haven't been looked up yet
+
+### Requirement: Closing the no-connection message
+The no-connection message SHALL show once for many failures, with Retry and Not now. Not now SHALL close it. It SHALL show again when a later lookup fails for no connection (not one already waiting when it was closed), or when the app returns from the background while places still haven't loaded for that reason, so Retry can be reached without relaunching. (Decided by Smrithi, Dec 15, 2026: with Retry only, an offline phone could get no further)
 
 #### Scenario: Not now
 - **WHEN** the user taps Not now while still offline
@@ -164,4 +169,4 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 
 ## Open questions
 
-- [ ] **When is a lookup that ended in a server error (after its retries) or another failure tried again?** For now not until the next refresh or relaunch, so the restaurant stays hidden until then, or keeps its earlier details. The no-connection retry is task 2.5. Doesn't block.
+- [ ] **When is a lookup that ended in a server error (after its retries) or another failure tried again?** For now not until the next refresh or relaunch, so the restaurant stays hidden until then, or keeps its earlier details. The no-connection message's Retry (task 2.5) also asks again for every place with no details, so a place that failed this way and never loaded is retried then too. Doesn't block.
