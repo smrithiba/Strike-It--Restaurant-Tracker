@@ -46,3 +46,13 @@ protocol Store {
     /// Calls `handler` on every download event from now on, for as long as the store lives.
     func observeDownloads(_ handler: @escaping @MainActor (DownloadEvent) -> Void)
 }
+
+extension Store {
+    /// The palette entry to save a new restaurant in `bowl` with, from the restaurants stored in
+    /// it now (matchbook-display, "Picking a matchbook's color").
+    func paletteEntry(forNewRestaurantIn bowl: BowlRecord) throws -> Int {
+        // By bowl ID, not the link, which iCloud can leave empty (A3).
+        let existing = try restaurants().filter { $0.bowlID == bowl.id }.map(\.paletteEntry)
+        return MatchbookPalette.current.pickEntry(for: bowl, existing: existing)
+    }
+}
