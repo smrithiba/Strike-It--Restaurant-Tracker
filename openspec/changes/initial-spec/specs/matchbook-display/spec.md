@@ -116,7 +116,7 @@ The tapped matchbook view SHALL show Apple's place card (photo, cuisine, rating,
 - **THEN** Apple's place card shows below the status and note
 
 ### Requirement: Matchbook color is a palette entry
-Each restaurant SHALL store its matchbook color as a palette entry number, not as color values. The palette, a set of cover and stripe color pairs, is set in design and can be retuned in an update, which changes every matchbook using that entry. Entries keep their numbers: new ones are added at the end, and a retired entry is mapped to another in code. (New (not in PRD), decided by Smrithi, Dec 11, 2026)
+Each restaurant SHALL store its matchbook color as a palette entry number, not as color values. The palette, a set of cover and stripe color pairs, is set in design and can be retuned in an update, which changes every matchbook using that entry. Entries keep their numbers: new ones are added at the end, and a retired entry is mapped to another in code. A retired entry is never picked for a new restaurant, and restaurants storing it count as using the entry it's mapped to (Smrithi, Dec 16, 2026). (New (not in PRD), decided by Smrithi, Dec 11, 2026)
 
 #### Scenario: Palette retuned
 - **WHEN** an app update changes the colors of one palette entry
