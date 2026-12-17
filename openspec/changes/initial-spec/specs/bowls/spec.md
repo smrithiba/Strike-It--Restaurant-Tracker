@@ -123,6 +123,29 @@ Tapping a bowl SHALL show the matchbooks of its restaurants, newest added first.
 - **WHEN** the user taps a bowl holding restaurants added on Monday and Wednesday
 - **THEN** the Wednesday restaurant's matchbook shows before the Monday one
 
+### Requirement: No bowls on this device
+When a device has no bowls, the Bowls home SHALL show "No bowls on this phone yet." with two buttons: New bowl, and Bring back the starting bowls. Bring back the starting bowls SHALL save whichever of the six starting bowls are missing, with their starting keys, so they merge with their iCloud copies when iCloud is on again, as on a new device (`storage-sync`). If that save fails, the home SHALL also show "Couldn't save. Your phone may be out of space." and keep both buttons. The same screen shows if the starting bowls couldn't be saved at first launch; the app also still tries again at the next launch. A starting bowl the user had deleted comes back this way until iCloud syncs its deleted list, as on a new device. (New (not in PRD), decided by Smrithi, Dec 16, 2026: someone who turns iCloud off after using the app still gets the starting bowls as scaffolding, and bowls brought back merge cleanly when iCloud returns, unlike a bowl they make themselves, such as a second "café", which never merges. One screen covers both cases, so there's no separate error screen.)
+
+#### Scenario: iCloud turned off
+- **WHEN** iCloud is turned off for the app and the phone's copy of the user's data is wiped
+- **THEN** Bowls shows "No bowls on this phone yet." with New bowl and Bring back the starting bowls
+
+#### Scenario: Bring back the starting bowls
+- **WHEN** the user taps Bring back the starting bowls on a device with no bowls
+- **THEN** the six starting bowls show, each empty, with their own vessels
+
+#### Scenario: iCloud on again
+- **WHEN** the user brought back the starting bowls and then turns iCloud back on
+- **THEN** each starting bowl merges with its copy from iCloud, so no starting bowl shows twice
+
+#### Scenario: Save fails
+- **WHEN** the user taps Bring back the starting bowls and the save fails
+- **THEN** "Couldn't save. Your phone may be out of space." shows, and both buttons stay
+
+#### Scenario: Starting bowls not saved at first launch
+- **WHEN** the starting bowls can't be saved on the app's first launch
+- **THEN** Bowls shows the no-bowls screen, and the app tries again at the next launch
+
 ### Requirement: A vessel per bowl
 Each starting bowl SHALL have its own vessel representing the type of place: café, a striped cup and saucer; dinner, an enamel cocotte; fast casual, a kraft takeout bag; bakery, a woven basket with a cloth over the front; dessert, a sundae dish; drinks, a martini glass with an olive. (PRD Visual system; set by Smrithi in the design canvas, Dec 6, 2026)
 
@@ -148,5 +171,4 @@ A bowl the user creates SHALL get a plain glazed bowl in one of six colors, assi
 - [ ] **In what order are bowls shown on the home page?** Doesn't block.
 - [ ] **What does the delete warning's move button do?** The pop-up has one (Smrithi, Dec 14, 2026); still open: whether it moves all the bowl's restaurants or lets the user pick some, and whether the destination can be a new bowl as well as an existing one. The screens need design. Doesn't block (needed by task 4.2).
 - [ ] **Which bowl gets the Apple-category suggestion after a starting bowl is renamed or deleted?** For example, if "drinks" is renamed "bars", do Nightlife places still suggest it? Doesn't block.
-- [ ] **What should the app do if the starting bowls can't be saved at first launch?** It currently goes on without them and tries again at the next launch. Doesn't block; decide before task 3.1 (Smrithi, Dec 14, 2026).
 - [ ] **Which color does a new bowl get after bowls have been deleted?** "Assigned automatically" and "colors repeat after six" don't say whether the next color follows the newest bowl still there, the number of bowls, or every bowl ever made. The debug screen (task 1.10) takes the color after the newest user-created bowl on the device; that isn't a product decision. Doesn't block; decide before task 3.6.
