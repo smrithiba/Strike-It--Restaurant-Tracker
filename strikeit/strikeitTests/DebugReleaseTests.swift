@@ -28,6 +28,7 @@ struct DebugReleaseTests {
             "DebugScreen.swift", "DebugModel.swift", "DebugEventLog.swift",
             "DebugCheckLinks.swift", "DebugTuningScreen.swift", "DebugTuningModel.swift",
             "DebugNotFoundScreen.swift", "DebugNotFoundModel.swift", "DebugNotFoundPlaceService.swift",
+            "DebugLookupRecorder.swift",
         ]))
     }
 

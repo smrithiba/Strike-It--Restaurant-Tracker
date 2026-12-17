@@ -11,11 +11,19 @@ final class MapKitPlaceService: PlaceService {
 
     func lookUp(placeID: String) async -> PlaceResult<PlaceDetails> {
         // Text Apple can't read as an ID says nothing about whether the place still exists.
-        guard let identifier = MKMapItem.Identifier(rawValue: placeID) else { return .otherFailure }
+        guard let identifier = MKMapItem.Identifier(rawValue: placeID) else {
+            #if DEBUG
+            DebugLookupNote.current?.unreadableID = true
+            #endif
+            return .otherFailure
+        }
         do {
             let item = try await MKMapItemRequest(mapItemIdentifier: identifier).mapItem
             return .success(Self.details(of: item))
         } catch {
+            #if DEBUG
+            DebugLookupNote.current?.error = DebugAppleError(error)
+            #endif
             return Self.failure(error, of: .place)
         }
     }
