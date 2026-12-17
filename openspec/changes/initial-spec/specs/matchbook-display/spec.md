@@ -127,18 +127,26 @@ Each restaurant SHALL store its matchbook color as a palette entry number, not a
 - **THEN** matchbooks storing it show the entry it's mapped to
 
 ### Requirement: Picking a matchbook's color
-A new restaurant's matchbook SHALL get the palette entry used least among the restaurants already in its bowl, skipping any entry whose cover is the bowl's own color (for example a red cover in dinner). Ties go to the earliest entry in the palette. (PRD Visual system; decided by Smrithi, Dec 11, 2026, following the design)
+A new restaurant's matchbook SHALL get the palette entry used least among the restaurants already in its bowl, skipping the covers its bowl skips: café mint, dinner red, bakery yellow, dessert pink, drinks periwinkle (its drink); fast casual and bowls the user makes skip none. Ties go to the earliest entry. Entries 1 to 10 have covers red, yellow, yellow, mint, mint, periwinkle, periwinkle, pink, cream, cream. (PRD Visual system; Smrithi, Dec 11, 2026; skips Dec 16, 2026, from the design)
 
 #### Scenario: First in a bowl
 - **WHEN** the user adds the first restaurant to the dinner bowl
-- **THEN** its matchbook gets the earliest palette entry that doesn't have a red cover
+- **THEN** its matchbook gets entry 2, the earliest that doesn't have a red cover
 
 #### Scenario: Least used in the bowl
 - **WHEN** the user adds a restaurant to the dessert bowl, where one palette entry hasn't been used yet
 - **THEN** its matchbook gets that unused entry, unless its cover is pink
 
+#### Scenario: Drinks skips periwinkle
+- **WHEN** the user adds a restaurant to the drinks bowl, where entries 1 to 5 are each used once and 6 to 10 not at all
+- **THEN** its matchbook gets entry 8, since 6 and 7 are periwinkle
+
+#### Scenario: A bowl the user made skips nothing
+- **WHEN** the user adds the first restaurant to a bowl they made
+- **THEN** its matchbook gets entry 1
+
 ### Requirement: Color when moving to another bowl
-When a restaurant moves to another bowl, its matchbook SHALL keep its palette entry unless that entry's cover is the new bowl's own color; then it SHALL get a new entry, picked as for a new restaurant in that bowl. (decided by Smrithi, Dec 11, 2026)
+When a restaurant moves to another bowl, its matchbook SHALL keep its palette entry unless the new bowl skips that entry's cover ("Picking a matchbook's color"); then it SHALL get a new entry, picked as for a new restaurant in that bowl. (decided by Smrithi, Dec 11, 2026)
 
 #### Scenario: No clash
 - **WHEN** the user moves a mint matchbook from café to dinner
@@ -158,3 +166,4 @@ In matchbooks and the tapped matchbook view, color SHALL NOT be the only signal 
 ## Open questions
 
 - [ ] **What shows at launch with no connection?** The design system's "Flows and states" checklist says names, matches and notes still show with no connection. Under the specs, names aren't stored (design.md D1) and a matchbook stays hidden until its lookup succeeds, so a launch with no connection shows no matchbooks, list rows or pins, only the error with a retry. Places already looked up earlier in the same session keep showing. Doesn't block (design not drawn yet).
+- [ ] **What does a stored palette number the palette doesn't have show?** Restaurants made on the debug screen store 0, and the design's entries are numbered 1 to 10. Doesn't block (needed when matchbooks are drawn, Milestone 4).
