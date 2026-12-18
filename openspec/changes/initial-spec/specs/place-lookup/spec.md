@@ -51,7 +51,7 @@ When a lookup returns a restaurant's place under a new current ID, the app SHALL
 - **THEN** its place in the Find list doesn't change
 
 ### Requirement: Only a definite "not found" counts toward removal
-Each lookup SHALL end as a success, a definite "not found", or another failure. Only "not found" SHALL count as a "not found" day; connection, throttling and server errors SHALL NOT count, and a success SHALL reset the count. Days are counted across devices (`storage-sync`); removal follows `restaurant-entries`. (PRD Req 9; design.md D3)
+Each lookup SHALL end as a success, a definite "not found", or another failure. Only "not found" SHALL count as a "not found" day; connection, throttling and server errors SHALL NOT count, and a success SHALL reset the count. Days are counted across devices (`storage-sync`); removal follows `restaurant-entries`. A "not found" that Apple Maps sends because the app is over its request limit (MapKit code 4 with GEO error -8) SHALL count as throttling. (PRD Req 9; design.md D3; the -8 rule decided by Smrithi, Dec 17, 2026, design.md D6)
 
 #### Scenario: Throttled lookup
 - **WHEN** Apple Maps rejects a lookup because too many requests were made
@@ -60,6 +60,10 @@ Each lookup SHALL end as a success, a definite "not found", or another failure. 
 #### Scenario: Successful lookup after "not found" days
 - **WHEN** a restaurant with "not found" days is looked up successfully
 - **THEN** its "not found" record is cleared
+
+#### Scenario: Over Apple's limit
+- **WHEN** a lookup comes back "not found" with MapKit's GEO error -8
+- **THEN** it is handled as throttling: the queue backs off, no "not found" day is recorded, and the restaurant keeps any details it had
 
 ### Requirement: Details refresh after a long break
 Looked-up place details SHALL be kept in memory only (design.md D1). When the app returns after 24 hours or more in the background, or a new calendar day has started, it SHALL look every saved place up again through the paced queue, screen in view first. (Decided by Smrithi, Dec 11, 2026: iOS can keep the app alive for days, and details and "not found" days must stay current)
@@ -107,11 +111,15 @@ A "day the app is used" (design.md D3) SHALL be a calendar day in the phone's ti
 - **THEN** these count as one day
 
 ### Requirement: Recover from throttling without the user
-When Apple Maps throttles requests, the app SHALL pause and resume lookups and route requests by itself, with no error shown to the user; affected restaurants stay hidden or loading until their lookups succeed. Pacing details are in design.md D6. (Decided by Smrithi, Dec 8, 2026)
+When Apple Maps throttles requests, the app SHALL pause and resume lookups and route requests by itself, with no error shown to the user; affected restaurants stay hidden or loading until their lookups succeed. Lookups and route requests SHALL stay under a per-minute budget below Apple's limit, leaving room for search. Pacing details are in design.md D6. (Decided by Smrithi, Dec 8, 2026; budget Dec 17, 2026)
 
 #### Scenario: Throttled during launch
 - **WHEN** Apple Maps throttles lookups partway through launch
 - **THEN** the remaining lookups pause and resume on their own, and the loading note stays until they finish
+
+#### Scenario: More restaurants than the budget
+- **WHEN** the app opens with more saved restaurants than the per-minute budget allows
+- **THEN** lookups go on minute by minute within the budget until every place is looked up, with none throttled or answered "not found" for being over Apple's limit
 
 ### Requirement: No connection
 When lookups fail because the phone has no connection, the app SHALL show a simple error with a retry, and SHALL NOT count those failures as "not found" days. (PRD Constraints, Offline)
@@ -170,3 +178,6 @@ When the chosen location is a searched city, the app SHALL use the area Apple Ma
 ## Open questions
 
 - [ ] **When is a lookup that ended in a server error (after its retries) or another failure tried again?** For now not until the next refresh or relaunch, so the restaurant stays hidden until then, or keeps its earlier details. The no-connection message's Retry (task 2.5) also asks again for every place with no details, so a place that failed this way and never loaded is retried then too. Doesn't block.
+- [ ] **Should a "not found" also be confirmed before it counts?** For example, ask again slowly after the queue is quiet, and record the day only if it's still "not found". Smrithi wants this as well as the -8 rule eventually (Dec 17, 2026), since removal is permanent and silent and -8 isn't documented by Apple; the MVP uses the -8 rule alone, as early users have few restaurants. Doesn't block.
+- [ ] **How fast should a large collection load at launch?** At Apple's limit of about 50 place requests a minute (the budget allows 40), 200 restaurants take about 5 minutes to look up and 500 about 12, at every launch, since details are kept in memory only (D1). Someone opening the app just to log a restaurant doesn't need every saved place looked up first. Options to weigh later: look up only what a screen shows, keep details between launches if Apple's terms allow (would change D1), or pause launch lookups while Add a place is open. Doesn't block.
+- [ ] **Does search count against the queue's minute, and does it wait for a pause in typing?** Each search is one request however many results come back, but type-ahead sends one per change to the text. Searches go straight to Apple, outside the budget, and share Apple's limit; the 10 a minute left over is meant for them. Options: count searches in the queue's minute so a burst of typing slows lookups rather than failing, and wait for a short pause in typing before sending. Doesn't block.
