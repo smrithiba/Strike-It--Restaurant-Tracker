@@ -32,7 +32,11 @@ The add search SHALL return only places in Apple Maps' food and drink categories
 - **THEN** only the café appears in the results
 
 ### Requirement: Add search favors nearby places
-When location access is allowed, the add search SHALL favor places near the user. With it off, results SHALL NOT be biased by location, and the user can still find any place by name. (Decided by Smrithi, Dec 17, 2026: it narrows a common name to the right location instead of matches anywhere in the world)
+When location access is allowed, the add search SHALL favor places near the user. The first time Add a place opens, the app SHALL ask for location access, unless it has already been asked. With access off, results SHALL NOT be biased by location, and the user can still find any place by name. (Decided by Smrithi, Dec 17, 2026: it narrows a common name to the right location instead of matches anywhere in the world; asking in Add a place makes that work from the first search, instead of waiting until someone opens the map)
+
+#### Scenario: First time in Add a place
+- **WHEN** the user opens Add a place for the first time and location access hasn't been asked for yet
+- **THEN** the app asks for location access before the first search
 
 #### Scenario: Location allowed
 - **WHEN** location access is allowed and the user searches a chain's name
@@ -246,4 +250,3 @@ Data SHALL NOT be exportable. (PRD Req 12)
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. The design system's Voice table has confirmation copy for it ("Delete The Long Table? Its note goes with it."), though the screen isn't drawn yet. Doesn't block.
 - [ ] **Does the spec take on the design's after-save behavior?** The design (decided Dec 2026) keeps the user where they started. From Bowls, the add sheet stays open on the same search with an "Added to café." note and Undo, and new matchbooks drop into their bowls when the sheet closes. From Find, a quiet confirm shows the same note. No spec covers staying on the search, Undo or the drop. Adding from inside a bowl is now decided ("After adding from inside a bowl"); the Bowls home and Find are still open. Doesn't block.
-- [ ] **Does Add a place ask for location access, or only use it when it's already allowed?** The add search favors nearby places when location is allowed (Smrithi, Dec 17, 2026), but nothing says which screen first asks for access. Blocks build (task 3.2).
