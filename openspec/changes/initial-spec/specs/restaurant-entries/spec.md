@@ -24,6 +24,24 @@ A user SHALL add a restaurant only by searching by name in Apple Maps and saving
 - **WHEN** the user types a restaurant name and taps save on a matching result
 - **THEN** the add flow starts for that place, and the entry shows its name, address and category without the user typing them
 
+### Requirement: Add search shows food and drink places only
+The add search SHALL return only places in Apple Maps' food and drink categories: Cafe, Bakery, Restaurant, Food market, Nightlife, Brewery, Winery and Distillery (the categories "Suggest a bowl only on a clear category match" reads). A place Apple files under another category, such as a hotel bar filed as a hotel, can't be added; this is accepted for the MVP and checked in testing. (Decided by Smrithi, Dec 17, 2026: food and drink is what the app is for, and fewer results are easier to scan)
+
+#### Scenario: Food and drink only
+- **WHEN** the user searches a name that matches both a café and a parking garage
+- **THEN** only the café appears in the results
+
+### Requirement: Add search favors nearby places
+When location access is allowed, the add search SHALL favor places near the user. With it off, results SHALL NOT be biased by location, and the user can still find any place by name. (Decided by Smrithi, Dec 17, 2026: it narrows a common name to the right location instead of matches anywhere in the world)
+
+#### Scenario: Location allowed
+- **WHEN** location access is allowed and the user searches a chain's name
+- **THEN** the nearest locations appear first
+
+#### Scenario: Location off
+- **WHEN** location access is off and the user searches a restaurant's name
+- **THEN** matching places still appear, not ordered by distance
+
 #### Scenario: Place not in Apple Maps
 - **WHEN** a restaurant the user wants does not appear in search results
 - **THEN** the app offers no way to enter it by hand
@@ -228,5 +246,4 @@ Data SHALL NOT be exportable. (PRD Req 12)
 - [ ] **Does editing or clearing an existing note update the last-edited time, or only adding a note where there was none?** Doesn't block.
 - [ ] **Does deleting a restaurant ask for confirmation?** The PRD specifies a warning only for deleting a bowl. The design system's Voice table has confirmation copy for it ("Delete The Long Table? Its note goes with it."), though the screen isn't drawn yet. Doesn't block.
 - [ ] **Does the spec take on the design's after-save behavior?** The design (decided Dec 2026) keeps the user where they started. From Bowls, the add sheet stays open on the same search with an "Added to café." note and Undo, and new matchbooks drop into their bowls when the sheet closes. From Find, a quiet confirm shows the same note. No spec covers staying on the search, Undo or the drop. Adding from inside a bowl is now decided ("After adding from inside a bowl"); the Bowls home and Find are still open. Doesn't block.
-- [ ] **What may the add search return: food and drink places only, or any place?** Food and drink only means less clutter, but a place Apple files under another category (a hotel bar, a shop's café) couldn't be added. Blocks build (task 3.2).
-- [ ] **Does the add search favor places near the user's current location?** Blocks build (task 3.2).
+- [ ] **Does Add a place ask for location access, or only use it when it's already allowed?** The add search favors nearby places when location is allowed (Smrithi, Dec 17, 2026), but nothing says which screen first asks for access. Blocks build (task 3.2).

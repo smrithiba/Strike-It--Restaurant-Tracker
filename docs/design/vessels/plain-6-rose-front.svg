@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs><clipPath id="cpBowl"><path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 1 28 112 Z"></path></clipPath></defs>
+<path d="M76 166 L124 166 L120 178 L80 178 Z" fill="#B36384" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 1 28 112 Z" fill="#D9799C"></path>
+<g clip-path="url(#cpBowl)">
+<path d="M22 126 A78 15 0 0 0 178 126 L178 136 A78 15 0 0 1 22 136 Z" fill="#FFF8E8" stroke="#2A1530" stroke-width="2.4"></path>
+</g>
+<path d="M44 140 C50 152 60 160 72 165" fill="none" stroke="#FFF8E8" stroke-width="5" stroke-linecap="round"></path>
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+<path d="M28 112 A72 14 0 0 0 172 112" fill="none" stroke="#2A1530" stroke-width="3.6"></path>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<clipPath id="cpBag"><path d="M52 68 L57 63 L63 68 L70 62 L76 67 L82 63 L89 68 L95 62 L101 67 L107 64 L113 68 L120 62 L126 67 L132 63 L138 68 L144 62 L148 67 L153 174 L47 174 Z"></path></clipPath>
+</defs>
+<path d="M52 68 L57 63 L63 68 L70 62 L76 67 L82 63 L89 68 L95 62 L101 67 L107 64 L113 68 L120 62 L126 67 L132 63 L138 68 L144 62 L148 67 L153 174 L47 174 Z" fill="#D9A866"></path>
+<g clip-path="url(#cpBag)">
+<path d="M47 159 L153 161" stroke="#2A1530" stroke-width="2.4"></path>
+</g>
+<path d="M64 75 L61 156 M135 74 L139 157" stroke="#2A1530" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"></path>
+<g transform="rotate(-9 100 116)">
+<circle cx="100" cy="116" r="24" fill="#3E8E5A" stroke="#2A1530" stroke-width="3.6"></circle>
+<path d="M88 128 C86 111 99 102 113 102 C113 117 104 128 88 128 Z" fill="#FFF8E8" stroke="#2A1530" stroke-width="2.4" stroke-linejoin="round"></path>
+<path d="M92 124 L107 108" stroke="#2A1530" stroke-width="2.4" stroke-linecap="round"></path>
+</g>
+<path d="M52 68 L57 63 L63 68 L70 62 L76 67 L82 63 L89 68 L95 62 L101 67 L107 64 L113 68 L120 62 L126 67 L132 63 L138 68 L144 62 L148 67 L153 174 L47 174 Z" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+</svg>

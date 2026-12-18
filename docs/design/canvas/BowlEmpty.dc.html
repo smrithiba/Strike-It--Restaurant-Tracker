@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inside a bowl: empty</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A1530}a:hover{color:#B23A26}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; padding: 20px 20px 104px; background: #FBF3DC; color: #2A1530; font-family: 'Literata', Georgia, serif; display: flex; flex-direction: column; gap: 14px">
+<nav style="flex-shrink: 0; display: flex; align-items: center; justify-content: space-between">
+<a href="Home.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; font-size: 17px; font-weight: 600"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 L2 8 L8 14" fill="none" stroke="#2A1530" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>Bowls</a>
+<button type="button" aria-label="Bowl options" aria-haspopup="menu" style="width: 44px; height: 44px; border: 2.5px solid #2A1530; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="6" viewBox="0 0 20 6" aria-hidden="true"><circle cx="3" cy="3" r="2.3" fill="#2A1530"></circle><circle cx="10" cy="3" r="2.3" fill="#2A1530"></circle><circle cx="17" cy="3" r="2.3" fill="#2A1530"></circle></svg></button>
+</nav>
+<header style="flex-shrink: 0"><h1 style="margin: 0; font-family: 'Shrikhand', 'Cooper Black', Georgia, serif; font-weight: 400; letter-spacing: .03em; font-size: 34px; line-height: 1.1">dessert</h1></header>
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; padding: 0 24px 24px">
+<div style="position: relative; width: 220px; display: flex; justify-content: center">
+<dc-import name="Vessel" kind="dessert" level="empty" size="{{ 170 }}" hint-size="170px,170px"></dc-import>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 157px; height: 12px; box-sizing: border-box; background: #E9CF98; border: 2.5px solid #2A1530; border-radius: 3px"></div>
+</div>
+<p style="margin: 0; max-width: 260px; font-size: 19px; line-height: 1.45">This bowl is empty.<br>Go collect some matches.</p>
+</div>
+<button type="button" style="flex-shrink: 0; height: 56px; border: 0; border-radius: 28px; background: #2A1530; box-shadow: 4px 4px 0 #E8563F; color: #FBF3DC; font: 600 17px 'Literata', Georgia, serif; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 V15 M1 8 H15" stroke="#F5C84C" stroke-width="2.6" stroke-linecap="round"></path></svg>Add a place</button>
+<div style="position: absolute; left: 0; bottom: 0"><dc-import name="TabBar" active="bowls" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
