@@ -110,7 +110,8 @@ struct DebugTuningTests {
         let app = URL(filePath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().appending(path: "strikeit")
         for path in ["FeatureModels/DebugTuningModel.swift", "Services/Places/DebugTuningFile.swift",
-                     "Screens/DebugTuningScreen.swift"] {
+                     "Screens/DebugTuningScreen.swift",
+                     "Services/Places/DebugLookupRecorder.swift"] {
             let source = try String(contentsOf: app.appending(path: path), encoding: .utf8)
             #expect(!source.contains(/\bStore\b|SwiftData|\.save\(\w/), "\(path)")
         }

@@ -33,6 +33,12 @@ struct DebugTuningScreen: View {
                     Task { await model.run(size: size, atOnce: atOnce) }
                 }
                 .disabled(!model.canRun(size: size))
+                Button("Look up again slowly (\(model.recheckIDs.count))") {
+                    Task { await model.recheck() }
+                }
+                .disabled(!model.canRecheck)
+                Text("Asks again for the last run's \"not found\" IDs, one a second.")
+                    .font(.caption)
                 if let activity = model.activity {
                     Text(activity)
                 }
@@ -40,8 +46,10 @@ struct DebugTuningScreen: View {
             Section("Results") {
                 Button("Copy all as text") { UIPasteboard.general.string = model.resultsText }
                     .disabled(model.results.isEmpty)
-                ForEach(Array(model.results.enumerated().reversed()), id: \.offset) { _, result in
-                    Text(DebugTuningModel.line(result)).font(.caption)
+                Button("Copy failed IDs") { UIPasteboard.general.string = model.failedIDsText }
+                    .disabled(model.failedIDsText.isEmpty)
+                ForEach(model.results.indices.reversed(), id: \.self) { index in
+                    Text(model.text(at: index)).font(.caption)
                 }
             }
         }
