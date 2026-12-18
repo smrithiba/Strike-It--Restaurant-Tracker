@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<g transform="translate(6 6)" fill="#2A1530">
+<path d="M32 96 C36 124 62 138 100 138 C138 138 164 124 168 96 A68 12 0 0 0 32 96 Z"></path>
+<path d="M86 134 C92 146 92 156 84 167 L116 167 C108 156 108 146 114 134 Z"></path>
+<ellipse cx="100" cy="168" rx="36" ry="8"></ellipse>
+</g>
+<ellipse cx="100" cy="96" rx="68" ry="12" fill="#F9CFDB" stroke="#2A1530" stroke-width="3.6"></ellipse>
+</svg>

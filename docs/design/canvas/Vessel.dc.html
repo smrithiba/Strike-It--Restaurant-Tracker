@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vessel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: {{size}}px; height: {{size}}px; overflow: hidden">
+<div style="position: absolute; inset: 0; transform: translateY({{shift}}%)">
+
+<sc-if value="{{ isCafe }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<g transform="translate(6 6)" fill="#2A1530">
+<ellipse cx="100" cy="168" rx="78" ry="13"></ellipse>
+<path d="M48 84 C48 130 62 164 100 164 C138 164 152 130 152 84 A52 11 0 0 0 48 84 Z"></path>
+</g>
+<ellipse cx="100" cy="84" rx="52" ry="11" fill="#4E9C86" stroke="#2A1530" stroke-width="3.6"></ellipse>
+</svg>
+</sc-if>
+<sc-if value="{{ isDinner }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<g transform="translate(6 6)" fill="#2A1530">
+<path d="M34 92 C34 142 48 170 100 170 C152 170 166 142 166 92 A66 12 0 0 0 34 92 Z"></path>
+</g>
+<ellipse cx="100" cy="92" rx="66" ry="12" fill="#FBEFD9" stroke="#2A1530" stroke-width="3.6"></ellipse>
+<ellipse cx="100" cy="96" rx="54" ry="7" fill="#EAD7B6"></ellipse>
+</svg>
+</sc-if>
+<sc-if value="{{ isFast }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M58 72 L154 72 L159 180 L53 180 Z" fill="#2A1530"></path>
+<path d="M56 58 L145 60 L149 68 L51 68 Z" fill="#7E5A30" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+</svg>
+</sc-if>
+<sc-if value="{{ isBakery }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<g transform="translate(6 6)" fill="#2A1530">
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 0 28 112 Z"></path>
+</g>
+<ellipse cx="100" cy="112" rx="72" ry="14" fill="#C99A2E" stroke="#2A1530" stroke-width="3.6"></ellipse>
+</svg>
+</sc-if>
+<sc-if value="{{ isCustom }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<g transform="translate(6 6)" fill="#2A1530">
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 0 28 112 Z"></path>
+<path d="M76 166 L124 166 L120 178 L80 178 Z"></path>
+</g>
+<ellipse cx="100" cy="112" rx="72" ry="14" fill="{{bowlInner}}" stroke="#2A1530" stroke-width="3.6"></ellipse>
+</svg>
+</sc-if>
+<sc-if value="{{ isDessert }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<g transform="translate(6 6)" fill="#2A1530">
+<path d="M32 96 C36 124 62 138 100 138 C138 138 164 124 168 96 A68 12 0 0 0 32 96 Z"></path>
+<path d="M86 134 C92 146 92 156 84 167 L116 167 C108 156 108 146 114 134 Z"></path>
+<ellipse cx="100" cy="168" rx="36" ry="8"></ellipse>
+</g>
+<ellipse cx="100" cy="96" rx="68" ry="12" fill="#F9CFDB" stroke="#2A1530" stroke-width="3.6"></ellipse>
+</svg>
+</sc-if>
+<sc-if value="{{ isDrinks }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<ellipse cx="106" cy="180" rx="34" ry="7" fill="#2A1530"></ellipse>
+<ellipse cx="100" cy="58" rx="66" ry="10" fill="#BFE6F5" opacity=".5" stroke="#2A1530" stroke-width="3.6"></ellipse>
+</svg>
+</sc-if>
+
+<div style="position: absolute; inset: 0; clip-path: {{clip}}">
+<sc-for list="{{ books }}" as="b" hint-placeholder-count="4">
+<div style="position: absolute; left: {{b.left}}%; top: {{b.top}}%; width: {{b.w}}%; aspect-ratio: 3 / 4; box-sizing: border-box; transform: rotate({{b.rot}}deg); background: {{b.cover}}; border: {{b.ow}}px solid #2A1530; border-radius: {{b.rad}}; overflow: hidden">
+<div style="position: absolute; left: {{b.ml}}%; top: {{b.mt}}%; width: {{b.mw}}%; height: {{b.mh}}%; box-sizing: border-box; border-radius: {{b.mr}}; background: {{b.mbg}}; border: {{b.mbd}}"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: {{b.flap}}; border-top: {{b.ow}}px solid #2A1530"></div>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{ isCafe }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<clipPath id="cpCafe"><path d="M48 84 C48 130 62 164 100 164 C138 164 152 130 152 84 A52 11 0 0 1 48 84 Z"></path></clipPath>
+</defs>
+<ellipse cx="100" cy="168" rx="78" ry="13" fill="#FFF8E8" stroke="#2A1530" stroke-width="3.6"></ellipse>
+<ellipse cx="101" cy="166" rx="44" ry="6" fill="none" stroke="#2A1530" stroke-width="2.4"></ellipse>
+<path d="M150 100 C180 96 184 134 146 142" fill="none" stroke="#2A1530" stroke-width="14" stroke-linecap="round"></path>
+<path d="M150 100 C180 96 184 134 146 142" fill="none" stroke="#8FD3BF" stroke-width="7" stroke-linecap="round"></path>
+<path d="M48 84 C48 130 62 164 100 164 C138 164 152 130 152 84 A52 11 0 0 1 48 84 Z" fill="#8FD3BF"></path>
+<g clip-path="url(#cpCafe)">
+<path d="M40 106 A60 12 0 0 0 160 106 L160 116 A60 12 0 0 1 40 116 Z" fill="#F5C84C" stroke="#2A1530" stroke-width="2.4"></path>
+</g>
+<path d="M63 126 C65 136 69 143 75 149" fill="none" stroke="#FFF8E8" stroke-width="5" stroke-linecap="round"></path>
+<path d="M48 84 C48 130 62 164 100 164 C138 164 152 130 152 84 A52 11 0 0 1 48 84 Z" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+</svg>
+</sc-if>
+<sc-if value="{{ isDinner }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<clipPath id="cpDinner"><path d="M34 92 C34 142 48 170 100 170 C152 170 166 142 166 92 A66 12 0 0 1 34 92 Z"></path></clipPath>
+</defs>
+<path d="M36 104 C12 102 10 132 36 130" fill="none" stroke="#2A1530" stroke-width="14" stroke-linecap="round"></path>
+<path d="M36 104 C12 102 10 132 36 130" fill="none" stroke="#E8563F" stroke-width="7" stroke-linecap="round"></path>
+<path d="M164 104 C188 102 190 132 164 130" fill="none" stroke="#2A1530" stroke-width="14" stroke-linecap="round"></path>
+<path d="M164 104 C188 102 190 132 164 130" fill="none" stroke="#E8563F" stroke-width="7" stroke-linecap="round"></path>
+<path d="M34 92 C34 142 48 170 100 170 C152 170 166 142 166 92 A66 12 0 0 1 34 92 Z" fill="#E8563F"></path>
+<g clip-path="url(#cpDinner)">
+</g>
+<path d="M35 99 A65 12 0 0 0 165 99" fill="none" stroke="#2A1530" stroke-width="4.4"></path>
+<path d="M52 101 L57 104.5 L62 101.5 L60 107 L54 106.5 Z" fill="#FBEFD9" stroke="#2A1530" stroke-width="1.8" stroke-linejoin="round"></path>
+<path d="M51 122 C53 137 59 148 68 155" fill="none" stroke="#FFF8E8" stroke-width="5" stroke-linecap="round"></path>
+<path d="M34 92 C34 142 48 170 100 170 C152 170 166 142 166 92 A66 12 0 0 1 34 92 Z" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+</svg>
+</sc-if>
+<sc-if value="{{ isFast }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<clipPath id="cpBag"><path d="M52 68 L57 63 L63 68 L70 62 L76 67 L82 63 L89 68 L95 62 L101 67 L107 64 L113 68 L120 62 L126 67 L132 63 L138 68 L144 62 L148 67 L153 174 L47 174 Z"></path></clipPath>
+</defs>
+<path d="M52 68 L57 63 L63 68 L70 62 L76 67 L82 63 L89 68 L95 62 L101 67 L107 64 L113 68 L120 62 L126 67 L132 63 L138 68 L144 62 L148 67 L153 174 L47 174 Z" fill="#D9A866"></path>
+<g clip-path="url(#cpBag)">
+<path d="M47 159 L153 161" stroke="#2A1530" stroke-width="2.4"></path>
+</g>
+<path d="M64 75 L61 156 M135 74 L139 157" stroke="#2A1530" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"></path>
+<g transform="rotate(-9 100 116)">
+<circle cx="100" cy="116" r="24" fill="#3E8E5A" stroke="#2A1530" stroke-width="3.6"></circle>
+<path d="M88 128 C86 111 99 102 113 102 C113 117 104 128 88 128 Z" fill="#FFF8E8" stroke="#2A1530" stroke-width="2.4" stroke-linejoin="round"></path>
+<path d="M92 124 L107 108" stroke="#2A1530" stroke-width="2.4" stroke-linecap="round"></path>
+</g>
+<path d="M52 68 L57 63 L63 68 L70 62 L76 67 L82 63 L89 68 L95 62 L101 67 L107 64 L113 68 L120 62 L126 67 L132 63 L138 68 L144 62 L148 67 L153 174 L47 174 Z" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+</svg>
+</sc-if>
+<sc-if value="{{ isBakery }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<clipPath id="cpBasket"><path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 1 28 112 Z"></path></clipPath>
+<pattern id="gingF" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><rect width="12" height="12" fill="#FFF8E8"></rect><rect width="6" height="12" fill="#E8563F" opacity=".5"></rect><rect width="12" height="6" fill="#E8563F" opacity=".5"></rect></pattern>
+</defs>
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 1 28 112 Z" fill="#F5C84C"></path>
+<g clip-path="url(#cpBasket)">
+<path d="M30 136 C60 150 140 150 170 136 M38 154 C64 166 136 166 162 154" fill="none" stroke="#2A1530" stroke-width="2.4" stroke-linecap="round"></path>
+<path d="M56 128 L57 140 M76 132 L76 144 M96 133 L96 145 M116 133 L116 145 M136 131 L135 143 M66 148 L66 158 M86 151 L86 161 M106 152 L106 162 M126 150 L126 160 M146 145 L145 155" fill="none" stroke="#2A1530" stroke-width="2.4" stroke-linecap="round"></path>
+</g>
+<path d="M28 112 A72 14 0 0 0 172 112" fill="none" stroke="#2A1530" stroke-width="14"></path>
+<path d="M28 112 A72 14 0 0 0 172 112" fill="none" stroke="#F5C84C" stroke-width="7"></path>
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+<path d="M50 118 Q96 133 142 121 L135 137 Q112 147 84 163 Q69 147 58 135 Z" fill="url(#gingF)" stroke="#2A1530" stroke-width="3" stroke-linejoin="round"></path>
+</svg>
+</sc-if>
+<sc-if value="{{ isCustom }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs><clipPath id="cpBowl"><path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 1 28 112 Z"></path></clipPath></defs>
+<path d="M76 166 L124 166 L120 178 L80 178 Z" fill="{{bowlShade}}" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112 A72 14 0 0 1 28 112 Z" fill="{{bowlColor}}"></path>
+<g clip-path="url(#cpBowl)">
+<path d="M22 126 A78 15 0 0 0 178 126 L178 136 A78 15 0 0 1 22 136 Z" fill="#FFF8E8" stroke="#2A1530" stroke-width="2.4"></path>
+</g>
+<path d="M44 140 C50 152 60 160 72 165" fill="none" stroke="#FFF8E8" stroke-width="5" stroke-linecap="round"></path>
+<path d="M28 112 C30 150 52 172 100 172 C148 172 170 150 172 112" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+<path d="M28 112 A72 14 0 0 0 172 112" fill="none" stroke="#2A1530" stroke-width="3.6"></path>
+</svg>
+</sc-if>
+<sc-if value="{{ isDessert }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<clipPath id="cpDessert"><path d="M32 96 C36 124 62 138 100 138 C138 138 164 124 168 96 A11 11 0 0 0 151 103.9 A11 11 0 0 0 134 106.4 A11 11 0 0 0 117 107.6 A11 11 0 0 0 100 108 A11 11 0 0 0 83 107.6 A11 11 0 0 0 66 106.4 A11 11 0 0 0 49 103.9 A11 11 0 0 0 32 96 Z"></path></clipPath>
+</defs>
+<ellipse cx="100" cy="168" rx="36" ry="8" fill="#E07D9C" stroke="#2A1530" stroke-width="3.6"></ellipse>
+<path d="M86 134 C92 146 92 156 84 166 L116 166 C108 156 108 146 114 134 Z" fill="#F3A9BE" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+<path d="M32 96 C36 124 62 138 100 138 C138 138 164 124 168 96 A11 11 0 0 0 151 103.9 A11 11 0 0 0 134 106.4 A11 11 0 0 0 117 107.6 A11 11 0 0 0 100 108 A11 11 0 0 0 83 107.6 A11 11 0 0 0 66 106.4 A11 11 0 0 0 49 103.9 A11 11 0 0 0 32 96 Z" fill="#F3A9BE"></path>
+<g clip-path="url(#cpDessert)">
+</g>
+<g stroke-linecap="round" stroke-width="4.5" fill="none">
+<path d="M56 116 l7 -3" stroke="#F5C84C"></path>
+<path d="M76 125 l5 5" stroke="#E8563F"></path>
+<path d="M100 120 l8 0" stroke="#FFF8E8"></path>
+<path d="M124 126 l4 -6" stroke="#2A1530"></path>
+<path d="M90 131 l-6 2" stroke="#8FD3BF"></path>
+<path d="M116 133 l7 -1" stroke="#F5C84C"></path>
+<path d="M70 113 l1 -5" stroke="#2A1530"></path>
+<path d="M142 118 l6 2" stroke="#8FD3BF"></path>
+</g>
+<path d="M32 96 C36 124 62 138 100 138 C138 138 164 124 168 96 A11 11 0 0 0 151 103.9 A11 11 0 0 0 134 106.4 A11 11 0 0 0 117 107.6 A11 11 0 0 0 100 108 A11 11 0 0 0 83 107.6 A11 11 0 0 0 66 106.4 A11 11 0 0 0 49 103.9 A11 11 0 0 0 32 96 Z" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+<path d="M160 92 C162 80 170 74 178 72" fill="none" stroke="#2A1530" stroke-width="2.6" stroke-linecap="round"></path>
+<circle cx="158" cy="96" r="9" fill="#E8563F" stroke="#2A1530" stroke-width="3"></circle>
+<circle cx="155" cy="93" r="2.4" fill="#FFF8E8"></circle>
+</svg>
+</sc-if>
+<sc-if value="{{ isDrinks }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M48 76 L100 127 L152 76 A52 6 0 0 1 48 76 Z" fill="#A7B0F2" opacity=".5"></path>
+<circle cx="98" cy="98" r="10" fill="#6E9A3E" stroke="#2A1530" stroke-width="2.8"></circle>
+<circle cx="94" cy="95" r="3.4" fill="#E8563F"></circle>
+<path d="M34 58 L100 128 L166 58 A66 10 0 0 1 34 58 Z" fill="#BFE6F5" opacity=".22"></path>
+<path d="M146 24 L90 112" stroke="#2A1530" stroke-width="3" stroke-linecap="round"></path>
+<path d="M100 128 L100 168" stroke="#2A1530" stroke-width="10" stroke-linecap="round"></path>
+<path d="M100 128 L100 168" stroke="#BFE6F5" stroke-width="4" stroke-linecap="round"></path>
+<ellipse cx="100" cy="174" rx="34" ry="7" fill="#BFE6F5" stroke="#2A1530" stroke-width="3.6"></ellipse>
+<path d="M51 72 L66 88" stroke="#FFF8E8" stroke-width="4.5" stroke-linecap="round"></path>
+<path d="M34 58 L100 128 L166 58 A66 10 0 0 1 34 58 Z" fill="none" stroke="#2A1530" stroke-width="3.6" stroke-linejoin="round"></path>
+</svg>
+</sc-if>
+</div>
+
+<sc-for list="{{ pile }}" as="p" hint-placeholder-count="0">
+<div style="position: absolute; left: {{p.left}}%; top: {{p.top}}%; width: {{p.w}}%; aspect-ratio: 3 / 4; box-sizing: border-box; transform: rotate({{p.rot}}deg); background: {{p.cover}}; border: {{p.ow}}px solid #2A1530; border-radius: {{p.rad}}; overflow: hidden">
+<div style="position: absolute; left: {{p.ml}}%; top: {{p.mt}}%; width: {{p.mw}}%; height: {{p.mh}}%; box-sizing: border-box; border-radius: {{p.mr}}; background: {{p.mbg}}; border: {{p.mbd}}"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: {{p.flap}}; border-top: {{p.ow}}px solid #2A1530"></div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["cafe","dinner","fastcasual","bakery","dessert","drinks","custom"],"default":"cafe"},"color":{"editor":"color","options":["#E98A4F","#A8C686","#C3A6E6","#6F8FE0","#3FA7A3","#D9799C"],"default":"#E98A4F"},"level":{"editor":"enum","options":["empty","one","two","growing","half","overflowing"],"default":"growing"},"size":{"editor":"int","min":60,"max":600,"default":240},"$preview":{"width":240,"height":240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kind = this.props.kind ?? 'cafe';
+    const level = this.props.level ?? 'growing';
+    const size = this.props.size ?? 240;
+    // rim span (left %, right %) and rim height (%) per vessel, in the vessel's own drawing
+    const M = { cafe: [30, 70, 42], dinner: [25, 75, 46], fastcasual: [31, 69, 30], bakery: [28, 72, 52], dessert: [28, 71, 48], drinks: [33, 67, 29], custom: [28, 72, 52] };
+    // nudges each drawing down so every vessel stands on the same line, 92% of the way down its box
+    const SHIFT = { cafe: 0.6, dinner: 6.1, fastcasual: 4.1, bakery: 5.1, dessert: 3.1, drinks: 0.6, custom: 3 };
+    const AVOID = { cafe: '#8FD3BF', dinner: '#E8563F', fastcasual: '#D9A866', bakery: '#F5C84C', dessert: '#F3A9BE', drinks: '#A7B0F2' };
+    const N = { empty: 0, one: 1, two: 2, growing: 4, half: 7, overflowing: 10 };
+    // cover colour and the one colour printed on it; the tuck flap is ink, or red on an ink cover
+    const COLORS = [
+      ['#E8563F', '#FFF8E8'], ['#F5C84C', '#2A1530'], ['#8FD3BF', '#2A1530'],
+      ['#FFF8E8', '#E8563F'], ['#A7B0F2', '#2A1530'], ['#F3A9BE', '#2A1530']
+    ];
+    let h = 2166136261;
+    const seed = kind + ':' + level;
+    for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let s = h >>> 0;
+    const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const tint = (hex, t) => { const ch = (i) => parseInt(hex.slice(i, i + 2), 16); const base = [255, 248, 232]; return '#' + [1, 3, 5].map((i, j) => Math.round(ch(i) * t + base[j] * (1 - t)).toString(16).padStart(2, '0')).join(''); };
+    const bowlColor = this.props.color ?? '#E98A4F';
+    AVOID.custom = bowlColor;
+    const mixInk = (hex, t) => { const ch = (i) => parseInt(hex.slice(i, i + 2), 16); const ink = [42, 21, 48]; return '#' + [1, 3, 5].map((i, j) => Math.round(ch(i) * (1 - t) + ink[j] * t).toString(16).padStart(2, '0')).join(''); };
+    const pal = COLORS.filter((c) => c[0] !== AVOID[kind]);
+    for (let i = pal.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = pal[i]; pal[i] = pal[j]; pal[j] = t; }
+    const owN = Math.max(1, size * 0.011);
+    const ow = owN.toFixed(2);
+    const r1 = Math.max(1, size * 0.007).toFixed(1);
+    const r2 = Math.max(1.5, size * 0.02).toFixed(1);
+    const rad = r2 + 'px ' + r2 + 'px ' + r1 + 'px ' + r1 + 'px';
+    // cover marks: a dot, a ring, a band, a name plate
+    const MARKS = [
+      (c) => [27, 16, 46, 34.5, '50%', c[1], 'none'],
+      (c) => [22, 13, 56, 42, '50%', 'transparent', (owN * 1.5).toFixed(2) + 'px solid ' + c[1]],
+      (c) => [-5, 30, 110, 16, '0', c[1], 'none'],
+      (c) => [16, 14, 68, 28, '1px', c[0] === '#FFF8E8' ? c[1] : '#FFF8E8', ow + 'px solid #2A1530']
+    ];
+    let ci = 0;
+    const book = (left, top, w, rot) => {
+      const c = pal[ci++ % pal.length];
+      const mk = MARKS[Math.floor(rnd() * MARKS.length)](c);
+      return { left: left.toFixed(1), top: top.toFixed(1), w: w.toFixed(1), rot: rot.toFixed(1), cover: c[0], flap: tint(c[0], 0.3),
+        ml: mk[0], mt: mk[1], mw: mk[2], mh: mk[3], mr: mk[4], mbg: mk[5], mbd: mk[6], ow, rad };
+    };
+    const m = M[kind] || M.cafe;
+    const n = N[level] ?? 4;
+    const nBack = n >= 3 ? Math.floor(n * 0.4) : 0;
+    const nFront = n - nBack;
+    const row = (k, back) => {
+      const out = [];
+      for (let j = 0; j < k; j++) {
+        let f = k === 1 ? 0.38 + rnd() * 0.24 : (back ? (j + 1) / (k + 1) : (j + 0.5) / k) + (rnd() - 0.5) * (0.44 / k);
+        f = Math.min(0.94, Math.max(0.06, f));
+        const w = 12.5 + rnd() * 2;
+        const x = m[0] + (m[1] - m[0]) * f - w / 2;
+        const rise = back ? 9 + rnd() * 5 : 4 + rnd() * 6;
+        const rot = k === 1 ? (rnd() < 0.5 ? -1 : 1) * (4 + rnd() * 6) : (f - 0.5) * 30 + (rnd() - 0.5) * 12;
+        out.push(book(x, m[2] - rise, w, rot));
+      }
+      return out;
+    };
+    const books = [...row(nBack, true), ...row(nFront, false)];
+    // past nine, a few land on the table in front, lying down
+    const pile = [];
+    if (level === 'overflowing') {
+      pile.push(book(3 + rnd() * 6, 75.5, 14, 84 + rnd() * 14));
+      pile.push(book(63 + rnd() * 4, 75, 14, 66 + rnd() * 10));
+      pile.push(book(76 + rnd() * 4, 75.5, 14, -86 - rnd() * 10));
+    }
+    return {
+      size, shift: SHIFT[kind] ?? 0, books, pile,
+      isCafe: kind === 'cafe', isDinner: kind === 'dinner', isFast: kind === 'fastcasual',
+      isBakery: kind === 'bakery', isDessert: kind === 'dessert', isDrinks: kind === 'drinks', isCustom: kind === 'custom',
+      bowlColor, bowlShade: mixInk(bowlColor, 0.22), bowlInner: mixInk(bowlColor, 0.4),
+      clip: kind === 'drinks' ? 'polygon(0 0, 100% 0, 100% 29%, 83% 29%, 50% 64%, 17% 29%, 0 29%)' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

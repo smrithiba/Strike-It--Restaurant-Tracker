@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fill levels</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1200px; height: 1160px; box-sizing: border-box; padding: 64px 64px 56px; background: #FBF3DC; color: #2A1530; font-family: 'Literata', Georgia, serif; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-weight: 600; font-size: 44px; line-height: 1.05; letter-spacing: -.01em">Fill levels</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #5B4560; max-width: 700px">A bowl never shows a count, only roughly how full it is. Past nine, a few matchbooks end up on the table.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: grid; grid-template-columns: 150px repeat(6, minmax(0, 1fr)); column-gap: 8px; align-items: end">
+<div></div>
+<div style="text-align: center; font-size: 15px; line-height: 1.35"><div style="font-weight: 600">empty</div><div style="font-style: italic; letter-spacing: .02em; color: #5B4560">0</div></div>
+<div style="text-align: center; font-size: 15px; line-height: 1.35"><div style="font-weight: 600">one</div><div style="font-style: italic; letter-spacing: .02em; color: #5B4560">1</div></div>
+<div style="text-align: center; font-size: 15px; line-height: 1.35"><div style="font-weight: 600">two</div><div style="font-style: italic; letter-spacing: .02em; color: #5B4560">2</div></div>
+<div style="text-align: center; font-size: 15px; line-height: 1.35"><div style="font-weight: 600">growing</div><div style="font-style: italic; letter-spacing: .02em; color: #5B4560">3–5</div></div>
+<div style="text-align: center; font-size: 15px; line-height: 1.35"><div style="font-weight: 600">half full</div><div style="font-style: italic; letter-spacing: .02em; color: #5B4560">6–8</div></div>
+<div style="text-align: center; font-size: 15px; line-height: 1.35"><div style="font-weight: 600">overflowing</div><div style="font-style: italic; letter-spacing: .02em; color: #5B4560">9+</div></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 22px">
+<sc-for list="{{ rows }}" as="row" hint-placeholder-count="6">
+<div style="position: relative; display: grid; grid-template-columns: 150px repeat(6, minmax(0, 1fr)); column-gap: 8px; align-items: start">
+<div style="padding-top: 68px; font-family: 'Shrikhand', 'Cooper Black', Georgia, serif; letter-spacing: .03em; font-size: 25px; line-height: 1.1">{{ row.label }}</div>
+<div style="display: flex; justify-content: center"><dc-import name="Vessel" kind="{{ row.kind }}" level="empty" size="{{ 118 }}" hint-size="118px,118px"></dc-import></div>
+<div style="display: flex; justify-content: center"><dc-import name="Vessel" kind="{{ row.kind }}" level="one" size="{{ 118 }}" hint-size="118px,118px"></dc-import></div>
+<div style="display: flex; justify-content: center"><dc-import name="Vessel" kind="{{ row.kind }}" level="two" size="{{ 118 }}" hint-size="118px,118px"></dc-import></div>
+<div style="display: flex; justify-content: center"><dc-import name="Vessel" kind="{{ row.kind }}" level="growing" size="{{ 118 }}" hint-size="118px,118px"></dc-import></div>
+<div style="display: flex; justify-content: center"><dc-import name="Vessel" kind="{{ row.kind }}" level="half" size="{{ 118 }}" hint-size="118px,118px"></dc-import></div>
+<div style="display: flex; justify-content: center"><dc-import name="Vessel" kind="{{ row.kind }}" level="overflowing" size="{{ 118 }}" hint-size="118px,118px"></dc-import></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: -8px; top: 108px; height: 11px; box-sizing: border-box; background: #E9CF98; border: 2px solid #2A1530; border-radius: 3px; pointer-events: none"></div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      rows: [
+        { kind: 'cafe', label: 'café' },
+        { kind: 'dinner', label: 'dinner' },
+        { kind: 'fastcasual', label: 'fast casual' },
+        { kind: 'bakery', label: 'bakery' },
+        { kind: 'dessert', label: 'dessert' },
+        { kind: 'drinks', label: 'drinks' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
